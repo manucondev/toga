@@ -1,0 +1,68 @@
+import { expect, test } from "@playwright/test";
+import { entrarComo } from "./ayudas";
+
+test("filtros_por_estado_materia_jurisdiccion_responsable", async ({ page }) => {
+  await entrarComo(page, "socia");
+  await page.getByRole("link", { name: "Expedientes" }).click();
+  const filas = page.getByTestId("fila-expediente");
+  await expect(filas).toHaveCount(20); // la socia ve los 20 del seed, también el confidencial
+
+  const filtrar = async (campo: string, valor: string, esperadas: number) => {
+    await page.getByLabel(campo).selectOption({ label: valor });
+    await page.getByRole("button", { name: "Filtrar" }).click();
+    await expect(filas).toHaveCount(esperadas);
+    await page.getByRole("link", { name: "Quitar filtros" }).click();
+    await expect(filas).toHaveCount(20);
+  };
+  await filtrar("Estado", "Cerrado", 2);
+  await filtrar("Materia", "Reclamación salarial", 2);
+  await filtrar("Jurisdicción", "Penal", 3);
+  await filtrar("Responsable", "Javier Morales", 10);
+});
+
+test("ficha_muestra_partes_documentos_bitacora", async ({ page }) => {
+  await entrarComo(page, "socia");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /Despido disciplinario/ }).click();
+  await expect(page.getByRole("heading", { name: /Despido disciplinario/ })).toBeVisible();
+  await expect(page.getByText("Juzgado de lo Social nº 1 de Sevilla")).toBeVisible();
+
+  await page.getByRole("tab", { name: "Partes" }).click();
+  await expect(page.getByText("Hostelería Giralda Grupo, S.A.")).toBeVisible();
+  await page.getByRole("tab", { name: "Documentos" }).click();
+  await expect(page.getByRole("link", { name: "Carta de despido disciplinario.pdf" })).toBeVisible();
+  await page.getByRole("tab", { name: "Bitácora" }).click();
+  await expect(page.getByText(/Apertura del expediente/)).toBeVisible();
+  await page.getByRole("tab", { name: "Plazos" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("Disponible próximamente");
+  await page.getByRole("tab", { name: "Tareas" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("Disponible próximamente");
+  await page.getByRole("tab", { name: "Memoria" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("improcedencia");
+});
+
+test("crear_expediente_asigna_numero", async ({ page }) => {
+  await entrarComo(page, "abogado");
+  await page.goto("/clientes?q=Isabel");
+  await page.getByRole("link", { name: "Isabel Fernández Romero" }).click();
+  await page.getByRole("link", { name: "Nuevo expediente" }).click();
+
+  // El cliente viene elegido desde su ficha; el número no se pide.
+  await expect(page.getByLabel("Cliente")).toHaveValue(/.+/);
+  await expect(page.getByLabel(/Número/)).toHaveCount(0);
+  await page.getByLabel("Título").fill("Reclamación de daños por humedades");
+  await page.getByLabel("Materia").fill("Propiedad horizontal");
+  await page.getByLabel("Jurisdicción").selectOption({ label: "Civil" });
+  await page.getByRole("button", { name: "Crear expediente" }).click();
+
+  const anio = new Date().getFullYear();
+  await expect(page.getByRole("heading", { name: new RegExp(`^${anio}/\\d{4} · Reclamación de daños por humedades$`) })).toBeVisible();
+  await expect(page.getByText("Isabel Fernández Romero")).toBeVisible();
+});
+
+test("la becaria no ve el expediente confidencial en la lista", async ({ page }) => {
+  await entrarComo(page, "becaria");
+  await page.goto("/expedientes");
+  await expect(page.getByTestId("fila-expediente").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Divorcio contencioso/ })).toHaveCount(0);
+});

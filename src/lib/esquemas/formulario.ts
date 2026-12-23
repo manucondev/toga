@@ -8,7 +8,7 @@ export function erroresDeCampo(error: z.ZodError): Record<string, string> {
   const errores: Record<string, string> = {};
   for (const issue of error.issues) {
     const campo = issue.path.join(".") || "general";
-    errores[campo] ??= issue.code === "invalid_value" ? "Elige una de las opciones." : issue.message;
+    errores[campo] ??= issue.message;
   }
   return errores;
 }

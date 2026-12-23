@@ -7,7 +7,7 @@ import { normalizarDocumentoIdentidad, validarDocumentoIdentidad } from "@/lib/d
 import { opcional } from "./comun";
 
 export const esquemaCliente = z.object({
-  tipo: z.enum(["fisica", "juridica"]),
+  tipo: z.enum(["fisica", "juridica"], { error: "Elige el tipo de cliente." }),
   nombre: z.string().trim().min(1, "Escribe el nombre o la razón social."),
   documento_identidad: opcional(
     z
