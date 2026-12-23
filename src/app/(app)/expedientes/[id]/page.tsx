@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FormularioParte } from "./formulario-parte";
 import { SubirDocumento } from "@/components/subir-documento";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,8 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           </Card>
         </TabsContent>
 
-        <TabsContent value="partes">
+        <TabsContent value="partes" className="flex flex-col gap-4">
+          {puedeEditar(usuario.rol) && <FormularioParte expedienteId={e.id} />}
           <Card>
             <CardContent className="pt-6">
               {partes.length === 0 ? (

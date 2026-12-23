@@ -1,7 +1,11 @@
 import type { z } from "zod";
+import type { Coincidencia } from "@/lib/conflictos/mensajes";
 
-/** Estado que devuelven las Server Actions de formulario: un mensaje por campo y uno general. */
-export type EstadoFormulario = { errores: Record<string, string> };
+/**
+ * Estado que devuelven las Server Actions de formulario: un mensaje por campo y uno general.
+ * `conflictos` y `valores`: aviso de conflicto de intereses con los datos enviados (CA-1.14).
+ */
+export type EstadoFormulario = { errores: Record<string, string>; conflictos?: Coincidencia[]; valores?: Record<string, string>; ok?: boolean };
 
 /** Primer mensaje de cada campo, con la ruta del campo como clave. */
 export function erroresDeCampo(error: z.ZodError): Record<string, string> {

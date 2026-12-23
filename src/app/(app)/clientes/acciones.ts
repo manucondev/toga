@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { esquemaCliente } from "@/lib/esquemas/cliente";
 import { erroresDeCampo, mensajeErrorBaseDeDatos, type EstadoFormulario } from "@/lib/esquemas/formulario";
+import { obtenerUsuarioActual } from "@/lib/datos/usuario";
+import { textoDecision } from "@/lib/conflictos/mensajes";
+import { buscarCoincidencias, registrarDecision, valoresDe } from "@/lib/conflictos/servidor";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 const esquemaId = z.uuid();
@@ -32,11 +35,25 @@ export async function guardarCliente(_previo: EstadoFormulario, formulario: Form
   };
 
   const supabase = await crearClienteServidor();
+
+  // Alta: antes de crear, se comprueba el conflicto de intereses (CA-1.13). Avisa sin bloquear (CA-1.14).
+  const coincidencias = id ? [] : await buscarCoincidencias(supabase, fila.nombre, fila.documento_identidad);
+  if (coincidencias.length > 0 && formulario.get("confirmar") !== "1") {
+    return { errores: {}, conflictos: coincidencias, valores: valoresDe(formulario) };
+  }
+
   const consulta = id
     ? supabase.from("clientes").update(fila).eq("id", id.data).select("id").single()
     : supabase.from("clientes").insert(fila).select("id").single();
   const { data, error } = await consulta;
   if (error || !data) return { errores: { general: mensajeErrorBaseDeDatos(error, "clientes") } };
+
+  if (coincidencias.length > 0) {
+    // La decisión se anota en la bitácora de los asuntos donde ya figura la persona.
+    const usuario = await obtenerUsuarioActual();
+    const texto = textoDecision({ persona: fila.nombre, accion: "darlo de alta como cliente", autor: usuario.nombre, coincidencias });
+    await registrarDecision(supabase, coincidencias.flatMap((c) => (c.expediente_id ? [c.expediente_id] : [])), texto);
+  }
 
   revalidatePath("/clientes");
   revalidatePath(`/clientes/${data.id}`);
