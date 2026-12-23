@@ -1,0 +1,41 @@
+/** Textos de interfaz para los valores de la base de datos, con vocabulario de despacho. */
+export const ESTADOS_EXPEDIENTE = {
+  abierto: "Abierto",
+  en_tramite: "En trámite",
+  suspendido: "Suspendido",
+  cerrado: "Cerrado",
+} as const;
+
+export const JURISDICCIONES = {
+  civil: "Civil",
+  penal: "Penal",
+  social: "Social (laboral)",
+  contencioso: "Contencioso-administrativo",
+  administrativo: "Administrativo (vía administrativa)",
+} as const;
+
+export const TIPOS_CLIENTE = { fisica: "Persona física", juridica: "Empresa o entidad" } as const;
+
+export const ROLES_PARTE = {
+  contrario: "Parte contraria",
+  procurador_contrario: "Procurador contrario",
+  perito: "Perito",
+  testigo: "Testigo",
+  otro: "Otro interviniente",
+} as const;
+
+export const TIPOS_ACTUACION = {
+  nota: "Nota",
+  llamada: "Llamada",
+  reunion: "Reunión",
+  escrito: "Escrito",
+  sistema: "Sistema",
+} as const;
+
+export function fechaCorta(iso: string): string {
+  return new Date(iso).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Madrid" });
+}
+
+export function puedeEditar(rol: string): boolean {
+  return rol === "socio" || rol === "abogado";
+}
