@@ -63,3 +63,31 @@ describe("almacenamiento de documentos (CA-1.7, CA-9.2)", () => {
     expect(fuera.error).not.toBeNull();
   });
 });
+
+describe("documento borrado (CA-9.2, borrado lógico)", () => {
+  it("documento_borrado_no_se_firma_ni_se_borra_el_archivo: ni siquiera quien lo subió", async () => {
+    const abogado = await sesionDemo("abogado");
+    const { data: perfil } = await abogado.from("perfiles").select("id, despacho_id").eq("id", (await abogado.auth.getUser()).data.user!.id).single();
+    const { data: cliente } = await abogado.from("clientes").select("id").limit(1).single();
+    const documentoId = crypto.randomUUID();
+    const ruta = `${perfil!.despacho_id}/${documentoId}/borrable.pdf`;
+    const bucket = abogado.storage.from("documentos");
+    expect((await bucket.upload(ruta, new TextEncoder().encode("%PDF-1.4 ficticio"), { contentType: "application/pdf" })).error).toBeNull();
+
+    const admin = clienteAdmin();
+    const { error: eFila } = await admin.from("documentos").insert({
+      id: documentoId, despacho_id: perfil!.despacho_id, cliente_id: cliente!.id,
+      nombre: "borrable.pdf", mime: "application/pdf", tamano: 17, ruta,
+    });
+    expect(eFila).toBeNull();
+    const { data: borrado, error: eBorrar } = await abogado.rpc("borrar", { p_tabla: "documentos", p_id: documentoId });
+    expect(eBorrar).toBeNull();
+    expect(borrado).toBe(true);
+
+    const firmada = await bucket.createSignedUrl(ruta, 60);
+    expect(firmada.error).not.toBeNull();
+    await bucket.remove([ruta]);
+    const sigue = await admin.storage.from("documentos").download(ruta);
+    expect(sigue.error).toBeNull();
+  });
+});
