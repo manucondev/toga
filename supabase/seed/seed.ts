@@ -156,7 +156,9 @@ export async function ejecutarSeed(admin: SupabaseClient, opciones: { silencioso
   for (const f of FOTOS) {
     const archivo = new URL(f.archivo, CARPETA_FOTOS);
     if (!existsSync(archivo)) {
-      log(`Aviso: falta la foto supabase/seed/fotos/${f.archivo}; se omite.`);
+      const aviso = `Aviso: falta la foto supabase/seed/fotos/${f.archivo}; se omite.`;
+      // En GitHub Actions sale como aviso visible en el resumen del workflow, no como fallo.
+      log(process.env.GITHUB_ACTIONS ? `::warning::${aviso}` : aviso);
       continue;
     }
     const id = idSemilla(`foto:${f.clave}`);

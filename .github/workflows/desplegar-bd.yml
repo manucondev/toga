@@ -1,0 +1,67 @@
+name: Desplegar base de datos
+
+# Aplica las migraciones al proyecto de Supabase de producción y carga el seed ficticio.
+# Solo a mano: Actions → "Desplegar base de datos" → Run workflow. Nunca en push ni en PR.
+# Secretos del repositorio:
+#   SUPABASE_DB_URL            cadena de conexión del session pooler (puerto 5432, con la contraseña).
+#                              Se usa el pooler: la conexión directa db.<ref>.supabase.co es solo IPv6 y
+#                              los runners de GitHub no tienen IPv6.
+#   SUPABASE_PROJECT_REF       referencia del proyecto (de ahí sale https://<ref>.supabase.co).
+#   SUPABASE_SERVICE_ROLE_KEY  clave secreta (sb_secret_…), solo para el seed.
+# Idempotente: volver a lanzarlo solo aplica las migraciones nuevas y añade lo que falte del seed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Cargar también el seed de demostración"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desplegar-bd
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Migraciones y seed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Comprobar secretos
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          falta=0
+          for v in SUPABASE_DB_URL SUPABASE_PROJECT_REF SUPABASE_SERVICE_ROLE_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Falta el secreto $v"; falta=1; fi
+          done
+          exit $falta
+
+      - name: Aplicar migraciones
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          echo "::add-mask::$SUPABASE_DB_URL"
+          npx supabase db push --remote="$SUPABASE_DB_URL" --yes
+
+      - name: Cargar el seed
+        if: ${{ inputs.seed }}
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          export NEXT_PUBLIC_SUPABASE_URL="https://${SUPABASE_PROJECT_REF}.supabase.co"
+          echo "::add-mask::$NEXT_PUBLIC_SUPABASE_URL"
+          npm run seed

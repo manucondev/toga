@@ -73,8 +73,8 @@ DEBE nombrarlos como siguientes pasos.
 - **Frontend y backend:** Next.js (App Router) + TypeScript estricto. UI con Tailwind y shadcn/ui.
 - **Datos:** Supabase: PostgreSQL, autenticación (email y contraseña), almacenamiento de archivos, RLS.
   Extensiones `pg_trgm` y `unaccent`; búsqueda de texto completo con configuración `spanish`.
-- **Región:** París (`eu-west-3`) si el plan gratuito la permite; si no, Frankfurt (`eu-central-1`).
-  La región no se puede cambiar después: se decide al crear el proyecto.
+- **Región:** Irlanda (`eu-west-1`), dentro de la UE. El proyecto ya está creado allí (la región no se puede
+  cambiar después).
 - **Python:** script de normalización y validación de la importación (capa 5), ejecutado como función Python
   en Vercel y también como CLI local.
 - **Despliegue:** Vercel (capa gratuita). CI en GitHub Actions.
@@ -416,7 +416,7 @@ Fuentes secundarias consultadas; el texto exacto se contrasta en el BOE consolid
 | No llegar a todas las capas | Capas desplegables; se entrega la última completa |
 | La IA inventa datos | Esquemas, propuestas confirmables, evals con umbral |
 | Evaluadores que borran los datos compartidos | Aviso en la entrega; borrado lógico |
-| Región de Supabase no disponible en el plan gratuito | Frankfurt como alternativa |
+| Región de Supabase no disponible en el plan gratuito | Resuelto: proyecto creado en Irlanda (`eu-west-1`) |
 
 ---
 
