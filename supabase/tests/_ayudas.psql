@@ -1,0 +1,42 @@
+-- Ayudas para los tests de RLS. Se incluyen con `\ir _ayudas.psql` dentro de la transacción de cada test,
+-- así que desaparecen con su rollback. Solo datos ficticios.
+create extension if not exists pgtap with schema extensions;
+create schema if not exists pruebas;
+grant usage on schema pruebas to anon, authenticated;
+
+-- Crea un usuario de Supabase Auth con su perfil. Devuelve su id.
+create or replace function pruebas.crear_usuario(p_email text, p_despacho uuid, p_rol text, p_nombre text default null)
+returns uuid language plpgsql as $$
+declare v_id uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
+  values (v_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', p_email, '', now(), now(), now());
+  insert into public.perfiles (id, despacho_id, nombre, rol) values (v_id, p_despacho, coalesce(p_nombre, p_email), p_rol);
+  return v_id;
+end $$;
+
+create or replace function pruebas.crear_despacho(p_nombre text) returns uuid language sql as $$
+  insert into public.despachos (nombre, ciudad, comunidad_autonoma) values (p_nombre, 'Sevilla', 'Andalucía') returning id;
+$$;
+
+-- Actúa como el usuario indicado (rol authenticated con su JWT) hasta el final de la transacción o el siguiente cambio.
+create or replace function pruebas.como(p_usuario uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_usuario, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+
+create or replace function pruebas.como_anonimo() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  perform set_config('role', 'anon', true);
+end $$;
+
+-- Vuelve al superusuario de los tests.
+create or replace function pruebas.como_admin() returns void language plpgsql as $$
+begin
+  reset role;
+  perform set_config('request.jwt.claims', '', true);
+end $$;
+
+grant execute on all functions in schema pruebas to anon, authenticated;
