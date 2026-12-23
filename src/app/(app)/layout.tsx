@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PaletaBusqueda } from "@/components/busqueda/paleta";
 import { Button } from "@/components/ui/button";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { cerrarSesion } from "../(auth)/login/acciones";
@@ -17,6 +18,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
             <Link href="/clientes" className="hover:underline">Clientes</Link>
             <Link href="/expedientes" className="hover:underline">Expedientes</Link>
           </nav>
+          <PaletaBusqueda />
           <div className="ml-auto flex items-center gap-3 text-sm">
             <span data-testid="usuario-actual">
               {usuario.nombre} · {ROLES[usuario.rol]}

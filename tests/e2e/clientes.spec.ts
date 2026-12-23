@@ -30,7 +30,7 @@ test("crear_y_editar_cliente", async ({ page }) => {
 
   await page.getByRole("link", { name: "Clientes" }).click();
   await page.getByLabel("Buscar clientes").fill(sufijo);
-  await page.getByRole("button", { name: "Buscar" }).click();
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page.getByRole("link", { name: nombre })).toBeVisible();
 });
 
