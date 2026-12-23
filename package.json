@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integracion": "vitest run --config vitest.integracion.config.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "seed": "node --env-file-if-exists=.env.local supabase/seed/seed.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -34,8 +35,10 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "docx": "^9.19.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "pdf-lib": "^1.17.1",
     "supabase": "^3.8.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
