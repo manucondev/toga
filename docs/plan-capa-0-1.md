@@ -172,8 +172,8 @@ búsqueda).
 - `login_incorrecto_muestra_error` (e2e): mensaje en español, sin revelar si el email existe.
 - `ruta_privada_redirige_a_login` (e2e): sin sesión, `/clientes` → `/login`.
 
-**Notas:** al crear el proyecto de Supabase, elegir París (`eu-west-3`); si el plan gratuito no lo permite,
-Frankfurt, y apuntarlo en el README. Revisar los límites de intentos de login de Supabase Auth (CA-9.5).
+**Notas:** el proyecto de Supabase está en Irlanda (`eu-west-1`). El límite de intentos de login es el de
+Supabase Auth, configurado en su panel (CA-9.5).
 
 ### Tarea 7: datos de ejemplo
 
@@ -316,28 +316,28 @@ completo en verde contra producción.
 
 | Criterio | Tarea | Test |
 |---|---|---|
-| CA-0.1 | 2 | `usuario_no_lee_otro_despacho`, `usuario_no_escribe_otro_despacho` |
+| CA-0.1 | 2 | `usuario_no_lee_otro_despacho`, `usuario_no_escribe_otro_despacho`, `integridad_despacho.test.sql` (arreglo tras /spec-review) |
 | CA-0.2 | 3 | tests por celda (`becario_no_ve_confidencial`, `socio_gestiona_usuarios`…) |
 | CA-0.3 | 2, 3 | `anonimo_no_lee_nada`, tests de la tarea 3 |
 | CA-0.4 | 6, 7 | `login_correcto_entra_al_panel`, `seed_idempotente` |
 | CA-0.5 | 5 | `insert_update_delete_registrados`, `registro_no_editable` |
-| CA-0.6 | 4 | `numero_correlativo_por_anio`, `numeracion_concurrente_sin_duplicados` |
-| CA-0.7 | 4 | `valida_letra_dni`, `sql_y_ts_normalizan_igual` |
+| CA-0.6 | 4 | `numero_correlativo_por_anio`, `numeracion_concurrente_sin_duplicados`, `autoria.test.sql` (arreglo) |
+| CA-0.7 | 4 | `valida_letra_dni`, `sql_y_ts_normalizan_igual`, `sql_y_ts_validan_igual`, `dni.test.sql` (arreglo) |
 | CA-0.8 | 1 | `vitest_ejecuta_en_ci` (más los jobs de las tareas 2 a 14) |
 | CA-0.9 | 6 | `login_correcto_entra_al_panel` contra producción |
 | CA-0.10 | 1 | `ci_falla_con_un_secreto` |
 | CA-0.11 | 7 | `seed_incluye_conflicto`, `seed_cubre_jurisdicciones`, `seed_dni_validos` |
 | CA-1.1, CA-1.2 | 8 | `crear_y_editar_cliente`, `esquema_cliente_*`, `server_action_revalida_con_el_mismo_esquema` |
 | CA-1.3 – CA-1.5 | 9 | `crear_expediente_asigna_numero`, `filtros_por_*`, `ficha_muestra_*` |
-| CA-1.6 – CA-1.8 | 10 | `rechaza_extension_falsa`, `extrae_texto_*`, `subir_y_abrir_documento` |
+| CA-1.6 – CA-1.8 | 10 | `rechaza_extension_falsa`, `extrae_texto_*`, `subir_y_abrir_documento`, `heic_sin_tipo_del_navegador_se_sube` (arreglo) |
 | CA-1.9 – CA-1.12 | 11 | `sin_tildes_ni_mayusculas`, `tolera_erratas_leves`, `becario_no_ve_confidenciales_en_resultados` |
 | CA-1.13, CA-1.14 | 12 | `detecta_por_*`, `aviso_no_bloquea_y_registra_decision` |
 | CA-1.15 | 13 | `formatea_cambio_de_estado`, `anotar_llamada` |
 | CA-1.16 | 10 | `heic_genera_copia_jpeg` |
 | CA-9.1 | 14 | `bundle_sin_service_role` |
-| CA-9.2 | 10 | `bucket_privado_sin_url_publica`, `url_firmada_denegada_sin_permiso` |
+| CA-9.2 | 10 | `bucket_privado_sin_url_publica`, `url_firmada_denegada_sin_permiso`, `documento_borrado_no_se_firma_ni_se_borra_el_archivo` (arreglo) |
 | CA-9.3 | 8 | `server_action_revalida_con_el_mismo_esquema` |
 | CA-9.4 | 14 | `cabeceras_de_seguridad_presentes` |
-| CA-9.5 | 6 | revisión de la configuración de Supabase Auth (el límite de las rutas de IA va en la capa 4) |
+| CA-9.5 | 6 | límite declarado: el de Supabase Auth, configurado en su panel; sin test automático (agotarlo bloquearía los logins del CI). Rutas de IA: capa 4 |
 | CA-9.6 | 7, 14 | `seed_dni_validos` (datos generados) · revisión manual |
 | Cierre de capa | 14 | `recorrido_del_encargo` · `/spec-review` |

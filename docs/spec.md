@@ -371,7 +371,10 @@ Fuentes secundarias consultadas; el texto exacto se contrasta en el BOE consolid
 - **CA-9.2** Archivos en un bucket privado; acceso por URL firmada de corta duración tras comprobar permisos.
 - **CA-9.3** Validación con Zod de toda entrada en el servidor (formularios, rutas de API, herramientas de IA).
 - **CA-9.4** Cabeceras de seguridad básicas (CSP, `X-Content-Type-Options`, `Referrer-Policy`).
-- **CA-9.5** Límite de peticiones en el login y en las rutas de IA.
+- **CA-9.5** Límite de peticiones en el login y en las rutas de IA. Login: el límite propio de Supabase Auth,
+  configurado en el panel del proyecto (límite declarado, sin test automático: un test que agote el límite
+  bloquearía los demás logins del CI). Rutas de IA: límite propio, en la capa 4, junto al tope de CA-4.11.
+  (Decidido el 23-12-2026.)
 - **CA-9.6** Solo datos ficticios en el seed, los tests y las evals.
 
 ---
