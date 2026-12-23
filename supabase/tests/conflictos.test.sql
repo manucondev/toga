@@ -15,7 +15,7 @@ insert into clientes (despacho_id, tipo, nombre, documento_identidad)
 insert into expedientes (despacho_id, cliente_id, titulo, materia, jurisdiccion)
   values (:'d1', :'vecinos', 'Obras sin licencia', 'Urbanismo', 'civil') returning id as e1, numero as n1 \gset
 insert into partes (despacho_id, expediente_id, rol, nombre, documento_identidad)
-  values (:'d1', :'e1', 'contrario', 'Promociones Altozano, S.L.', 'B99009091');
+  values (:'d1', :'e1', 'contrario', 'Promociones Altozano, S.L.', 'B99009094');
 
 select pruebas.como(:'abogado');
 
