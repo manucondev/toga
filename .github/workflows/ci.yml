@@ -33,9 +33,16 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Arrancar Supabase local
+        id: supabase
         run: npx supabase start -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: Tests pgTAP
         run: npx supabase test db
+      - name: Variables del Supabase local
+        if: ${{ !cancelled() && steps.supabase.outcome == 'success' }}
+        run: npx supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL,auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY,auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY | grep -E "^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=" | sed "s/\"//g" >> "$GITHUB_ENV"
+      - name: Tests de integración
+        if: ${{ !cancelled() && steps.supabase.outcome == 'success' }}
+        run: npm run test:integracion
 
   secretos:
     name: Escáner de secretos (gitleaks)
