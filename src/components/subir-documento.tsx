@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { prepararSubida, registrarDocumento } from "@/app/(app)/documentos/acciones";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { tipoDeContenidoParaSubir } from "@/lib/documentos/tipo-contenido";
 import { crearClienteNavegador } from "@/lib/supabase/navegador";
 
 type Estado = { tipo: "inactivo" } | { tipo: "subiendo" } | { tipo: "error"; mensaje: string } | { tipo: "hecho"; id: string; nombre: string; aviso?: string };
@@ -25,7 +26,7 @@ export function SubirDocumento({ clienteId, expedienteId = null }: { clienteId: 
 
     const { error } = await crearClienteNavegador()
       .storage.from("documentos")
-      .uploadToSignedUrl(preparada.ruta, preparada.token, archivo, { contentType: archivo.type || "application/octet-stream" });
+      .uploadToSignedUrl(preparada.ruta, preparada.token, archivo, { contentType: tipoDeContenidoParaSubir(archivo.name, archivo.type) });
     if (error) return setEstado({ tipo: "error", mensaje: "No se ha podido subir el archivo. Comprueba la conexión y vuelve a intentarlo." });
 
     const registrado = await registrarDocumento({ documentoId: preparada.documentoId, ruta: preparada.ruta, nombre: archivo.name, clienteId, expedienteId });
