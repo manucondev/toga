@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
+import type { Cambio as CambioBase } from "@/lib/bitacora/formatear";
 import type { FiltrosExpedientes } from "@/lib/expedientes/filtros";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+
+type Cambio = CambioBase & { id: string; created_at: string };
 
 export async function listarExpedientes(filtros: FiltrosExpedientes) {
   const supabase = await crearClienteServidor();
@@ -43,7 +46,7 @@ export async function obtenerFichaExpediente(id: string) {
     .is("deleted_at", null)
     .maybeSingle();
   if (!expediente) notFound();
-  const [{ data: partes }, { data: documentos }, { data: actuaciones }] = await Promise.all([
+  const [{ data: partes }, { data: documentos }, { data: actuaciones }, { data: cambios }, { data: perfiles }] = await Promise.all([
     supabase.from("partes").select("id, rol, nombre, documento_identidad").eq("expediente_id", id).is("deleted_at", null).order("created_at"),
     supabase.from("documentos").select("id, nombre, mime, tamano, created_at").eq("expediente_id", id).is("deleted_at", null).order("created_at", { ascending: false }),
     supabase
@@ -52,6 +55,28 @@ export async function obtenerFichaExpediente(id: string) {
       .eq("expediente_id", id)
       .is("deleted_at", null)
       .order("fecha", { ascending: false }),
+    supabase
+      .from("registro_cambios")
+      .select("id, tabla, operacion, antes, despues, usuario_id, created_at")
+      .eq("expediente_id", id)
+      .in("tabla", ["expedientes", "partes", "documentos"])
+      .order("created_at", { ascending: false })
+      .limit(200),
+    supabase.from("perfiles").select("id, nombre"),
   ]);
-  return { expediente, partes: partes ?? [], documentos: documentos ?? [], actuaciones: actuaciones ?? [] };
+  const nombres = Object.fromEntries((perfiles ?? []).map((p) => [p.id, p.nombre]));
+  return {
+    expediente,
+    partes: partes ?? [],
+    documentos: documentos ?? [],
+    actuaciones: (actuaciones ?? []).map((a) => ({
+      id: a.id,
+      fecha: a.fecha,
+      tipo: a.tipo,
+      texto: a.texto,
+      autor: (a.perfiles as unknown as { nombre: string } | null)?.nombre ?? null,
+    })),
+    cambios: (cambios ?? []) as unknown as Cambio[],
+    nombres,
+  };
 }

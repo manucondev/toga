@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { FormularioAnotacion } from "@/components/bitacora/formulario-anotacion";
+import { LineaTiempo } from "@/components/bitacora/linea-tiempo";
 import { FormularioParte } from "./formulario-parte";
 import { SubirDocumento } from "@/components/subir-documento";
 import { Badge } from "@/components/ui/badge";
@@ -7,11 +9,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { obtenerFichaExpediente } from "@/lib/datos/expedientes";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
-import { ESTADOS_EXPEDIENTE, JURISDICCIONES, ROLES_PARTE, TIPOS_ACTUACION, fechaCorta, puedeEditar } from "@/lib/vocabulario";
+import { ESTADOS_EXPEDIENTE, JURISDICCIONES, ROLES_PARTE, fechaCorta, puedeEditar } from "@/lib/vocabulario";
 
 export default async function FichaExpediente({ params }: PageProps<"/expedientes/[id]">) {
   const { id } = await params;
-  const [{ expediente: e, partes, documentos, actuaciones }, usuario] = await Promise.all([obtenerFichaExpediente(id), obtenerUsuarioActual()]);
+  const [{ expediente: e, partes, documentos, actuaciones, cambios, nombres }, usuario] = await Promise.all([obtenerFichaExpediente(id), obtenerUsuarioActual()]);
   const cliente = e.clientes as unknown as { id: string; nombre: string } | null;
   const responsable = e.perfiles as unknown as { nombre: string } | null;
 
@@ -100,26 +102,11 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           </Card>
         </TabsContent>
 
-        <TabsContent value="bitacora">
+        <TabsContent value="bitacora" className="flex flex-col gap-4">
+          <FormularioAnotacion expedienteId={e.id} />
           <Card>
             <CardContent className="pt-6">
-              {actuaciones.length === 0 ? (
-                <p className="text-sm text-muted-foreground">La bitácora está vacía.</p>
-              ) : (
-                <ul className="divide-y text-sm">
-                  {actuaciones.map((a) => {
-                    const autor = a.perfiles as unknown as { nombre: string } | null;
-                    return (
-                      <li key={a.id} className="flex flex-col gap-1 py-2">
-                        <span className="text-xs text-muted-foreground">
-                          {fechaCorta(a.fecha)} · {TIPOS_ACTUACION[a.tipo as keyof typeof TIPOS_ACTUACION]} · {autor?.nombre ?? "Sistema"}
-                        </span>
-                        <span className="whitespace-pre-line">{a.texto}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+              <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} />
             </CardContent>
           </Card>
         </TabsContent>
