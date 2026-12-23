@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubirDocumento } from "@/components/subir-documento";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -77,7 +78,8 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           </Card>
         </TabsContent>
 
-        <TabsContent value="documentos">
+        <TabsContent value="documentos" className="flex flex-col gap-4">
+          {puedeEditar(usuario.rol) && cliente && <SubirDocumento clienteId={cliente.id} expedienteId={e.id} />}
           <Card>
             <CardContent className="pt-6">
               {documentos.length === 0 ? (

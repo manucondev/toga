@@ -13,6 +13,9 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { CLIENTES, EXPEDIENTES, FOTOS, clientePorClave, todosLosDocumentos } from "./datos.ts";
 import { generarDocumento } from "./documentos.ts";
 import { asegurarDespachoYUsuarios } from "./usuarios.ts";
+import { rutaDocumento } from "../../src/lib/documentos/rutas.ts";
+
+export { rutaDocumento };
 
 export const BUCKET_DOCUMENTOS = "documentos";
 const CARPETA_FOTOS = new URL("./fotos/", import.meta.url);
@@ -23,10 +26,6 @@ export function idSemilla(clave: string): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h.slice(16, 18), 16) & 0x3f) | 0x80).toString(16)}${h.slice(18, 20)}-${h.slice(20, 32)}`;
 }
 
-/** Ruta en el almacenamiento: <despacho>/<documento>/<archivo>. Las políticas de la tarea 10 se basan en ella. */
-export function rutaDocumento(despachoId: string, documentoId: string, nombreArchivo: string): string {
-  return `${despachoId}/${documentoId}/${nombreArchivo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-")}`;
-}
 
 async function idsExistentes(admin: SupabaseClient, tabla: string, ids: string[]): Promise<Set<string>> {
   const { data, error } = await admin.from(tabla).select("id").in("id", ids);

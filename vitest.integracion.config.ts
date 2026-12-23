@@ -7,5 +7,7 @@ export default defineConfig({
     include: ["tests/integracion/**/*.integracion.test.ts"],
     environment: "node",
     testTimeout: 30_000,
+    // Comparten una base de datos y varios ejecutan el seed: en paralelo chocarían al crear los mismos usuarios.
+    fileParallelism: false,
   },
 });

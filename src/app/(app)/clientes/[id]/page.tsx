@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubirDocumento } from "@/components/subir-documento";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,7 +69,8 @@ export default async function FichaCliente({ params }: PageProps<"/clientes/[id]
         <CardHeader>
           <CardTitle>Documentos ({documentos.length})</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-4">
+          {puedeEditar(usuario.rol) && <SubirDocumento clienteId={cliente.id} />}
           {documentos.length === 0 ? (
             <p className="text-sm text-muted-foreground">Este cliente no tiene documentos.</p>
           ) : (
