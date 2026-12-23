@@ -44,6 +44,30 @@ jobs:
         if: ${{ !cancelled() && steps.supabase.outcome == 'success' }}
         run: npm run test:integracion
 
+  e2e:
+    name: Extremo a extremo (Playwright, Supabase local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Arrancar Supabase local
+        run: npx supabase start -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Variables del Supabase local
+        run: npx supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL,auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY,auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY | grep -E "^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=" | sed "s/\"//g" >> "$GITHUB_ENV"
+      - run: npx playwright install --with-deps chromium
+      - name: Tests e2e
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: test-results/
+          retention-days: 7
+
   secretos:
     name: Escáner de secretos (gitleaks)
     runs-on: ubuntu-latest
