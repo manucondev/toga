@@ -42,16 +42,21 @@ export async function guardarCliente(_previo: EstadoFormulario, formulario: Form
     return { errores: {}, conflictos: coincidencias, valores: valoresDe(formulario) };
   }
 
+  const texto =
+    coincidencias.length > 0
+      ? textoDecision({ persona: fila.nombre, accion: "darlo de alta como cliente", autor: (await obtenerUsuarioActual()).nombre, coincidencias })
+      : null;
+  // Si alguna coincidencia es solo con un cliente, aún no hay asunto: la decisión espera al primer expediente.
+  const pendiente = texto && coincidencias.some((c) => !c.expediente_id) ? texto : null;
+
   const consulta = id
     ? supabase.from("clientes").update(fila).eq("id", id.data).select("id").single()
-    : supabase.from("clientes").insert(fila).select("id").single();
+    : supabase.from("clientes").insert({ ...fila, decision_conflicto_pendiente: pendiente }).select("id").single();
   const { data, error } = await consulta;
   if (error || !data) return { errores: { general: mensajeErrorBaseDeDatos(error, "clientes") } };
 
-  if (coincidencias.length > 0) {
+  if (texto) {
     // La decisión se anota en la bitácora de los asuntos donde ya figura la persona.
-    const usuario = await obtenerUsuarioActual();
-    const texto = textoDecision({ persona: fila.nombre, accion: "darlo de alta como cliente", autor: usuario.nombre, coincidencias });
     await registrarDecision(supabase, coincidencias.flatMap((c) => (c.expediente_id ? [c.expediente_id] : [])), texto);
   }
 

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { esquemaExpediente } from "@/lib/esquemas/expediente";
 import { erroresDeCampo, mensajeErrorBaseDeDatos, type EstadoFormulario } from "@/lib/esquemas/formulario";
+import { registrarDecisionPendiente } from "@/lib/conflictos/servidor";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /** Crea o edita un expediente (CA-1.3). El número lo asigna la base de datos; la RLS impone los permisos. */
@@ -31,6 +32,7 @@ export async function guardarExpediente(_previo: EstadoFormulario, formulario: F
     ? supabase.from("expedientes").update(fila).eq("id", id.data).select("id").single()
     : supabase.from("expedientes").insert(fila).select("id").single());
   if (error || !data) return { errores: { general: mensajeErrorBaseDeDatos(error, "expedientes") } };
+  if (!id) await registrarDecisionPendiente(supabase, fila.cliente_id, data.id);
 
   revalidatePath("/expedientes");
   revalidatePath(`/clientes/${fila.cliente_id}`);

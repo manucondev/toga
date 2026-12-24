@@ -331,7 +331,7 @@ completo en verde contra producción.
 | CA-1.3 – CA-1.5 | 9 | `crear_expediente_asigna_numero`, `filtros_por_*`, `ficha_muestra_*` |
 | CA-1.6 – CA-1.8 | 10 | `rechaza_extension_falsa`, `extrae_texto_*`, `subir_y_abrir_documento`, `heic_sin_tipo_del_navegador_se_sube` (arreglo) |
 | CA-1.9 – CA-1.12 | 11 | `sin_tildes_ni_mayusculas`, `tolera_erratas_leves`, `becario_no_ve_confidenciales_en_resultados` |
-| CA-1.13, CA-1.14 | 12 | `detecta_por_*`, `aviso_no_bloquea_y_registra_decision` |
+| CA-1.13, CA-1.14 | 12 | `detecta_por_*`, `aviso_no_bloquea_y_registra_decision`, `si el alta solo coincide con un cliente, la decisión queda en la bitácora de su primer expediente` (e2e) |
 | CA-1.15 | 13 | `formatea_cambio_de_estado`, `anotar_llamada` |
 | CA-1.16 | 10 | `heic_genera_copia_jpeg` |
 | CA-9.1 | 14 | `bundle_sin_service_role` |

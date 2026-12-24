@@ -188,7 +188,10 @@ Todas las tablas llevan `id uuid`, `despacho_id`, `created_at`, `created_by`, `u
 - **CA-1.13** Al crear un cliente o añadir una parte, se busca la persona por DNI exacto o nombre similar entre
   clientes y partes de todos los expedientes del despacho.
 - **CA-1.14** Si hay coincidencia, se avisa sin bloquear ("Figura como parte contraria en el 2026/0007"), con
-  enlace al asunto; la decisión del abogado de continuar queda registrada en la bitácora.
+  enlace al asunto; la decisión del abogado de continuar queda registrada en la bitácora del asunto donde figura
+  la persona o del que se está tramitando. Si al dar de alta un cliente solo coincide con otro cliente (aún no hay
+  asunto), la decisión queda pendiente y se anota en la bitácora del primer expediente que se abra para el cliente
+  nuevo. (Decidido el 24-12-2026.)
 
 **Bitácora**
 - **CA-1.15** Anotar notas, llamadas y reuniones en la bitácora del expediente; la bitácora también muestra los

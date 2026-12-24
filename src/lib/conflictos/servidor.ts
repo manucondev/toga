@@ -25,6 +25,20 @@ export async function registrarDecision(supabase: SupabaseClient, expedientes: s
   if (error) throw new Error(`No se ha podido registrar la decisión en la bitácora: ${error.message}`);
 }
 
+/**
+ * Si el alta del cliente dejó una decisión sin asunto donde anotarla (coincidía solo con otro cliente), la anota en
+ * la bitácora del expediente que se acaba de abrir y la da por registrada (CA-1.14).
+ */
+export async function registrarDecisionPendiente(supabase: SupabaseClient, clienteId: string, expedienteId: string) {
+  const { data, error } = await supabase.from("clientes").select("decision_conflicto_pendiente").eq("id", clienteId).single();
+  if (error) throw new Error(`No se ha podido leer la decisión pendiente del cliente: ${error.message}`);
+  const texto = data?.decision_conflicto_pendiente as string | null;
+  if (!texto) return;
+  await registrarDecision(supabase, [expedienteId], texto);
+  const { error: errorLimpiar } = await supabase.from("clientes").update({ decision_conflicto_pendiente: null }).eq("id", clienteId);
+  if (errorLimpiar) throw new Error(`No se ha podido marcar la decisión como registrada: ${errorLimpiar.message}`);
+}
+
 /** Valores enviados en un formulario, para volver a mostrarlos (y reenviarlos) junto al aviso. */
 export function valoresDe(formulario: FormData): Record<string, string> {
   const valores: Record<string, string> = {};
