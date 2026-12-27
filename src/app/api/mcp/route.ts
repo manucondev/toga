@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { ejecutarHerramienta } from "@/lib/ai/asistente/ejecutar";
 import { HERRAMIENTAS } from "@/lib/ai/asistente/herramientas";
 import { entidadesConocidas, limitePorMinuto, llamadasUltimoMinuto } from "@/lib/ai/asistente/servidor";
@@ -15,6 +16,8 @@ import { entornoSupabase } from "@/lib/supabase/entorno";
  * firma un JWT de 5 minutos para su dueño y todo va con su RLS, como en la app.
  */
 export const maxDuration = 60;
+
+const esquemaMapa = z.object({ fichas: z.record(z.string(), z.string()), codigos: z.record(z.string(), z.string()) });
 
 const opciones = { auth: { persistSession: false, autoRefreshToken: false } };
 
@@ -39,7 +42,8 @@ async function atender(request: Request): Promise<Response> {
   const jwt = firmarJwtSupabase(dueno.usuario_id, process.env.SUPABASE_JWT_SECRET ?? "");
   const supabase = createClient(url, clave, { ...opciones, global: { headers: { Authorization: `Bearer ${jwt}` } } });
   const { data: fila } = await supabase.from("tokens_mcp").select("mapa").eq("id", dueno.token_id).single();
-  const mapa: Mapa = (fila?.mapa as Mapa) ?? mapaVacio();
+  const leido = esquemaMapa.safeParse(fila?.mapa);
+  const mapa: Mapa = leido.success ? leido.data : mapaVacio();
   const fichasAntes = JSON.stringify(mapa);
 
   const servidor = crearServidorMcp(
@@ -56,7 +60,8 @@ async function atender(request: Request): Promise<Response> {
   const transporte = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await servidor.connect(transporte);
   const respuesta = await transporte.handleRequest(request);
-  if (JSON.stringify(mapa) !== fichasAntes) await supabase.from("tokens_mcp").update({ mapa }).eq("id", dueno.token_id);
+  // Se fusiona en SQL, no se reescribe: otra llamada a la vez puede haber guardado sus propias fichas.
+  if (JSON.stringify(mapa) !== fichasAntes) await supabase.rpc("mcp_guardar_fichas", { p_token: dueno.token_id, p_mapa: mapa });
   await servidor.close();
   return respuesta;
 }

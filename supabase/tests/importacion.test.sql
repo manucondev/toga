@@ -1,7 +1,7 @@
 -- Capa 5 · Importación (CA-5.3, CA-5.4) y tokens MCP (CA-5.8). Datos ficticios.
 begin;
 \ir _ayudas.psql
-select plan(16);
+select plan(22);
 
 select pruebas.crear_despacho('Despacho A (ficticio)') as a \gset
 select pruebas.crear_despacho('Despacho B (ficticio)') as b \gset
@@ -68,6 +68,29 @@ select pruebas.como(:'ana');
 update tokens_mcp set revocado_at = now() where id = :'tok';
 select pruebas.como_anonimo();
 select is((select count(*)::int from mcp_identificar(repeat('a', 64))), 0, 'un token revocado no sirve');
+select pruebas.como(:'ana');
+select throws_ok(format($$update tokens_mcp set revocado_at = null where id = %L$$, :'tok'), '42501', null, 'una revocación no se deshace');
+select throws_ok(format($$update tokens_mcp set nombre = 'Otro' where id = %L$$, :'tok'), '42501', null, 'del token solo se cambia la revocación, el mapa y el último uso');
+
+-- Los tokens son de su dueño: ni la becaria de su despacho ni otro despacho los ven.
+select pruebas.como(:'bea');
+select is((select count(*)::int from tokens_mcp), 0, 'nadie más ve los tokens de otro usuario');
+select pruebas.como(:'beto');
+select is((select count(*)::int from tokens_mcp), 0, 'otro despacho tampoco');
+
+-- Dos llamadas MCP a la vez: cada una fusiona sus fichas, ninguna pisa las de la otra (CA-4.8).
+select pruebas.como(:'ana');
+insert into tokens_mcp (nombre, hash, prefijo, conversacion_id) values ('Claude 2', repeat('b', 64), 'toga_bbb', :'conv') returning id as tok2 \gset
+select mcp_guardar_fichas(:'tok2', '{"fichas": {"[CLIENTE_0001]": "Rocío Marín Soto"}, "codigos": {"CLIENTE:rocio marin soto": "0001"}}');
+select mcp_guardar_fichas(:'tok2', '{"fichas": {"[DNI_0002]": "12345678Z"}, "codigos": {"DNI:12345678Z": "0002"}}');
+select is((select mapa->'fichas' from tokens_mcp where id = :'tok2'), '{"[CLIENTE_0001]": "Rocío Marín Soto", "[DNI_0002]": "12345678Z"}'::jsonb,
+  'las fichas de dos llamadas se fusionan');
+
+-- Quien deja el despacho deja de poder usar sus tokens (CA-5.8).
+select pruebas.como_admin();
+update perfiles set deleted_at = now() where id = :'ana';
+select pruebas.como_anonimo();
+select is((select count(*)::int from mcp_identificar(repeat('b', 64))), 0, 'el token de un usuario dado de baja no sirve');
 
 select * from finish();
 rollback;
