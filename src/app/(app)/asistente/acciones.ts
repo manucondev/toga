@@ -5,7 +5,7 @@ import { z } from "zod";
 import { hoyMadrid } from "@/lib/agenda/fechas";
 import { limiteDiario, responder, type ContextoExpediente } from "@/lib/ai/asistente/conversar";
 import { resolverPropuesta } from "@/lib/ai/asistente/propuestas";
-import { LIMITE_POR_MINUTO, llamadasUltimoMinuto, puertosSupabase } from "@/lib/ai/asistente/servidor";
+import { limitePorMinuto, llamadasUltimoMinuto, puertosSupabase } from "@/lib/ai/asistente/servidor";
 import { elegirProveedor, type MensajeChat } from "@/lib/ai/proveedor";
 import { mapaVacio, type Mapa } from "@/lib/ai/seudonimizar";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
@@ -30,7 +30,7 @@ export async function enviarMensaje(entrada: { conversacionId: string | null; ex
   if (!v.success) return { ok: false, motivo: v.error.issues[0]?.message ?? "Mensaje no válido." };
   const usuario = await obtenerUsuarioActual();
   const supabase = await crearClienteServidor();
-  if ((await llamadasUltimoMinuto(supabase, usuario.id)) >= LIMITE_POR_MINUTO) {
+  if ((await llamadasUltimoMinuto(supabase, usuario.id)) >= limitePorMinuto()) {
     return { ok: false, motivo: "Vas muy deprisa: espera un minuto antes de volver a preguntar al asistente." };
   }
 

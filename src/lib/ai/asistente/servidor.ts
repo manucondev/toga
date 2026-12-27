@@ -6,8 +6,11 @@ import { HERRAMIENTAS } from "@/lib/ai/asistente/herramientas";
 import { registrarLlamada } from "@/lib/ai/registro";
 import type { Entidad } from "@/lib/ai/seudonimizar";
 
-/** Ráfagas (CA-9.5): como mucho estas llamadas de IA por usuario en el último minuto. */
-export const LIMITE_POR_MINUTO = 15;
+/** Ráfagas (CA-9.5): como mucho estas llamadas de IA por usuario en el último minuto (TOGA_LIMITE_IA_MINUTO o 15). */
+export function limitePorMinuto(entorno: Record<string, string | undefined> = process.env): number {
+  const n = Number(entorno.TOGA_LIMITE_IA_MINUTO);
+  return Number.isInteger(n) && n > 0 ? n : 15;
+}
 
 export async function llamadasUltimoMinuto(supabase: SupabaseClient, usuarioId: string): Promise<number> {
   const { count, error } = await supabase
