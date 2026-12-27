@@ -39,3 +39,19 @@ export function fechaCorta(iso: string): string {
 export function puedeEditar(rol: string): boolean {
   return rol === "socio" || rol === "abogado";
 }
+
+export const TIPOS_DOCUMENTALES = {
+  demanda: "Demanda",
+  contestacion: "Contestación",
+  sentencia: "Sentencia",
+  auto: "Auto",
+  decreto: "Decreto",
+  diligencia: "Diligencia",
+  notificacion: "Notificación",
+  contrato: "Contrato",
+  factura: "Factura",
+  poder: "Poder",
+  escritura: "Escritura",
+  dni: "DNI",
+  otro: "Otro",
+} as const;

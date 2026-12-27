@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EtiquetaLectura } from "@/components/lectura/etiqueta-lectura";
 import { SubirDocumento } from "@/components/subir-documento";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -80,6 +81,7 @@ export default async function FichaCliente({ params }: PageProps<"/clientes/[id]
                 return (
                   <li key={d.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                     <Link href={`/documentos/${d.id}`} className="font-medium hover:underline">{d.nombre}</Link>
+                    <EtiquetaLectura estado={d.estado_lectura} />
                     <span className="ml-auto text-muted-foreground">
                       {exp ? `${exp.numero} · ` : ""}
                       {fechaCorta(d.created_at)}

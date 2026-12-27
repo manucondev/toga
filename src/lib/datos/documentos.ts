@@ -10,7 +10,7 @@ export async function obtenerDocumento(id: string) {
   const supabase = await crearClienteServidor();
   const { data: documento } = await supabase
     .from("documentos")
-    .select("id, nombre, mime, tamano, ruta, ruta_vista_previa, texto_extraido, created_at, clientes(id, nombre), expedientes(id, numero, titulo)")
+    .select("id, nombre, mime, tamano, ruta, ruta_vista_previa, texto_extraido, created_at, estado_lectura, error_lectura, extraccion, tipo_documental, clientes(id, nombre, documento_identidad, email, telefono, direccion), expedientes(id, numero, titulo, organo_judicial, numero_autos)")
     .eq("id", id)
     .is("deleted_at", null)
     .maybeSingle();

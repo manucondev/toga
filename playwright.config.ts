@@ -13,6 +13,13 @@ export default defineConfig({
   use: { baseURL, trace: "on-first-retry", locale: "es-ES" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: local
-    ? { command: "npm run build && npm run start", url: baseURL, reuseExistingServer: !process.env.CI, timeout: 240_000 }
+    ? {
+        command: "npm run build && npm run start",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 240_000,
+        // Proveedor de IA simulado: los e2e no llaman a ningún modelo (y la guarda lo impide en producción).
+        env: { TOGA_IA_SIMULADA: "1" },
+      }
     : undefined,
 });

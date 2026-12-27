@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { lanzarLectura } from "@/app/(app)/documentos/lanzar-lectura";
+import { resolverDatoCon, type ResultadoResolver } from "@/lib/ai/extraccion/resolver";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
@@ -17,4 +18,14 @@ export async function reintentarLectura(documentoId: string): Promise<ResultadoA
   lanzarLectura(supabase, usuario.id, id.data);
   revalidatePath(`/documentos/${id.data}`);
   return { ok: true };
+}
+
+/** Acepta (con el valor propuesto o corregido) o descarta un dato de la propuesta de la IA (CA-2.5). */
+export async function resolverDato(entrada: unknown): Promise<ResultadoResolver> {
+  const usuario = await obtenerUsuarioActual();
+  const supabase = await crearClienteServidor();
+  const r = await resolverDatoCon(supabase, { id: usuario.id, nombre: usuario.nombre }, entrada);
+  const id = z.object({ documentoId: z.uuid() }).safeParse(entrada);
+  if (r.ok && id.success) revalidatePath(`/documentos/${id.data.documentoId}`);
+  return r;
 }

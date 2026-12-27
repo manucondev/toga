@@ -48,7 +48,7 @@ export async function obtenerFichaExpediente(id: string) {
   if (!expediente) notFound();
   const [{ data: partes }, { data: documentos }, { data: actuaciones }, { data: cambios }, { data: perfiles }] = await Promise.all([
     supabase.from("partes").select("id, rol, nombre, documento_identidad").eq("expediente_id", id).is("deleted_at", null).order("created_at"),
-    supabase.from("documentos").select("id, nombre, mime, tamano, created_at").eq("expediente_id", id).is("deleted_at", null).order("created_at", { ascending: false }),
+    supabase.from("documentos").select("id, nombre, mime, tamano, created_at, estado_lectura").eq("expediente_id", id).is("deleted_at", null).order("created_at", { ascending: false }),
     supabase
       .from("actuaciones")
       .select("id, fecha, tipo, texto, origen, perfiles!actuaciones_autor_id_fkey(nombre)")

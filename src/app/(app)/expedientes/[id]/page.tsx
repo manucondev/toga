@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EtiquetaLectura } from "@/components/lectura/etiqueta-lectura";
 import { FormularioAnotacion } from "@/components/bitacora/formulario-anotacion";
 import { LineaTiempo } from "@/components/bitacora/linea-tiempo";
 import { FormularioParte } from "./formulario-parte";
@@ -93,6 +94,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
                   {documentos.map((d) => (
                     <li key={d.id} className="flex flex-wrap gap-2 py-2">
                       <Link href={`/documentos/${d.id}`} className="font-medium hover:underline">{d.nombre}</Link>
+                      <EtiquetaLectura estado={d.estado_lectura} />
                       <span className="ml-auto text-muted-foreground">{fechaCorta(d.created_at)}</span>
                     </li>
                   ))}

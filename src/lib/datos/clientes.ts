@@ -21,7 +21,7 @@ export async function obtenerFichaCliente(id: string) {
       .order("numero", { ascending: false }),
     supabase
       .from("documentos")
-      .select("id, nombre, created_at, expediente_id, expedientes(numero)")
+      .select("id, nombre, created_at, expediente_id, estado_lectura, expedientes(numero)")
       .eq("cliente_id", id)
       .is("deleted_at", null)
       .order("created_at", { ascending: false }),

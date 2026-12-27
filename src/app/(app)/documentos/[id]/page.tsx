@@ -2,9 +2,14 @@ import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EstadoLectura } from "@/components/lectura/estado-lectura";
+import { PanelRevision } from "@/components/lectura/panel-revision";
+import type { PropuestaGuardada } from "@/lib/ai/extraccion/leer";
+import { datosPendientes } from "@/lib/ai/extraccion/revision";
 import { obtenerDocumento } from "@/lib/datos/documentos";
+import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { AVISO_SIN_VISTA_PREVIA } from "@/lib/documentos/vista-previa";
-import { fechaCorta } from "@/lib/vocabulario";
+import { fechaCorta, puedeEditar } from "@/lib/vocabulario";
 
 function tamanoLegible(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -12,9 +17,13 @@ function tamanoLegible(bytes: number) {
 
 export default async function VerDocumento({ params }: PageProps<"/documentos/[id]">) {
   const { id } = await params;
-  const { documento: d, urlVista, urlDescarga } = await obtenerDocumento(id);
-  const cliente = d.clientes as unknown as { id: string; nombre: string } | null;
-  const expediente = d.expedientes as unknown as { id: string; numero: string; titulo: string } | null;
+  const [{ documento: d, urlVista, urlDescarga }, usuario] = await Promise.all([obtenerDocumento(id), obtenerUsuarioActual()]);
+  const cliente = d.clientes as unknown as {
+    id: string; nombre: string; documento_identidad: string | null; email: string | null; telefono: string | null; direccion: string | null;
+  } | null;
+  const expediente = d.expedientes as unknown as { id: string; numero: string; titulo: string; organo_judicial: string | null; numero_autos: string | null } | null;
+  const propuesta = d.extraccion as PropuestaGuardada | null;
+  const editor = puedeEditar(usuario.rol);
   const esImagen = d.mime.startsWith("image/");
   const sinVistaPrevia = d.mime === "image/heic" && !d.ruta_vista_previa;
 
@@ -37,6 +46,36 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
           </Button>
         )}
       </div>
+
+      <EstadoLectura
+        documentoId={d.id}
+        estado={d.estado_lectura}
+        motivo={d.error_lectura}
+        seudonimizado={propuesta?.seudonimizado ?? null}
+        puedeEditar={editor}
+      />
+
+      {propuesta && (d.estado_lectura === "leido" || d.estado_lectura === "revisado") && (
+        <PanelRevision
+          documentoId={d.id}
+          datos={propuesta.datos}
+          revision={propuesta.revision ?? {}}
+          pendientes={datosPendientes(propuesta.datos, expediente !== null)}
+          puedeEditar={editor && d.estado_lectura === "leido"}
+          actuales={{
+            tipo_documental: d.tipo_documental,
+            organo: expediente?.organo_judicial ?? null,
+            numero_autos: expediente?.numero_autos ?? null,
+            cliente: {
+              nombre: cliente?.nombre ?? null,
+              documento: cliente?.documento_identidad ?? null,
+              email: cliente?.email ?? null,
+              telefono: cliente?.telefono ?? null,
+              direccion: cliente?.direccion ?? null,
+            },
+          }}
+        />
+      )}
 
       {sinVistaPrevia || !urlVista ? (
         <Alert>
@@ -62,7 +101,7 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
             <p className="max-h-96 overflow-y-auto whitespace-pre-line text-sm">{d.texto_extraido}</p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Este documento no tiene texto extraíble (es una imagen o un PDF escaneado). La lectura con IA llegará en la siguiente versión.
+              Este documento no tiene texto extraíble (es una imagen o un PDF escaneado). La IA lo lee a partir de la imagen, sin seudonimizar.
             </p>
           )}
         </CardContent>
