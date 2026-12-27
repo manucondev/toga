@@ -214,6 +214,16 @@ Todas las tablas llevan `id uuid`, `despacho_id`, `created_at`, `created_by`, `u
   enviarse; las imágenes y escaneos se envían sin seudonimizar, la interfaz lo indica y queda registrado.
 - **CA-2.7** Eval de extracción: unos 15 documentos ficticios con la extracción esperada; el script da precisión
   por campo. Umbral para cerrar la capa: tipo documental ≥ 90 % y fechas ≥ 85 % de acierto.
+- **CA-2.8** Las fechas y los importes extraídos solo se muestran en la propuesta; convertir una fecha en plazo
+  es de la capa 3. Los demás datos (tipo documental, órgano, número de autos, datos del cliente, partes) se
+  aplican a su ficha al aceptarlos. Con todos los datos resueltos, el documento pasa a `revisado`.
+- **CA-2.9** Cada dato aceptado deja una actuación en la bitácora del expediente con `origen = 'ia_confirmada'`.
+- **CA-2.10** `registro_ia` es un registro de auditoría: nadie, ni siquiera un socio, puede editar ni borrar sus filas.
+- **CA-2.11** Una foto HEIC se envía al modelo como su copia JPEG de vista previa (la API no admite HEIC). Si no
+  hay copia, la lectura acaba en `error` con un motivo legible.
+- **CA-2.12** El workflow manual "Desplegar base de datos" tiene la opción de leer los documentos del seed que
+  sigan pendientes, con la clave de desarrollo, para que la demo no empiece sin lecturas.
+- (CA-2.8 a CA-2.12 aprobados por Manuel el 27-12-2026.)
 
 ### Capa 3: plazos, agenda, tareas y panel
 **Calculador de plazos** (reglas en la sección 8)
@@ -293,6 +303,9 @@ Todas las tablas llevan `id uuid`, `despacho_id`, `created_at`, `created_by`, `u
   vista) rellenas con los datos del expediente y descargables.
 - **CA-6.2** Todas las pantallas usables en un móvil (375 px de ancho) sin desbordamientos.
 - **CA-6.3** (Opcional) Pantalla de papelera para restaurar lo borrado en los últimos 30 días.
+- **Herramienta para transiciones y acabado visual (decidido por Manuel el 27-12-2026):** la skill
+  github.com/Jakubantalik/transitions.dev. Antes de instalarla se lee entera (dependencias, scripts, otras skills
+  que invoca, choques de nombre con comandos existentes) y se verifican el autor y el repositorio.
 
 ---
 
