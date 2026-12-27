@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotonesImportacion, FormularioMapeo } from "@/components/importacion/formularios";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { limiteDiario } from "@/lib/ai/asistente/conversar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Mapeo } from "@/lib/ai/importacion/mapeo";
 import { textoInforme, type Analisis } from "@/lib/importacion/informe";
@@ -12,8 +14,15 @@ export const maxDuration = 60;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Una importación: mapeo (CA-5.1), informe (CA-5.3, CA-5.4) y confirmación. */
-export default async function Importacion({ params }: PageProps<"/importar/[id]">) {
+const AVISOS: Record<string, string> = {
+  limite: `Hoy ya has usado tus ${limiteDiario()} llamadas de IA, así que la IA no ha propuesto el mapeo. Asigna las columnas a mano.`,
+  error: "La IA no ha podido proponer el mapeo ahora mismo. Asigna las columnas a mano.",
+  rechazado: "La propuesta de la IA no era válida y se ha descartado. Asigna las columnas a mano.",
+};
+
+export default async function Importacion({ params, searchParams }: PageProps<"/importar/[id]">) {
   const { id } = await params;
+  const { aviso } = await searchParams;
   if (!UUID.test(id)) notFound();
   const supabase = await crearClienteServidor();
   const { data: imp } = await supabase.from("importaciones").select("id, nombre_archivo, cabeceras, muestra, mapeo, estado, resultado").eq("id", id).maybeSingle();
@@ -59,7 +68,13 @@ export default async function Importacion({ params }: PageProps<"/importar/[id]"
                   </tbody>
                 </table>
               </div>
+              {imp.estado === "subida" && typeof aviso === "string" && AVISOS[aviso] && (
+                <Alert data-testid="aviso-mapeo">
+                  <AlertDescription>{AVISOS[aviso]}</AlertDescription>
+                </Alert>
+              )}
               <FormularioMapeo id={imp.id} cabeceras={cabeceras} mapeo={imp.mapeo as Mapeo} />
+              {!analisis && <BotonesImportacion id={imp.id} puedeImportar={false} />}
             </CardContent>
           </Card>
 

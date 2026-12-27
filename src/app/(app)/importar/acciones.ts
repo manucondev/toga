@@ -33,6 +33,9 @@ function origen(): string {
 
 export type EstadoSubida = { error?: string };
 
+/** Por qué la IA no ha propuesto el mapeo (se enseña en la página de la importación). */
+export type AvisoMapeo = "limite" | "error" | "rechazado";
+
 export async function subirImportacion(_previo: EstadoSubida, formulario: FormData): Promise<EstadoSubida> {
   const usuario = await obtenerUsuarioActual();
   if (!puedeEditar(usuario.rol)) return { error: "Solo un socio o un abogado puede importar." };
@@ -55,11 +58,14 @@ export async function subirImportacion(_previo: EstadoSubida, formulario: FormDa
   }
   if (cabeceras.total === 0) return { error: "El archivo no tiene filas." };
 
-  // Propuesta de mapeo con IA (Haiku), con la muestra seudonimizada. Si no hay IA o se ha llegado al límite,
-  // el usuario hace el mapeo a mano.
+  // Propuesta de mapeo con IA (Haiku), con la muestra seudonimizada. Si no hay IA, se ha llegado al límite o la
+  // respuesta no vale, el usuario hace el mapeo a mano, y la página le dice por qué (aviso).
   let mapeo: Mapeo = {};
+  let aviso: AvisoMapeo | null = null;
   const proveedor = elegirProveedor();
-  if ((await llamadasHoy(supabase, usuario.id, hoyMadrid())) < limiteDiario()) {
+  if ((await llamadasHoy(supabase, usuario.id, hoyMadrid())) >= limiteDiario()) {
+    aviso = "limite";
+  } else {
     const muestra = muestraSegura(cabeceras.muestra, await entidadesConocidas(supabase));
     try {
       const r = await proveedor.leer({
@@ -70,8 +76,10 @@ export async function subirImportacion(_previo: EstadoSubida, formulario: FormDa
       });
       const v = esquemaMapeo.safeParse(r.salida);
       mapeo = v.success ? sanearMapeo(v.data, cabeceras.cabeceras) : {};
+      if (!v.success) aviso = "rechazado";
       await registrarLlamada(supabase, { usuarioId: usuario.id, expedienteId: null, documentoId: null, funcion: "importacion", modelo: r.modelo, tokensEntrada: r.tokensEntrada, tokensSalida: r.tokensSalida, seudonimizado: true, resultado: v.success ? "ok" : "rechazado" });
     } catch (e) {
+      aviso = "error";
       await registrarLlamada(supabase, { usuarioId: usuario.id, expedienteId: null, documentoId: null, funcion: "importacion", modelo: proveedor.modelo, tokensEntrada: 0, tokensSalida: 0, seudonimizado: true, resultado: "error", detalle: e instanceof Error ? e.message : null });
     }
   }
@@ -82,7 +90,7 @@ export async function subirImportacion(_previo: EstadoSubida, formulario: FormDa
     .select("id")
     .single();
   if (error || !data) return { error: "No se ha podido guardar la importación." };
-  redirect(`/importar/${data.id}`);
+  redirect(`/importar/${data.id}${aviso ? `?aviso=${aviso}` : ""}`);
 }
 
 export type EstadoMapeo = { error?: string };
