@@ -307,6 +307,20 @@ Todas las tablas llevan `id uuid`, `despacho_id`, `created_at`, `created_by`, `u
   github.com/Jakubantalik/transitions.dev. Antes de instalarla se lee entera (dependencias, scripts, otras skills
   que invoca, choques de nombre con comandos existentes) y se verifican el autor y el repositorio.
 
+**Lista de comprobación de la capa 6 (decidido por Manuel el 27-12-2026: modo rápido, sin TDD ni spec-review;
+un test solo para el cambio de lógica).** La capa está hecha cuando:
+- **CA-6.4** Hay transiciones, por orden de impacto: (1) entrada de cada página al navegar entre expedientes,
+  documentos, agenda y el resto del menú; (2) aparición de las propuestas de la IA (lectura de documentos,
+  asistente, mapeo de la importación) y su desaparición al aceptarlas o descartarlas; (3) avisos y estados
+  (cargando, guardado, error); (4) la pantalla de acceso. Cortas (menos de 300 ms) y sin retrasar la interacción.
+- **CA-6.5** Con `prefers-reduced-motion: reduce` no se mueve nada (como mucho, un fundido instantáneo).
+- **CA-6.6** A 375 px de ancho ninguna de las pantallas tocadas desborda ni tapa controles (CA-6.2).
+- **CA-6.7** Lighthouse (accesibilidad y rendimiento) en el login, el panel y una ficha de expediente no baja
+  respecto a antes de la capa.
+- **CA-6.8** Los e2e de Playwright siguen pasando en CI; cada cambio visual va con una captura de antes y después.
+- **CA-6.9** Las lecturas de los documentos del seed (workflow «Desplegar base de datos» con «leer») no cuentan
+  para el límite diario de IA del usuario de demo; las llamadas de los usuarios reales siguen contando igual.
+
 ---
 
 ## 7. IA
