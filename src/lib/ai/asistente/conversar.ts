@@ -4,7 +4,7 @@ import { HERRAMIENTAS } from "@/lib/ai/asistente/herramientas";
 import { promptAsistente } from "@/lib/ai/asistente/prompt";
 import { ErrorProveedor, type BloqueResultado, type DefinicionHerramienta, type MensajeChat, type Proveedor } from "@/lib/ai/proveedor";
 import type { FilaRegistroIa } from "@/lib/ai/registro";
-import { restaurar, seudonimizar, type Entidad, type Mapa } from "@/lib/ai/seudonimizar";
+import { restaurar, seudonimizar, type Entidad, type Mapa, seudonimizarJson } from "@/lib/ai/seudonimizar";
 
 /**
  * Un turno del asistente (CA-4.1 a CA-4.11): el mensaje del usuario, las llamadas al modelo y la ejecución de
@@ -71,17 +71,7 @@ export async function responder(o: {
   const entidades = await puertos.entidades();
   const mapa: Mapa = structuredClone(o.conversacion.mapa);
   const seud = (t: string) => seudonimizar(t, entidades, mapa).texto;
-  // Los resultados llegan en JSON: se seudonimizan sus valores, no el texto serializado, porque JSON escapa
-  // comillas y saltos de línea y el dato escapado ya no coincidiría con el conocido.
-  const seudValor = (v: unknown): unknown =>
-    typeof v === "string" ? seud(v) : Array.isArray(v) ? v.map(seudValor) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, seudValor(x)])) : v;
-  const seudJson = (t: string) => {
-    try {
-      return JSON.stringify(seudValor(JSON.parse(t)));
-    } catch {
-      return seud(t);
-    }
-  };
+  const seudJson = (t: string) => seudonimizarJson(t, entidades, mapa);
   const mensajes: MensajeChat[] = [...o.conversacion.mensajes, { rol: "usuario", bloques: [{ tipo: "texto", texto: seud(o.texto) }] }];
   const ctx = o.conversacion.contexto;
   const sistema = promptAsistente({ hoy: o.hoy, expediente: ctx && { id: ctx.expedienteId, numero: ctx.numero, titulo: seud(ctx.titulo), memoria: seud(ctx.memoria) } });

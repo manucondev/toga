@@ -148,3 +148,23 @@ export function fichasSinRestaurar(valor: unknown): string[] {
   if (typeof valor === "object" && valor !== null) return Object.values(valor).flatMap(fichasSinRestaurar);
   return [];
 }
+
+/**
+ * Seudonimiza un resultado en JSON valor a valor (no el texto serializado: JSON escapa comillas y saltos de línea y
+ * el dato escapado ya no coincidiría con el conocido). Si no es JSON, como texto.
+ */
+export function seudonimizarJson(texto: string, entidades: Entidad[], mapa: Mapa): string {
+  const valor = (v: unknown): unknown =>
+    typeof v === "string"
+      ? seudonimizar(v, entidades, mapa).texto
+      : Array.isArray(v)
+        ? v.map(valor)
+        : v && typeof v === "object"
+          ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, valor(x)]))
+          : v;
+  try {
+    return JSON.stringify(valor(JSON.parse(texto)));
+  } catch {
+    return seudonimizar(texto, entidades, mapa).texto;
+  }
+}

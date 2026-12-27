@@ -50,3 +50,8 @@ next-env.d.ts
 # supabase
 supabase/.branches
 supabase/.temp
+
+# Python (importación, capa 5)
+.venv/
+__pycache__/
+.pytest_cache/

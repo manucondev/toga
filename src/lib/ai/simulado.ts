@@ -64,6 +64,28 @@ export function conversacionSimulada(p: PeticionChat): RespuestaChat {
   return fin("Soy el asistente simulado de Toga.");
 }
 
+/** Mapeo de columnas simulado (importación, e2e): por palabras de la cabecera. */
+const PISTAS_MAPEO: Array<[string, RegExp]> = [
+  ["cliente_codigo", /^c[oó]d/i], ["cliente_nombre", /cliente|nombre|raz[oó]n/i], ["cliente_documento", /nif|dni|cif|documento/i],
+  ["cliente_email", /mail|correo/i], ["cliente_telefono", /tel|m[oó]vil/i], ["cliente_direccion", /direcci|domicilio/i],
+  ["expediente_referencia", /^(ref|n[ºo°.]* ?asunto)/i], ["expediente_titulo", /asunto|descripci|t[ií]tulo/i], ["expediente_materia", /materia/i],
+  ["expediente_jurisdiccion", /jurisdicci|orden/i], ["expediente_organo", /juzgado|[oó]rgano/i], ["expediente_autos", /autos|procedimiento/i],
+  ["expediente_estado", /estado|situaci/i], ["expediente_fecha_apertura", /alta|apertura|fecha/i],
+];
+function mapeoSimulado(p: Peticion): Record<string, string> {
+  const { cabeceras } = JSON.parse(p.contenido.tipo === "texto" ? p.contenido.texto : "{}") as { cabeceras: string[] };
+  const mapeo: Record<string, string> = {};
+  const usadas = new Set<string>();
+  for (const [campo, re] of PISTAS_MAPEO) {
+    const c = cabeceras.find((x) => re.test(x) && !usadas.has(x));
+    if (c) {
+      mapeo[campo] = c;
+      usadas.add(c);
+    }
+  }
+  return mapeo;
+}
+
 export const proveedorSimulado: Proveedor = {
   nombre: "simulado",
   modelo: "simulado",
@@ -73,6 +95,7 @@ export const proveedorSimulado: Proveedor = {
       fallados.add(nombre);
       throw new ErrorProveedor("Fallo simulado", false, 400);
     }
+    if (nombre.startsWith("mapeo:")) return { salida: mapeoSimulado(p), modelo: "simulado", tokensEntrada: 0, tokensSalida: 0 };
     const salida = nombre.includes("invalida") ? { tipo_documental: "recurso de casación" } : extraccionSimulada(p);
     return { salida, modelo: "simulado", tokensEntrada: 0, tokensSalida: 0 };
   },

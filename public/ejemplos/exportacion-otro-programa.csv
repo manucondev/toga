@@ -1,0 +1,13 @@
+Cód. cliente;Nombre / Razón social;NIF;Teléfono;E-mail;Domicilio;Ref. asunto;Descripción del asunto;Materia;Jurisdicción;Juzgado;Situación;Fecha alta
+C001;INMACULADA TORRES VELA;99100001-q;+34 655 120 001;inma.torres@correo-ficticio.test;C/ Betis 21, 41010 Sevilla;A-2024-117;Despido objetivo por causas económicas;Despido;Laboral;Juzgado de lo Social nº 4 de Sevilla;En trámite;14/03/2024
+C001;;;;;;A-2024-118;Reclamación de vacaciones no disfrutadas;Reclamación salarial;Laboral;;Abierto;2024-05-02
+C002;manuel ortega lópez;99100002V;954.330.002;;Avda. Kansas City 8, 41007 Sevilla;A-2024-131;Reclamación de cantidad a inquilino;Arrendamientos;Civil;Juzgado de Primera Instancia nº 9 de Sevilla;En trámite;3 de junio de 2024
+C003;RAFAEL JIMENEZ SOTO;99000327-r;600 303 303;;;A-2025-004;Reclamación de horas extra (segundo asunto);Reclamación salarial;Laboral;;Abierto;12-01-25
+C004;Construcciones Guadalquivir SL;;;;;A-2025-009;Revisión de contrato con subcontrata;Contratos de obra;Civil;;Abierto;20.01.2025
+C005;Inmaculada Torres Vela;;;;;A-2025-015;Accidente in itinere;Accidentes de trabajo;Laboral;;Abierto;07/02/2025
+C006;Carpintería Ruiz Hermanos, S.L.;B99100059;0034 954 330 006;admin@carpinteria-ruiz-ficticio.test;Pol. Ind. Store, nave 6, 41008 Sevilla;A-2025-021;Recurso contra sanción de la Inspección de Trabajo;Sanciones;Vía administrativa;Inspección Provincial de Trabajo;En trámite;3/3/2025
+C007;Oana Ionescu;Y9910004P;+34 611 200 007;oana.ionescu@correo-ficticio.test;C/ San Jacinto 40, 41010 Sevilla;A-2025-030;Recurso contra denegación de nacionalidad;Extranjería;Contencioso-Administrativo;;Suspendido;15 marzo 2025
+C099;;;;;;A-2025-031;Multa de tráfico de cliente antiguo;Tráfico;Administrativo;;Archivado;01/04/2025
+C008;Pedro Sánchez Ruiz;99100007A;600 100 008;;;A-2025-040;Divorcio de mutuo acuerdo;Familia;Civil;;Abierto;10/04/2025
+C002;;;;;;A-2025-044;Desahucio por falta de pago;Arrendamientos;Civil;;Abierto;2025-04-22
+C009;Asesoría Lebrija y Asociados, S.L.;B99100067;955 400 009;;;A-2025-050;Asesoramiento laboral recurrente;Asesoramiento;Laboral;;Cerrado;30/04/2025

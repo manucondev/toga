@@ -22,6 +22,17 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  python:
+    name: Normalización de importaciones (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+
   base-datos:
     name: Tests de RLS y SQL (Supabase local)
     runs-on: ubuntu-latest
@@ -58,6 +69,13 @@ jobs:
         run: npx supabase start -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: Variables del Supabase local
         run: npx supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL,auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY,auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY | grep -E "^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=" | sed "s/\"//g" >> "$GITHUB_ENV"
+      - name: Secreto JWT del Supabase local (servidor MCP)
+        run: echo "SUPABASE_JWT_SECRET=$(npx supabase status -o json | jq -r .JWT_SECRET)" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Python para normalizar importaciones
+        run: pip install -r requirements.txt
       - run: npx playwright install --with-deps chromium
       - name: Tests e2e
         run: npm run test:e2e
