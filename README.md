@@ -34,4 +34,19 @@ pendientes de leer.
 **Eval de extracción.** 15 documentos ficticios generados con el seed, con su extracción esperada
 (`evals/extraccion/`). En GitHub: **Actions → "Eval de extracción" → Run workflow**, o `npm run eval:extraccion`
 con la clave de desarrollo. Umbral para cerrar la capa: tipo documental ≥ 90 % y fechas ≥ 85 %.
-Resultados: pendientes de la primera ejecución con la clave de desarrollo.
+Resultados del 27-12-2026 con `claude-haiku-5-5`
+([run](https://github.com/manucondev/toga/actions/runs/52145814859)), 15 documentos, unos 0,014 $:
+
+| Campo | Precisión | Umbral |
+|---|---|---|
+| Tipo documental | 100 % | ≥ 90 % |
+| Fechas | 100 % | ≥ 85 % |
+| Partes | 100 % | |
+| Órgano judicial | 89 % | |
+| Número de autos | 100 % | |
+| Importes | 100 % | |
+
+La primera ejecución ([run](https://github.com/manucondev/toga/actions/runs/52145384906)) dio un 87 % en tipo
+documental: en 2 documentos el modelo no devolvió el resumen en 3–5 líneas y se rechazaba. Ahora el resumen se
+reparte por frases (o se juntan líneas) sin cambiar su texto. El fallo de órgano es una notificación en la que
+el modelo no recoge el juzgado.
