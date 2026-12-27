@@ -71,3 +71,24 @@ real, porque los tokens de caché se cuentan a precio normal):
 Los dos fallos eran de la eval, no del asistente, y ya están corregidos en los casos. En «plazos de los próximos
 15 días» esperaba el del desahucio, pero con los festivos de Navidad vence después; el asistente respondió bien.
 En «¿en qué punto está este asunto?» dijo «sentencia favorable» y la eval buscaba la palabra «estimatoria».
+
+## Importar desde otro programa y conectar tu IA (capa 5)
+
+**Importación** (`/importar`, socio y abogado). Se sube la exportación de clientes y asuntos del programa
+anterior (CSV o Excel). La IA (`claude-haiku-5-5`) propone qué columna va a cada campo. Solo ve las cabeceras y
+una muestra seudonimizada y enmascarada. El usuario revisa el mapeo. Un script de Python (`api/_lib/normaliza.py`,
+con pytest) normaliza fechas, DNI/NIE/CIF con su letra, teléfonos, nombres y jurisdicciones, y marca lo que no
+vale. El SQL (`importacion_analizar`) detecta duplicados por DNI, por código o por nombre parecido (`pg_trgm`).
+Antes de importar se ve un informe: filas, clientes nuevos, expedientes, duplicados que se fusionarán y lo
+que no se importará, con el motivo de cada fila. Al confirmar se importa todo lo válido en una sola transacción, o nada. Para probarlo está
+[el CSV de ejemplo](public/ejemplos/exportacion-otro-programa.csv), con las trampas a propósito.
+
+**Conecta tu IA** (`/conecta-tu-ia`). Toga es un servidor MCP (`/api/mcp`) con las mismas herramientas y reglas
+que el asistente: lee y propone, nunca borra ni envía. Se conecta en Claude como conector personalizado con un
+token personal («API key», `Authorization: Bearer`). Toga solo guarda el hash del token, y se puede revocar. Con
+el token, el servidor firma un JWT de Supabase de 5 minutos para su dueño, así que la RLS es la de ese usuario.
+Los datos personales salen como fichas. Cada llamada queda en el registro de IA. Las propuestas se confirman en
+Toga.
+
+**Variable nueva en Vercel:** `SUPABASE_JWT_SECRET` (el JWT secret del proyecto de Supabase). Solo vive en el
+servidor. La usan el MCP y la clave interna de la función de Python.

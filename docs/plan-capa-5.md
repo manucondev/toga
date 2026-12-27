@@ -20,7 +20,7 @@ herramientas y datos personales): reutiliza los guardarraíles de la capa 4 y la
      Texto: «32 filas · 3 duplicados que se fusionarán · 1 expediente sin cliente que no se importará».
   5. **Aplicar** (`importacion_aplicar`, una transacción, con la RLS del usuario): o entra todo lo válido o nada.
      Los duplicados se fusionan con el cliente que ya existe (sin pisar sus datos).
-- **CSV de ejemplo** (`public/ejemplos/exportacion-gestordespacho.csv`), con las trampas a propósito: fechas en
+- **CSV de ejemplo** (`public/ejemplos/exportacion-otro-programa.csv`), con las trampas a propósito: fechas en
   tres formatos, DNI con guiones y minúsculas, teléfonos con prefijo, nombres en mayúsculas, un cliente que ya
   está en Toga, un cliente repetido con el nombre escrito distinto, un expediente sin cliente y una fila inválida.
 - **Tests**: pytest del script (TDD en la normalización); pgTAP del informe y de aplicar (duplicados, relación
@@ -40,9 +40,20 @@ herramientas y datos personales): reutiliza los guardarraíles de la capa 4 y la
   enlaces a Toga; los datos reales los ve en Toga (y en las propuestas, al confirmarlas). Se explica en
   «Conecta tu IA».
 - **Registro (CA-4.10)**: cada llamada a una herramienta deja una fila en `registro_ia` (`funcion = 'mcp'`, sin
-  tokens ni coste: el modelo lo paga el usuario). Las propuestas se confirman en Toga, en `/asistente/propuestas`.
+  tokens ni coste: el modelo lo paga el usuario). Las propuestas se confirman en Toga, en la conversación «Propuestas desde tu IA» de cada token.
 - **Página «Conecta tu IA»** (`/conecta-tu-ia`): generar (se muestra una vez), listar y revocar tokens; pasos
   para añadirlo en Claude como conector personalizado (el plan gratuito permite uno).
+
+## Desviaciones declaradas
+- **Propuestas del MCP**: en vez de una página `/asistente/propuestas`, cada token tiene su conversación
+  «Propuestas desde tu IA (nombre)», enlazada desde «Conecta tu IA». Reutiliza la tarjeta de confirmar del asistente.
+- **Tamaño del archivo**: hasta 900 KB (límite de 1 MB de las Server Actions). Una exportación de un despacho
+  pequeño cabe de sobra; para más, se divide.
+- **Función de Python**: se llama con la URL del propio despliegue (`VERCEL_PROJECT_PRODUCTION_URL` o
+  `VERCEL_URL`), nunca con el Host de la petición, y con una clave derivada de `SUPABASE_JWT_SECRET`. En local y CI,
+  el mismo módulo como CLI.
+- **El registro del MCP no tiene tokens ni coste**: el modelo lo paga el usuario en su propio Claude.
+- **El MCP no aplica el límite diario** (no gasta IA de Toga), solo el de ráfagas por minuto (CA-9.5).
 
 ## Pendiente de Manuel
 - Añadir `SUPABASE_JWT_SECRET` en Vercel (pasos en el informe).

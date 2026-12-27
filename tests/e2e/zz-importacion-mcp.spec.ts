@@ -25,7 +25,7 @@ test("importar_la_exportacion_de_ejemplo (CA-5.1 a CA-5.5)", async ({ page }) =>
   await expect(page.getByText(/no es un DNI, NIE o CIF válido/)).toBeVisible();
 
   await page.getByRole("button", { name: "Importar lo válido" }).click();
-  await expect(page.getByText(/^Importados \d+ clientes nuevos y 10 expedientes\.$/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("resultado-importacion")).toContainText(/Importada: \d+ clientes nuevos y 10 expedientes\./, { timeout: 20_000 });
 
   await page.goto("/expedientes");
   await expect(page.getByText("Accidente in itinere")).toBeVisible();

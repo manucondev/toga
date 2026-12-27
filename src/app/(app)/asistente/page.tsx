@@ -39,6 +39,9 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
   const mapa = (conv?.mapa as Mapa | undefined) ?? mapaVacio();
   // Se restauran aquí, en el servidor: el mapa de fichas no se envía al navegador.
   const porId = new Map(((propuestas ?? []) as Propuesta[]).map((p) => [p.id, restaurar(p, mapa)]));
+  // Las propuestas que llegan por el MCP (tu propia IA) no tienen mensaje en el chat: se enseñan al final.
+  const enElChat = new Set(vista.flatMap((e) => (e.tipo === "propuesta" ? [e.id] : [])));
+  const sueltas = [...porId.values()].filter((p) => !enElChat.has(p.id));
 
   return (
     <section className="grid gap-4 md:grid-cols-[14rem_1fr]">
@@ -66,7 +69,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
         </div>
         <Card>
           <CardContent className="flex flex-col gap-3 pt-6" data-testid="conversacion">
-            {vista.length === 0 && <p className="text-sm text-muted-foreground">Pregunta, por ejemplo: «¿Qué plazos vencen esta semana?» o «Resume el último documento de este expediente».</p>}
+            {vista.length === 0 && sueltas.length === 0 && <p className="text-sm text-muted-foreground">Pregunta, por ejemplo: «¿Qué plazos vencen esta semana?» o «Resume el último documento de este expediente».</p>}
             {vista.map((e, i) =>
               e.tipo === "propuesta" ? (
                 porId.has(e.id) ? <TarjetaPropuesta key={e.id} propuesta={porId.get(e.id)!} /> : null
@@ -76,6 +79,9 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
                 </div>
               ),
             )}
+            {sueltas.map((p) => (
+              <TarjetaPropuesta key={p.id} propuesta={p} />
+            ))}
           </CardContent>
         </Card>
         <Chat conversacionId={conv?.id ?? null} expedienteId={conv ? null : (expediente?.id ?? null)} />
