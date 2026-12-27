@@ -42,9 +42,23 @@ describe("validarExtraccion", () => {
     expect(validarExtraccion(fechas("2028-02-29")).ok).toBe(true);
   });
 
+  it("resumen_en_un_parrafo_se_parte_en_frases", () => {
+    // El modelo a veces no separa las líneas: se reparte por frases, sin cambiar el texto (CA-2.2).
+    const parrafo = "Sentencia del Juzgado n.º 3 de Sevilla. Estima la demanda contra Obras Ficticias, S.L. por impago. Condena en costas a la demandada.";
+    const r = validarExtraccion(extraccion({ resumen: parrafo }));
+    expect(r.ok && r.datos.resumen).toBe(
+      "Sentencia del Juzgado n.º 3 de Sevilla.\nEstima la demanda contra Obras Ficticias, S.L. por impago.\nCondena en costas a la demandada.",
+    );
+  });
+
+  it("resumen_de_mas_de_cinco_lineas_se_junta", () => {
+    const siete = ["Uno.", "Dos.", "Tres.", "Cuatro.", "Cinco.", "Seis.", "Siete."].join("\n");
+    const r = validarExtraccion(extraccion({ resumen: siete }));
+    expect(r.ok && r.datos.resumen.split("\n")).toHaveLength(5);
+    expect(r.ok && r.datos.resumen.replace(/\n/g, " ")).toBe("Uno. Dos. Tres. Cuatro. Cinco. Seis. Siete.");
+  });
+
   it("resumen_fuera_de_rango", () => {
-    const seis = ["Uno.", "Dos.", "Tres.", "Cuatro.", "Cinco.", "Seis."].join("\n");
-    expect(validarExtraccion(extraccion({ resumen: seis })).ok).toBe(false);
     expect(validarExtraccion(extraccion({ resumen: "   " })).ok).toBe(false);
     // CA-2.2: de 3 a 5 líneas.
     expect(validarExtraccion(extraccion({ resumen: "Uno.\nDos." })).ok).toBe(false);

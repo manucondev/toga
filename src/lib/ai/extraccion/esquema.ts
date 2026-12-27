@@ -79,11 +79,34 @@ function recortar(v: unknown): unknown {
   return v;
 }
 
-/** Se aplica antes de validar: recorta espacios y normaliza los enums. */
+/** Fin de frase: punto, punto y coma, ! o ? seguido de espacio y de mayúscula, cifra o comillas. */
+const FIN_DE_FRASE = /(?<=[.;!?])\s+(?=[\p{Lu}\d«"])/u;
+
+/**
+ * Formato del resumen (CA-2.2: de 3 a 5 líneas), sin cambiar su texto: el modelo a veces lo devuelve en un
+ * párrafo o en más líneas. Con menos de 3 líneas se parte por frases; con más de 5, se juntan líneas seguidas.
+ * Si aun así no llega a 3 líneas, la validación lo rechaza.
+ */
+function formatearResumen(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  let lineas = v.split("\n").map((l) => l.trim()).filter((l) => l !== "");
+  if (lineas.length < 3) lineas = lineas.flatMap((l) => l.split(FIN_DE_FRASE));
+  while (lineas.length > 5) {
+    // Junta la pareja de líneas seguidas más corta.
+    let i = 0;
+    for (let j = 1; j < lineas.length - 1; j++) {
+      if (lineas[j].length + lineas[j + 1].length < lineas[i].length + lineas[i + 1].length) i = j;
+    }
+    lineas.splice(i, 2, `${lineas[i]} ${lineas[i + 1]}`);
+  }
+  return lineas.join("\n");
+}
+
+/** Se aplica antes de validar: recorta espacios, normaliza los enums y da formato al resumen. */
 export function normalizar(salida: unknown): unknown {
   const v = recortar(salida);
   if (!esObjeto(v)) return v;
-  return { ...v, tipo_documental: normalizarEnum(v.tipo_documental) };
+  return { ...v, tipo_documental: normalizarEnum(v.tipo_documental), resumen: formatearResumen(v.resumen) };
 }
 
 /** Valida la salida del modelo (entrada no fiable, spec §7.4). */
