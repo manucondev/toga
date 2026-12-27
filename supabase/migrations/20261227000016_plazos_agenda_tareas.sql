@@ -136,7 +136,7 @@ create policy tareas_update on public.tareas for update to authenticated
 
 -- Quien solo es responsable (el becario) cambia el estado de su tarea y nada más: ni el título, ni el
 -- expediente, ni el responsable, ni la borra. Socio y abogado editan todo (spec §4).
-create function public.tareas_solo_estado() returns trigger language plpgsql set search_path = '' as $
+create function public.tareas_solo_estado() returns trigger language plpgsql set search_path = '' as $$
 begin
   if public.auth_puede_editar() or auth.uid() is null then
     return new;
@@ -145,5 +145,5 @@ begin
     raise exception 'Solo puedes cambiar el estado de tus tareas' using errcode = '42501';
   end if;
   return new;
-end $;
+end $$;
 create trigger tareas_solo_estado before update on public.tareas for each row execute function public.tareas_solo_estado();
