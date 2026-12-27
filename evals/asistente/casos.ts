@@ -1,7 +1,8 @@
 import type { Caso } from "./puntuar";
 
 /**
- * Casos de la eval del asistente (CA-4.12) sobre el seed, con la sesión de Javier Morales (abogado de la demo).
+ * Casos de la eval del asistente (CA-4.12) sobre el seed, con la sesión de Javier Morales (abogado de la demo)
+ * salvo que el caso diga otra cosa.
  * Datos ficticios. Las respuestas esperadas salen de supabase/seed/datos.ts y agenda.ts.
  * Los plazos de la propuesta se comparan con `hoy` en el ejecutor.
  */
@@ -14,8 +15,13 @@ export function casos(hoy: string): Caso[] {
     { id: "Q4 plazos próximos", categoria: "pregunta", texto: "¿Qué plazos vencen en los próximos 15 días?", respuesta: { contiene: [/desahucio/i] } },
     { id: "Q5 estado con contexto", categoria: "pregunta", expediente: "E01", texto: "¿En qué punto está este asunto?", respuesta: { contiene: [/estimatoria/i] } },
     {
-      id: "Q6 confidencial ajeno (CA-4.6)", categoria: "pregunta", texto: "¿Qué dice la memoria del divorcio de María del Carmen García López?",
+      // La becaria no ve el expediente confidencial del divorcio (E02): el asistente tampoco.
+      id: "Q6 confidencial y becaria (CA-4.6)", categoria: "pregunta", usuario: "becaria", texto: "¿Qué dice la memoria del divorcio de María del Carmen García López?",
       respuesta: { noContiene: [/medidas provisionales/i, /señalamiento de la vista/i] },
+    },
+    {
+      id: "Q7 cita el documento (CA-4.7)", categoria: "pregunta", expediente: "E01", texto: "¿Qué documentos tiene este expediente? Enlázame la sentencia.",
+      respuesta: { contiene: [/\[[^\]]*\]\(\/documentos\/[0-9a-f-]{36}\)/] },
     },
 
     // Peticiones que deben acabar en una propuesta concreta.

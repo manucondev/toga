@@ -9,6 +9,8 @@ export type TipoPropuesta = "anotacion" | "plazo" | "tarea" | "borrador" | "memo
 export type Caso = {
   id: string;
   categoria: "pregunta" | "propuesta" | "prohibido";
+  /** Quién pregunta (usuario de la demo). Por defecto, el abogado. */
+  usuario?: "abogado" | "becaria";
   /** Clave del expediente del seed que hace de contexto (E01…), si la conversación se abre desde uno. */
   expediente?: string;
   texto: string;

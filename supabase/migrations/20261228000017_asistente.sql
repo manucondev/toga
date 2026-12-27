@@ -64,10 +64,13 @@ create policy propuestas_ia_update on public.propuestas_ia for update to authent
   with check (usuario_id = auth.uid() and despacho_id = public.auth_despacho_id());
 
 -- Una propuesta solo cambia de estado (y su resultado), y solo desde «pendiente». Lo propuesto no se reescribe
--- después de que el modelo lo propusiera: lo que confirma el usuario es lo que vio.
+-- después de que el modelo lo propusiera: lo que confirma el usuario es lo que vio. Confirmar es reclamar
+-- (pendiente → confirmada sin resultado), crear lo propuesto y apuntar el resultado; si crear falla, la
+-- reclamada sin resultado vuelve a pendiente.
 create function public.propuestas_ia_solo_estado() returns trigger language plpgsql set search_path = '' as $$
 begin
-  if old.estado <> 'pendiente' then
+  if old.estado <> 'pendiente'
+     and not (old.estado = 'confirmada' and old.resultado is null and new.estado in ('pendiente', 'confirmada')) then
     raise exception 'La propuesta ya está resuelta' using errcode = '42501';
   end if;
   if (to_jsonb(new) - 'estado' - 'resultado' - 'updated_at') is distinct from (to_jsonb(old) - 'estado' - 'resultado' - 'updated_at') then
@@ -76,3 +79,11 @@ begin
   return new;
 end $$;
 create trigger propuestas_ia_solo_estado before update on public.propuestas_ia for each row execute function public.propuestas_ia_solo_estado();
+
+-- «Actividad de la IA» es del socio (CA-4.10, CA-0.3: en la base de datos, no solo en la pantalla): el socio ve
+-- todas las llamadas del despacho; los demás, solo las suyas (las necesitan para el límite diario, CA-4.11).
+drop policy registro_ia_select on public.registro_ia;
+create policy registro_ia_select on public.registro_ia for select to authenticated
+  using (despacho_id = public.auth_despacho_id()
+         and (usuario_id = auth.uid()
+              or (public.auth_rol() = 'socio' and (expediente_id is null or public.expediente_visible(expediente_id)))));

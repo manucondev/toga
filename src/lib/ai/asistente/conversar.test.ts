@@ -97,6 +97,24 @@ describe("responder (CA-4.8, CA-7.5)", () => {
   });
 });
 
+describe("resultados con caracteres que JSON escapa (CA-4.8)", () => {
+  it("dato_con_salto_de_linea_o_comillas_no_llega_al_modelo", async () => {
+    const entidades: Entidad[] = [
+      { tipo: "DIRECCION", valor: "Calle Feria 12, 2.º B\n41003 Sevilla" },
+      { tipo: "CLIENTE", valor: 'Bar "La Giralda", S.L.' },
+    ];
+    const { proveedor, peticiones } = proveedorGuion([
+      () => [{ tipo: "llamada", id: "t1", nombre: "leer_expediente", entrada: {} }],
+      () => [{ tipo: "texto", texto: "Listo." }],
+    ]);
+    const { p } = puertos({ resultado: JSON.stringify({ direccion: "Calle Feria 12, 2.º B\n41003 Sevilla", cliente: 'Bar "La Giralda", S.L.' }) });
+    p.entidades = async () => entidades;
+    await responder({ proveedor, puertos: p, conversacion: { mensajes: [], mapa: mapaVacio(), contexto: null }, texto: "Hola", hoy: "2026-12-27" });
+    const enviado = JSON.stringify(peticiones);
+    for (const d of ["Feria", "41003", "Giralda"]) expect(enviado).not.toContain(d);
+  });
+});
+
 describe("límites (CA-4.11)", () => {
   it("limite_diario_corta_antes_de_llamar", async () => {
     const { proveedor, peticiones } = proveedorGuion([() => [{ tipo: "texto", texto: "no debería llegar" }]]);

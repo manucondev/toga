@@ -45,7 +45,7 @@ select throws_ok(format($$delete from registro_ia where id = %L$$, :'fila'),
 insert into registro_ia (usuario_id, expediente_id, funcion, modelo, seudonimizado, resultado)
   values (:'ana', :'reservado', 'lectura', 'claude-haiku-5-5', false, 'ok');
 select pruebas.como(:'bea');
-select is((select count(*)::int from registro_ia), 1, 'el becario no ve el registro de un expediente confidencial');
+select is((select count(*)::int from registro_ia), 0, 'el becario solo ve sus propias llamadas (CA-4.10), ni la de un confidencial');
 
 -- documentos.error_lectura: el motivo legible del error.
 select pruebas.como_admin();

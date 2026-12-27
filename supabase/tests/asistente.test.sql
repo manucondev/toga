@@ -1,7 +1,7 @@
 -- Capa 4 · conversaciones_ia y propuestas_ia (CA-4.3, CA-0.1, CA-0.2).
 begin;
 \ir _ayudas.psql
-select plan(11);
+select plan(14);
 
 select pruebas.crear_despacho('Despacho A (ficticio)') as a \gset
 select pruebas.crear_despacho('Despacho B (ficticio)') as b \gset
@@ -39,6 +39,19 @@ select throws_ok(format($$update propuestas_ia set estado = 'descartada' where i
   '42501', null, 'una propuesta resuelta no cambia');
 select throws_ok(format($$delete from propuestas_ia where id = %L$$, :'prop'), '42501', null, 'las propuestas no se borran');
 select is((select count(*)::int from registro_cambios where tabla = 'propuestas_ia'), 2, 'las propuestas quedan en registro_cambios');
+
+-- Confirmar reclama primero: si crear lo propuesto falla, la reclamada sin resultado vuelve a pendiente.
+insert into propuestas_ia (conversacion_id, expediente_id, tipo, datos) values (:'conv', :'exp', 'tarea', '{"titulo": "y"}') returning id as prop2 \gset
+update propuestas_ia set estado = 'confirmada' where id = :'prop2';
+select lives_ok(format($$update propuestas_ia set estado = 'pendiente' where id = %L$$, :'prop2'), 'una reclamada sin resultado vuelve a pendiente');
+
+-- Actividad de la IA (CA-4.10): la socia ve las llamadas de todos; el becario, solo las suyas.
+insert into registro_ia (usuario_id, funcion, modelo, seudonimizado, resultado) values (:'ana', 'asistente', 'm', true, 'ok');
+select pruebas.como(:'bea');
+insert into registro_ia (usuario_id, funcion, modelo, seudonimizado, resultado) values (:'bea', 'asistente', 'm', true, 'ok');
+select is((select count(*)::int from registro_ia), 1, 'el becario solo ve sus llamadas de IA');
+select pruebas.como(:'ana');
+select is((select count(*)::int from registro_ia), 2, 'la socia ve las de todo el despacho');
 
 select * from finish();
 rollback;

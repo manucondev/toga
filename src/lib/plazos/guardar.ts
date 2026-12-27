@@ -30,19 +30,17 @@ export const esquemaPlazo = z.object({
 export type DatosPlazo = z.output<typeof esquemaPlazo>;
 
 /**
- * `supabase` y `usuarioId`: la sesión de quien guarda (la RLS decide). `desdePropuesta`: lo llama la
- * confirmación de una propuesta del asistente (propuestas_ia), ya comprobada. Quien llama revalida las rutas.
+ * `supabase` y `usuarioId`: la sesión de quien guarda (la RLS decide). Quien llama revalida las rutas.
  */
 export async function guardarPlazo(
   supabase: SupabaseClient,
   usuarioId: string,
   d: DatosPlazo,
-  opciones: { desdePropuesta?: boolean } = {},
 ): Promise<{ ok: true; documentoId: string | null } | { ok: false; motivo: string }> {
   if (d.variante && VARIANTES[d.jurisdiccion]?.valor !== d.variante) return { ok: false, motivo: "Esa regla especial no existe en esta jurisdicción." };
   // «Propuesto por la IA» solo si el documento es del expediente y su lectura detectó un plazo: el origen
   // no se toma del navegador sin comprobarlo. Sin ese origen, el plazo no se vincula a ningún documento.
-  if (d.origen === "ia_confirmada" && !opciones.desdePropuesta) {
+  if (d.origen === "ia_confirmada") {
     if (!d.documento_id) return { ok: false, motivo: "Falta el documento del que sale el plazo." };
     const { data: doc } = await supabase
       .from("documentos")
@@ -53,7 +51,7 @@ export async function guardarPlazo(
       .maybeSingle();
     if (!doc) return { ok: false, motivo: "Ese documento no tiene un plazo detectado en este expediente." };
   }
-  const documentoId = d.origen === "ia_confirmada" && !opciones.desdePropuesta ? d.documento_id! : null;
+  const documentoId = d.origen === "ia_confirmada" ? d.documento_id! : null;
   const festivos = await festivosDelDespacho(supabase);
   const r = calcularPlazo({ jurisdiccion: d.jurisdiccion, variante: d.variante, fechaNotificacion: d.fecha_inicio, duracion: d.duracion, unidad: d.unidad, festivos });
   const { error } = await supabase.from("plazos").insert({

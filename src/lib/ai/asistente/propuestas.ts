@@ -40,9 +40,11 @@ async function crearLoPropuesto(supabase: SupabaseClient, usuarioId: string, p: 
           fecha_inicio: datos.fecha_notificacion as string,
           duracion: datos.duracion as number,
           unidad: datos.unidad as never,
-          origen: "ia_confirmada",
+          // «ia_confirmada» exige un documento con el plazo detectado (capa 3). Una fila de propuestas_ia no
+          // prueba que la propusiera el modelo (la sesión del navegador también puede insertarla): el plazo
+          // queda como del usuario que lo confirma, y la propuesta sigue en propuestas_ia como rastro.
+          origen: "usuario",
         },
-        { desdePropuesta: true },
       );
       return r.ok ? { ok: true, mensaje: "Plazo creado." } : { ok: false, motivo: r.motivo };
     }
@@ -79,8 +81,14 @@ export async function resolverPropuesta(supabase: SupabaseClient, usuarioId: str
   const herramienta = HERRAMIENTAS.find((h) => h.nombre === `proponer_${p.tipo}`);
   const datos = herramienta?.argumentos.safeParse(p.datos);
   if (!herramienta || !datos?.success) return { ok: false, motivo: "La propuesta no es válida." };
+  // Primero se reclama (solo una petición pasa de «pendiente» a «confirmada»): dos clics no crean dos veces.
+  const { data: reclamada } = await supabase.from("propuestas_ia").update({ estado: "confirmada" }).eq("id", id).eq("estado", "pendiente").select("id");
+  if (!reclamada?.length) return { ok: false, motivo: "Esta propuesta ya está resuelta." };
   const r = await crearLoPropuesto(supabase, usuarioId, p, datos.data as Record<string, unknown>);
-  if (!r.ok) return r;
-  await supabase.from("propuestas_ia").update({ estado: "confirmada", resultado: r.mensaje }).eq("id", id).eq("estado", "pendiente");
+  if (!r.ok) {
+    await supabase.from("propuestas_ia").update({ estado: "pendiente" }).eq("id", id).eq("estado", "confirmada").is("resultado", null);
+    return r;
+  }
+  await supabase.from("propuestas_ia").update({ resultado: r.mensaje }).eq("id", id);
   return { ...r, expedienteId: p.expediente_id };
 }

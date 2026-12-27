@@ -71,6 +71,17 @@ export async function responder(o: {
   const entidades = await puertos.entidades();
   const mapa: Mapa = structuredClone(o.conversacion.mapa);
   const seud = (t: string) => seudonimizar(t, entidades, mapa).texto;
+  // Los resultados llegan en JSON: se seudonimizan sus valores, no el texto serializado, porque JSON escapa
+  // comillas y saltos de línea y el dato escapado ya no coincidiría con el conocido.
+  const seudValor = (v: unknown): unknown =>
+    typeof v === "string" ? seud(v) : Array.isArray(v) ? v.map(seudValor) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, seudValor(x)])) : v;
+  const seudJson = (t: string) => {
+    try {
+      return JSON.stringify(seudValor(JSON.parse(t)));
+    } catch {
+      return seud(t);
+    }
+  };
   const mensajes: MensajeChat[] = [...o.conversacion.mensajes, { rol: "usuario", bloques: [{ tipo: "texto", texto: seud(o.texto) }] }];
   const ctx = o.conversacion.contexto;
   const sistema = promptAsistente({ hoy: o.hoy, expediente: ctx && { id: ctx.expedienteId, numero: ctx.numero, titulo: seud(ctx.titulo), memoria: seud(ctx.memoria) } });
@@ -78,6 +89,8 @@ export async function responder(o: {
   let usadas = await puertos.llamadasHoy();
 
   for (let paso = 0; paso < MAX_PASOS; paso++) {
+    // Se vuelve a leer en cada paso: otra pestaña del mismo usuario puede estar gastando a la vez.
+    if (paso > 0) usadas = Math.max(usadas, await puertos.llamadasHoy());
     if (usadas >= limite) return { mensajes, mapa, respuesta: null, aviso: avisoLimite(limite) };
     let r;
     try {
@@ -100,7 +113,7 @@ export async function responder(o: {
     const resultados: BloqueResultado[] = [];
     for (const l of llamadas) {
       const res = await puertos.ejecutar(l.nombre, restaurar(l.entrada, mapa));
-      resultados.push({ tipo: "resultado", idLlamada: l.id, contenido: seud(res.contenido), esError: res.esError });
+      resultados.push({ tipo: "resultado", idLlamada: l.id, contenido: seudJson(res.contenido), esError: res.esError });
     }
     mensajes.push({ rol: "usuario", bloques: resultados });
   }

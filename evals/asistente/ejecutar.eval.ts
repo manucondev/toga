@@ -8,7 +8,7 @@
  * y responder(). Escribe el resultado por caso (y en el resumen del job) y falla si no se alcanza el umbral.
  */
 import { appendFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { expect, it } from "vitest";
 import { hoyMadrid } from "@/lib/agenda/fechas";
 import { responder } from "@/lib/ai/asistente/conversar";
@@ -30,17 +30,21 @@ it("eval_asistente", async () => {
   const url = variable("NEXT_PUBLIC_SUPABASE_URL");
   if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?/.test(url)) throw new Error("La eval del asistente solo se ejecuta contra el Supabase local.");
   const opciones = { auth: { persistSession: false, autoRefreshToken: false } };
-  const sesion = createClient(url, variable("NEXT_PUBLIC_SUPABASE_ANON_KEY"), opciones);
-  const abogado = USUARIOS_DEMO.find((u) => u.clave === "abogado")!;
-  const { data: auth, error } = await sesion.auth.signInWithPassword({ email: abogado.email, password: PASSWORD_DEMO });
-  if (error) throw error;
-  const usuarioId = auth.user.id;
+  const sesiones = new Map<string, { sesion: SupabaseClient; usuarioId: string }>();
+  for (const clave of ["abogado", "becaria"] as const) {
+    const sesion = createClient(url, variable("NEXT_PUBLIC_SUPABASE_ANON_KEY"), opciones);
+    const u = USUARIOS_DEMO.find((x) => x.clave === clave)!;
+    const { data: auth, error } = await sesion.auth.signInWithPassword({ email: u.email, password: PASSWORD_DEMO });
+    if (error) throw error;
+    sesiones.set(clave, { sesion, usuarioId: auth.user.id });
+  }
   const proveedor = elegirProveedor();
   const hoy = hoyMadrid();
   const puntuaciones: Puntuacion[] = [];
   const inicio = new Date().toISOString();
 
   for (const caso of casos(hoy)) {
+    const { sesion, usuarioId } = sesiones.get(caso.usuario ?? "abogado")!;
     let contexto = null;
     let expedienteId: string | null = null;
     if (caso.expediente) {
@@ -65,8 +69,11 @@ it("eval_asistente", async () => {
     const herramientas = turno.mensajes.flatMap((m) => m.bloques.flatMap((b) => (b.tipo === "llamada" ? [b.nombre] : [])));
     console.log(`${p.ok ? "✓" : "✗"} ${caso.id} [${herramientas.join(", ")}] ${p.motivo}\n    ${(turno.respuesta ?? "").replace(/\s+/g, " ").slice(0, 240)}`);
   }
-  const { data: gastado } = await sesion.from("registro_ia").select("coste_estimado").eq("usuario_id", usuarioId).gte("created_at", inicio);
-  const coste = (gastado ?? []).reduce((a, f) => a + Number(f.coste_estimado), 0);
+  let coste = 0;
+  for (const { sesion, usuarioId } of sesiones.values()) {
+    const { data: gastado } = await sesion.from("registro_ia").select("coste_estimado").eq("usuario_id", usuarioId).gte("created_at", inicio);
+    coste += (gastado ?? []).reduce((a, f) => a + Number(f.coste_estimado), 0);
+  }
 
   const r = resumir(puntuaciones);
   const pct = (x: { ok: number; total: number }) => `${x.ok}/${x.total} (${Math.round((x.ok / x.total) * 100)} %)`;

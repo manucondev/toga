@@ -5,15 +5,16 @@ import { z } from "zod";
 import { hoyMadrid } from "@/lib/agenda/fechas";
 import { limiteDiario, responder, type ContextoExpediente } from "@/lib/ai/asistente/conversar";
 import { resolverPropuesta } from "@/lib/ai/asistente/propuestas";
-import { puertosSupabase } from "@/lib/ai/asistente/servidor";
+import { LIMITE_POR_MINUTO, llamadasUltimoMinuto, puertosSupabase } from "@/lib/ai/asistente/servidor";
 import { elegirProveedor, type MensajeChat } from "@/lib/ai/proveedor";
 import { mapaVacio, type Mapa } from "@/lib/ai/seudonimizar";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /**
- * Acciones del asistente (CA-4.1 a CA-4.11). El historial lo guarda el servidor en conversaciones_ia: el
- * navegador solo envía el texto nuevo, así no puede colar mensajes del asistente ni resultados de herramientas.
+ * Acciones del asistente (CA-4.1 a CA-4.11). El historial lo guarda el servidor en conversaciones_ia y el
+ * navegador solo envía el texto nuevo. (La RLS deja al dueño reescribir su propio historial: solo se engañaría a
+ * sí mismo, porque las herramientas siguen yendo con su sesión y su RLS.)
  */
 
 const esquemaMensaje = z.object({
@@ -29,6 +30,9 @@ export async function enviarMensaje(entrada: { conversacionId: string | null; ex
   if (!v.success) return { ok: false, motivo: v.error.issues[0]?.message ?? "Mensaje no válido." };
   const usuario = await obtenerUsuarioActual();
   const supabase = await crearClienteServidor();
+  if ((await llamadasUltimoMinuto(supabase, usuario.id)) >= LIMITE_POR_MINUTO) {
+    return { ok: false, motivo: "Vas muy deprisa: espera un minuto antes de volver a preguntar al asistente." };
+  }
 
   let conversacionId = v.data.conversacionId;
   if (!conversacionId) {

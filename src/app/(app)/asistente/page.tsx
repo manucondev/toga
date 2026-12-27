@@ -4,6 +4,7 @@ import { TarjetaPropuesta } from "@/components/asistente/tarjeta-propuesta";
 import { TextoConEnlaces } from "@/components/asistente/texto-con-enlaces";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Propuesta } from "@/lib/ai/asistente/propuestas";
+import { limiteDiario } from "@/lib/ai/asistente/conversar";
 import { vistaConversacion } from "@/lib/ai/asistente/vista";
 import type { MensajeChat } from "@/lib/ai/proveedor";
 import { mapaVacio, restaurar, type Mapa } from "@/lib/ai/seudonimizar";
@@ -12,7 +13,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 /** Una respuesta puede encadenar varias llamadas al modelo: más margen que el de por defecto. */
 export const maxDuration = 120;
 
-const UUID = /^[0-9a-f-]{36}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Asistente (CA-4.1): general, o con un expediente como contexto (?expediente=). */
 export default async function Asistente({ searchParams }: PageProps<"/asistente">) {
@@ -80,7 +81,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
         <Chat conversacionId={conv?.id ?? null} expedienteId={conv ? null : (expediente?.id ?? null)} />
         <p className="text-xs text-muted-foreground">
           Antes de enviar nada al modelo, Toga sustituye por fichas los nombres, DNI, correos, teléfonos y direcciones que conoce. Los nombres de
-          personas que no están en Toga no se detectan, y las imágenes y los escaneos se envían sin seudonimizar. Límite: 30 llamadas de IA por persona y día.
+          personas que no están en Toga no se detectan, y las imágenes y los escaneos se envían sin seudonimizar. Límite: {limiteDiario()} llamadas de IA por persona y día.
         </p>
       </div>
     </section>

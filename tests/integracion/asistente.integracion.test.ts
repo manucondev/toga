@@ -129,7 +129,7 @@ describe("propuestas (CA-4.3)", () => {
     const { propuesta_id } = JSON.parse(r.contenido) as { propuesta_id: string };
     expect(await resolverPropuesta(ctx.usuario, ctx.usuarioId, propuesta_id, "confirmar")).toMatchObject({ ok: true });
     const { data } = await ctx.admin.from("plazos").select("vencimiento, origen").eq("descripcion", "Recurso (asistente)").single();
-    expect(data).toEqual({ vencimiento: "2026-09-07", origen: "ia_confirmada" });
+    expect(data).toEqual({ vencimiento: "2026-09-07", origen: "usuario" });
   });
 
   it("becario_no_cambia_la_memoria_aunque_confirme", async () => {

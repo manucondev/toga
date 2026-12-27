@@ -25,8 +25,9 @@ herramientas): los guardarraíles van en código y con test; el prompt es la úl
     las partes que el usuario ve, más los patrones sueltos.
   - Los argumentos del modelo se restauran antes de ejecutar.
   - La respuesta se restaura antes de mostrarla.
-- **Límite** (CA-4.11): 30 llamadas de IA por usuario y día, contadas en `registro_ia` (día de Madrid). Se
-  comprueba antes de cada llamada.
+- **Límite** (CA-4.11): 30 llamadas de IA por usuario y día por defecto (`TOGA_LIMITE_IA_DIARIO`), contadas en
+  `registro_ia` (día de Madrid). Se vuelve a leer antes de cada llamada. Ráfagas (CA-9.5): como mucho 15
+  llamadas en el último minuto para empezar un mensaje.
 - **Bucle**: como máximo 6 llamadas por mensaje. Cada llamada deja su fila en `registro_ia` (CA-4.10).
 - **Citas** (CA-4.7):
   - `leer_documento` devuelve el enlace `/documentos/<id>` y el prompt pide citarlo.
@@ -47,5 +48,19 @@ herramientas): los guardarraíles van en código y con test; el prompt es la úl
   propuesta (RLS).
 - pgTAP: `propuestas_ia` y `conversaciones_ia`, aisladas por usuario y despacho.
 
-## Desviación declarada
-CA-3.6 sigue sin `propuestas_ia`: el plazo detectado en un documento se confirma desde su formulario.
+## Desviaciones declaradas
+- CA-3.6 sigue sin `propuestas_ia`: el plazo detectado en un documento se confirma desde su formulario.
+- CA-4.1: el chat es una página (`/asistente`), a un clic desde la cabecera de cualquier pantalla y desde el
+  expediente; no es un panel flotante sobre la pantalla actual.
+- CA-4.11: el límite no es atómico. Dos pestañas a la vez pueden pasarse en unas pocas llamadas (como mucho un
+  paso de cada una, porque se relee antes de cada llamada). Un contador atómico pediría una función en la base
+  de datos; no compensa para una demo.
+- CA-4.11 / CA-7.2: la lectura de documentos (capa 2) no aplica el límite diario; cuenta para él, pero no se
+  corta. Pendiente.
+- Coste (CA-4.10): los tokens de caché se cuentan a precio de entrada normal; el coste estimado peca por
+  exceso.
+- Un plazo confirmado desde el asistente queda con origen «usuario»: una fila de `propuestas_ia` no prueba que la
+  propusiera el modelo (la sesión del navegador también puede insertarla). «Propuesto por la IA» se reserva para
+  el plazo detectado en un documento (capa 3).
+- Además de lo pedido: el historial de conversaciones se guarda (`conversaciones_ia`) para que las fichas de
+  seudonimización sean estables dentro de una conversación.

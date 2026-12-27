@@ -6,6 +6,19 @@ import { HERRAMIENTAS } from "@/lib/ai/asistente/herramientas";
 import { registrarLlamada } from "@/lib/ai/registro";
 import type { Entidad } from "@/lib/ai/seudonimizar";
 
+/** Ráfagas (CA-9.5): como mucho estas llamadas de IA por usuario en el último minuto. */
+export const LIMITE_POR_MINUTO = 15;
+
+export async function llamadasUltimoMinuto(supabase: SupabaseClient, usuarioId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("registro_ia")
+    .select("id", { count: "exact", head: true })
+    .eq("usuario_id", usuarioId)
+    .gte("created_at", new Date(Date.now() - 60_000).toISOString());
+  if (error) throw new Error("No se ha podido comprobar el límite de IA.");
+  return count ?? 0;
+}
+
 /**
  * Puertos reales del asistente, siempre con la sesión del usuario que chatea (nunca service_role): lo que la
  * RLS no le deja ver no llega al modelo (CA-4.6), y el registro y el límite son los suyos (CA-4.10, CA-4.11).

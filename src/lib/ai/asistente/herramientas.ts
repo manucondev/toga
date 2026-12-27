@@ -114,7 +114,8 @@ export const HERRAMIENTAS: ReadonlyArray<Herramienta> = [
     async ejecutar({ expediente_id }, ctx) {
       let q = ctx.supabase.from("plazos").select("descripcion, vencimiento, jurisdiccion, origen, expedientes(id, numero)").neq("estado", "cumplido").order("vencimiento").limit(30);
       if (expediente_id) q = q.eq("expediente_id", expediente_id);
-      const { data } = await q;
+      const { data, error } = await q;
+      if (error) throw new ErrorHerramienta("No se ha podido consultar Toga ahora mismo.");
       return data ?? [];
     },
   }),
@@ -127,7 +128,8 @@ export const HERRAMIENTAS: ReadonlyArray<Herramienta> = [
       let q = ctx.supabase.from("tareas").select("titulo, prioridad, fecha_limite, estado, perfiles(nombre), expedientes(numero)").neq("estado", "hecha").order("fecha_limite", { nullsFirst: false }).limit(30);
       if (expediente_id) q = q.eq("expediente_id", expediente_id);
       if (mias || !expediente_id) q = q.eq("responsable_id", ctx.usuarioId);
-      const { data } = await q;
+      const { data, error } = await q;
+      if (error) throw new ErrorHerramienta("No se ha podido consultar Toga ahora mismo.");
       return data ?? [];
     },
   }),
@@ -137,7 +139,8 @@ export const HERRAMIENTAS: ReadonlyArray<Herramienta> = [
     tipo: "lectura",
     argumentos: z.object({ expediente_id: id("expediente_id"), limite: z.number().int().min(1).max(50).optional() }),
     async ejecutar({ expediente_id, limite }, ctx) {
-      const { data } = await ctx.supabase.from("actuaciones").select("fecha, tipo, texto").eq("expediente_id", expediente_id).is("deleted_at", null).order("fecha", { ascending: false }).limit(limite ?? 15);
+      const { data, error } = await ctx.supabase.from("actuaciones").select("fecha, tipo, texto").eq("expediente_id", expediente_id).is("deleted_at", null).order("fecha", { ascending: false }).limit(limite ?? 15);
+      if (error) throw new ErrorHerramienta("No se ha podido consultar Toga ahora mismo.");
       return data ?? [];
     },
   }),
