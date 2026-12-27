@@ -1,10 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { leerDocumento, type ResultadoLectura } from "@/lib/ai/extraccion/leer";
+import { leerDocumento, limiteColgada, type ResultadoLectura } from "@/lib/ai/extraccion/leer";
 import type { Proveedor } from "@/lib/ai/proveedor";
 
 /**
  * Lee con IA los documentos que siguen en `pendiente` (CA-2.12), uno tras otro, con la sesión del usuario que
- * se pase (RLS). Solo los pendientes: lo leído, revisado o en error no se toca. Idempotente: una segunda pasada
+ * se pase (RLS). También los que llevan más de 5 minutos en `leyendo` (after() murió a mitad, CA-2.1). Lo leído,
+ * revisado o en error no se toca. Idempotente: una segunda pasada
  * no encuentra nada que leer. Lo usa el workflow «Desplegar base de datos» para que la demo no empiece vacía.
  */
 export async function leerPendientes(
@@ -16,7 +17,7 @@ export async function leerPendientes(
   const { data, error } = await supabase
     .from("documentos")
     .select("id")
-    .eq("estado_lectura", "pendiente")
+    .or(`estado_lectura.eq.pendiente,and(estado_lectura.eq.leyendo,updated_at.lt.${limiteColgada()})`)
     .is("deleted_at", null)
     .order("created_at")
     .limit(opciones.limite ?? 200);

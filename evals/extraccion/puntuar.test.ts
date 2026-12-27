@@ -34,6 +34,17 @@ describe("puntuarCaso", () => {
     expect(puntuarCaso(ESPERADO, null).fechas).toBe(0);
   });
 
+  it("fechas_inventadas_restan", () => {
+    // Una fecha que no está en el documento (en ningún formato) es inventada y resta (CA-2.7: acierto, no solo cobertura).
+    const texto = "En Sevilla, a 14 de noviembre de 2026. Juicio señalado para el 01/12/2026.";
+    expect(puntuarCaso(ESPERADO, OBTENIDO, texto).fechas).toBe(1);
+    const conInventada = { ...OBTENIDO, fechas: [...OBTENIDO.fechas, { fecha: "2026-10-03", significado: "Inventada" }] };
+    expect(puntuarCaso(ESPERADO, conInventada, texto).fechas).toBeCloseTo(2 / 3);
+    // Una fecha extra que sí está en el texto no resta: el caso solo lista lo que el generador escribe seguro.
+    const conExtraReal = { ...OBTENIDO, fechas: [...OBTENIDO.fechas, { fecha: "2026-03-05", significado: "Hecho" }] };
+    expect(puntuarCaso(ESPERADO, conExtraReal, `${texto} Los hechos ocurrieron el 5 de marzo de 2026.`).fechas).toBe(1);
+  });
+
   it("puntuar_tipo_exacto", () => {
     expect(puntuarCaso(ESPERADO, OBTENIDO).tipo_documental).toBe(1);
     expect(puntuarCaso({ ...ESPERADO, tipo_documental: "auto" }, OBTENIDO).tipo_documental).toBe(0);

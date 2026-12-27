@@ -40,6 +40,23 @@ export class ErrorProveedor extends Error {
   }
 }
 
+/** Falta configuración del servidor (la clave): no se reintenta y el motivo lo ve el usuario. */
+export class ErrorConfiguracion extends ErrorProveedor {
+  constructor(message: string) {
+    super(message, false);
+    this.name = "ErrorConfiguracion";
+  }
+}
+
+/** Sin clave no se lanza al elegir: cada lectura falla con ErrorConfiguracion y el documento pasa a error. */
+function proveedorSinConfigurar(): Proveedor {
+  return {
+    nombre: "anthropic",
+    modelo: "sin-configurar",
+    leer: () => Promise.reject(new ErrorConfiguracion("Falta ANTHROPIC_API_KEY en el servidor.")),
+  };
+}
+
 type Entorno = Record<string, string | undefined>;
 
 export function elegirProveedor(entorno: Entorno = process.env): Proveedor {
@@ -50,6 +67,6 @@ export function elegirProveedor(entorno: Entorno = process.env): Proveedor {
     return proveedorSimulado;
   }
   const clave = entorno.ANTHROPIC_API_KEY;
-  if (!clave) throw new Error("Falta ANTHROPIC_API_KEY en el servidor.");
+  if (!clave) return proveedorSinConfigurar();
   return crearProveedorAnthropic({ apiKey: clave });
 }

@@ -1,10 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { esquemaParaModelo, validarExtraccion, type Extraccion } from "@/lib/ai/extraccion/esquema";
 import { PROMPT_LECTURA } from "@/lib/ai/extraccion/prompt";
-import { ErrorProveedor, type Contenido, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
+import { ErrorConfiguracion, ErrorProveedor, type Contenido, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
 import { registrarLlamada } from "@/lib/ai/registro";
 import { conReintentos } from "@/lib/ai/reintentos";
-import { restaurar, seudonimizar, type Entidad, type Mapa } from "@/lib/ai/seudonimizar";
+import { fichasSinRestaurar, restaurar, seudonimizar, type Entidad, type Mapa } from "@/lib/ai/seudonimizar";
 
 /**
  * Lectura de un documento con IA (CA-2.1 a CA-2.6, CA-2.11, CA-7.3, CA-7.5, CA-7.6).
@@ -36,7 +36,12 @@ export type PropuestaGuardada = {
 export type ResultadoLectura = { estado: "leido" | "error" | "omitido"; motivo?: string };
 
 /** Una lectura en `leyendo` desde hace más de esto se considera colgada (after() es best-effort). */
-const LECTURA_COLGADA_MS = 5 * 60_000;
+export const LECTURA_COLGADA_MS = 5 * 60_000;
+
+/** Instante antes del cual una lectura en `leyendo` está colgada y se puede volver a lanzar. */
+export function limiteColgada(ahora = Date.now()): string {
+  return new Date(ahora - LECTURA_COLGADA_MS).toISOString();
+}
 
 const BUCKET = "documentos";
 
@@ -55,7 +60,7 @@ type DocumentoParaLeer = {
 class ErrorLectura extends Error {}
 
 async function tomarDocumento(supabase: SupabaseClient, id: string): Promise<DocumentoParaLeer | null> {
-  const colgada = new Date(Date.now() - LECTURA_COLGADA_MS).toISOString();
+  const colgada = limiteColgada();
   const { data, error } = await supabase
     .from("documentos")
     .update({ estado_lectura: "leyendo", error_lectura: null })
@@ -150,7 +155,9 @@ export async function extraer(op: {
       { dormir: op.dormir, registrar: async (i) => (i.ok ? undefined : op.registrar("error", null, String(i.error))) },
     );
     const salida = op.mapa ? restaurar(r.salida, op.mapa) : r.salida;
-    const v = validarExtraccion(salida);
+    // Una ficha que no está en el mapa (inventada o ajena) no se puede restaurar: nunca llega a la propuesta (§7.3).
+    const sueltas = [...new Set(fichasSinRestaurar(salida))];
+    const v = sueltas.length ? { ok: false as const, errores: [`fichas sin restaurar: ${sueltas.join(", ")}`] } : validarExtraccion(salida);
     await op.registrar(v.ok ? "ok" : "rechazado", r, v.ok ? null : v.errores.slice(0, 5).join("; "));
     if (v.ok) return { datos: v.datos, modelo: r.modelo };
   }
@@ -207,9 +214,11 @@ export async function leerDocumento(documentoId: string, deps: DependenciasLectu
     const motivo =
       e instanceof ErrorLectura
         ? e.message
-        : e instanceof ErrorProveedor
-          ? "El servicio de IA no ha respondido bien. Puedes reintentarlo en unos minutos."
-          : "No se ha podido leer el documento. Puedes reintentarlo.";
+        : e instanceof ErrorConfiguracion
+          ? "La lectura con IA no está configurada en este servidor. Avisa a quien administra Toga."
+          : e instanceof ErrorProveedor
+            ? "El servicio de IA no ha respondido bien. Puedes reintentarlo en unos minutos."
+            : "No se ha podido leer el documento. Puedes reintentarlo.";
     await marcarError(supabase, doc.id, motivo);
     return { estado: "error", motivo };
   }

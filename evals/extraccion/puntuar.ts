@@ -1,10 +1,13 @@
 import type { Extraccion, TipoDocumental } from "@/lib/ai/extraccion/esquema";
+import { fechaLarga } from "../../supabase/seed/documentos";
 
 /**
  * Puntuación de la eval de extracción (CA-2.7). Por caso y campo, de 0 a 1, o null si el campo no aplica
  * (el documento no lo menciona). Las fechas, partes e importes esperados se puntúan por exhaustividad: qué
  * parte de lo esperado aparece en lo obtenido, como conjunto y sin depender del orden. Que el modelo añada
- * fechas o partes que el caso no lista no penaliza: el caso solo sabe lo que el generador escribió seguro.
+ * fechas o partes que el caso no lista no penaliza si están en el documento: el caso solo sabe lo que el
+ * generador escribió seguro. Una fecha que no aparece en el texto del documento en ningún formato es inventada
+ * y resta: aciertos / (esperadas + inventadas). Sin texto (PDF escaneado), solo exhaustividad.
  */
 export type Esperado = {
   tipo_documental: TipoDocumental;
@@ -41,14 +44,29 @@ const contiene = (a: string, b: string) => normal(a).includes(normal(b)) || norm
 /** El número de autos se compara por su núcleo «NNN/AAAA»: la clase del procedimiento varía al escribirla. */
 const nucleoAutos = (v: string) => /\d+\/\d{4}/.exec(v)?.[0] ?? normal(v);
 
-export function puntuarCaso(esperado: Esperado, obtenido: Extraccion | null): PuntuacionCaso {
+/** La fecha (AAAA-MM-DD) aparece en el texto: «5 de marzo de 2026», 05/03/2026, 5/3/2026 o 2026-03-05. */
+function fechaEnTexto(iso: string, texto: string): boolean {
+  const [a, m, d] = iso.split("-");
+  const formas = [iso, fechaLarga(iso), `${d}/${m}/${a}`, `${Number(d)}/${Number(m)}/${a}`];
+  const t = texto.toLowerCase().replace(/\s+/g, " ");
+  return formas.some((f) => t.includes(f.toLowerCase()));
+}
+
+function puntuarFechas(esperadas: string[], obtenidas: Set<string>, texto?: string): number | null {
+  if (esperadas.length === 0) return null;
+  const aciertos = esperadas.filter((f) => obtenidas.has(f)).length;
+  const inventadas = texto === undefined ? 0 : [...obtenidas].filter((f) => !esperadas.includes(f) && !fechaEnTexto(f, texto)).length;
+  return aciertos / (esperadas.length + inventadas);
+}
+
+export function puntuarCaso(esperado: Esperado, obtenido: Extraccion | null, texto?: string): PuntuacionCaso {
   const fechas = new Set(obtenido?.fechas.map((f) => f.fecha) ?? []);
   const nombres = obtenido?.partes.map((p) => p.nombre) ?? [];
   const cantidades = obtenido?.importes.map((m) => m.cantidad) ?? [];
   const uno = (esperado: string | null, hay: (e: string) => boolean) => (esperado === null ? null : hay(esperado) ? 1 : 0);
   return {
     tipo_documental: obtenido?.tipo_documental === esperado.tipo_documental ? 1 : 0,
-    fechas: proporcion([...new Set(esperado.fechas)], (f) => fechas.has(f)),
+    fechas: puntuarFechas([...new Set(esperado.fechas)], fechas, texto),
     partes: proporcion(esperado.partes, (p) => nombres.some((n) => contiene(n, p))),
     organo: uno(esperado.organo, (o) => !!obtenido?.organo && contiene(obtenido.organo, o)),
     numero_autos: uno(esperado.numero_autos, (a) => !!obtenido?.numero_autos && nucleoAutos(obtenido.numero_autos) === nucleoAutos(a)),

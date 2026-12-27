@@ -126,6 +126,40 @@ describe("resolverDatoCon", () => {
     expect(count).toBe(0);
   });
 
+  it("fallo_en_la_bitacora_no_deja_la_ficha_cambiada", async () => {
+    // Aceptar es una transacción: marcar, aplicar a la ficha y anotar en la bitácora, o nada (CA-2.5, CA-2.9).
+    const { expedienteId, documentoId } = await expedienteConDocumento();
+    const aceptar = (texto: string) =>
+      ctx.usuario.rpc("resolver_dato_ia", { p_documento: documentoId, p_clave: "numero_autos", p_decision: "aceptado", p_valor: "Ordinario 812/2026", p_actuacion: texto });
+
+    const fallida = await aceptar(" ");
+    expect(fallida.error).not.toBeNull();
+    expect((await fila("expedientes", expedienteId)).numero_autos).toBeNull();
+    expect((await fila("documentos", documentoId)).extraccion.revision).toEqual({});
+
+    const buena = await aceptar("Dato aceptado de la lectura con IA: número de autos.");
+    expect(buena.error).toBeNull();
+    expect((await fila("expedientes", expedienteId)).numero_autos).toBe("Ordinario 812/2026");
+  });
+
+  it("pendientes_los_calcula_la_base_de_datos", async () => {
+    // Llamar a la función a mano no puede dar el documento por revisado sin resolver todos sus datos (CA-9.3).
+    const { documentoId } = await expedienteConDocumento();
+    const r = await ctx.usuario.rpc("resolver_dato_ia", { p_documento: documentoId, p_clave: "tipo_documental", p_decision: "descartado" });
+    expect(r).toMatchObject({ error: null, data: "leido" });
+    const inventada = await ctx.usuario.rpc("resolver_dato_ia", { p_documento: documentoId, p_clave: "partes.7", p_decision: "descartado" });
+    expect(inventada.data).toBeNull();
+    expect((await fila("documentos", documentoId)).estado_lectura).toBe("leido");
+  });
+
+  it("documento_borrado_no_se_revisa", async () => {
+    const { documentoId } = await expedienteConDocumento();
+    await ctx.admin.from("documentos").update({ deleted_at: new Date().toISOString() }).eq("id", documentoId);
+    const r = await resolverDatoCon(ctx.usuario, ABOGADO(), { documentoId, clave: "tipo_documental", decision: "aceptar" });
+    expect(r).toMatchObject({ ok: false });
+    expect((await fila("documentos", documentoId)).tipo_documental).toBeNull();
+  });
+
   it("parte_aceptada_pasa_por_conflictos", async () => {
     const datos = { ...DATOS, partes: [{ nombre: "Cliente Revisión Ficticio", rol: "demandado", documento: null }] };
     const { expedienteId, documentoId } = await expedienteConDocumento(datos);

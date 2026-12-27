@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EstadoLectura } from "@/components/lectura/estado-lectura";
 import { PanelRevision } from "@/components/lectura/panel-revision";
-import type { PropuestaGuardada } from "@/lib/ai/extraccion/leer";
+import { limiteColgada, type PropuestaGuardada } from "@/lib/ai/extraccion/leer";
 import { datosPendientes } from "@/lib/ai/extraccion/revision";
 import { obtenerDocumento } from "@/lib/datos/documentos";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
@@ -53,6 +53,7 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
         motivo={d.error_lectura}
         seudonimizado={propuesta?.seudonimizado ?? null}
         puedeEditar={editor}
+        colgada={d.estado_lectura === "leyendo" && Date.parse(d.updated_at) < Date.parse(limiteColgada())}
       />
 
       {propuesta && (d.estado_lectura === "leido" || d.estado_lectura === "revisado") && (

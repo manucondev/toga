@@ -50,10 +50,10 @@ const documentoDetectado = z.string().nullable().transform((v) => {
 const esquemaExtraccion = esquemaParaModelo.extend({
   partes: z.array(z.object({ nombre: z.string().min(1), rol: z.string(), documento: documentoDetectado })),
   cliente_detectado: esquemaParaModelo.shape.cliente_detectado.extend({ documento: documentoDetectado }),
-  resumen: z.string().min(1).refine(
-    (v) => v.split("\n").filter((l) => l.trim() !== "").length <= 5,
-    "El resumen tiene más de 5 líneas",
-  ),
+  resumen: z.string().refine((v) => {
+    const lineas = v.split("\n").filter((l) => l.trim() !== "").length;
+    return lineas >= 3 && lineas <= 5;
+  }, "El resumen no tiene entre 3 y 5 líneas (CA-2.2)"),
   fechas: z.array(z.object({
     fecha: z.string().refine(fechaReal, "Fecha imposible o sin formato AAAA-MM-DD"),
     significado: z.string().min(1),

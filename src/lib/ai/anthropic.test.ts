@@ -42,6 +42,21 @@ describe("adaptador de Anthropic", () => {
     expect(r).toEqual({ salida: { tipo_documental: "Sentencia" }, modelo: "claude-haiku-5-5", tokensEntrada: 1000, tokensSalida: 50 });
   });
 
+  it("salida_cortada_llega_como_salida_invalida", async () => {
+    // Cortada por max_tokens: no es JSON. No es un error del proveedor: es una salida que no valida (CA-2.3).
+    const cortada = () =>
+      Response.json({
+        id: "msg_prueba", type: "message", role: "assistant", model: "claude-haiku-5-5",
+        content: [{ type: "text", text: '{"tipo_documental": "sente' }],
+        stop_reason: "max_tokens", stop_sequence: null,
+        usage: { input_tokens: 100, output_tokens: 2048 },
+      });
+    const f = fetchFalso([cortada]);
+    const r = await crearProveedorAnthropic({ apiKey: "clave-de-prueba", fetch: f.fetch }).leer(PETICION);
+    expect(r.salida).toEqual({ salida_no_json: '{"tipo_documental": "sente' });
+    expect(r.tokensSalida).toBe(2048);
+  });
+
   it("sdk_sin_reintentos_propios", async () => {
     const error = (estado: number) => () =>
       Response.json({ type: "error", error: { type: "api_error", message: "fallo" } }, { status: estado });

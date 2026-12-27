@@ -26,7 +26,16 @@ export function crearClienteAnthropic(opciones: { apiKey: string; fetch?: typeof
  */
 function formatoSinValidar(esquema: Peticion["esquema"]): AutoParseableOutputFormat<unknown> {
   const { type, schema } = zodOutputFormat(esquema);
-  return { type, schema, parse: (texto: string): unknown => JSON.parse(texto) };
+  // Una salida que no es JSON (p. ej. cortada por max_tokens) es una salida inválida, no un fallo del
+  // proveedor: llega a quien llama, que la rechaza al validar y hace la segunda llamada (CA-2.3).
+  const parse = (texto: string): unknown => {
+    try {
+      return JSON.parse(texto);
+    } catch {
+      return { salida_no_json: texto.slice(0, 200) };
+    }
+  };
+  return { type, schema, parse };
 }
 
 const INSTRUCCION = "Lee el documento adjunto y devuelve la extracción con el formato indicado.";

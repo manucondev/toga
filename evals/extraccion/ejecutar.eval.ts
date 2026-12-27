@@ -72,7 +72,7 @@ it("eval_extraccion", async () => {
     } catch (e) {
       nota = `error: ${e instanceof Error ? e.message : String(e)}`.slice(0, 120);
     }
-    const p = puntuarCaso(esperado, obtenido);
+    const p = puntuarCaso(esperado, obtenido, texto || undefined);
     puntuaciones.push(p);
     filas.push(`| ${doc.clave} | ${doc.tipo} → ${esperado.tipo_documental} | ${obtenido?.tipo_documental ?? "—"} | ${CAMPOS.slice(1).map((c) => pct(p[c])).join(" | ")} | ${nota.replace(/\|/g, "/")} |`);
   }

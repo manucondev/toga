@@ -46,6 +46,9 @@ describe("validarExtraccion", () => {
     const seis = ["Uno.", "Dos.", "Tres.", "Cuatro.", "Cinco.", "Seis."].join("\n");
     expect(validarExtraccion(extraccion({ resumen: seis })).ok).toBe(false);
     expect(validarExtraccion(extraccion({ resumen: "   " })).ok).toBe(false);
+    // CA-2.2: de 3 a 5 líneas.
+    expect(validarExtraccion(extraccion({ resumen: "Uno.\nDos." })).ok).toBe(false);
+    expect(validarExtraccion(extraccion({ resumen: "Uno.\n\nDos.\nTres." })).ok).toBe(true);
   });
 
   it("documento_detectado_se_normaliza", () => {

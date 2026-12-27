@@ -140,3 +140,11 @@ export function restaurar<T>(valor: T, mapa: Mapa): T {
   }
   return valor;
 }
+
+/** Fichas que siguen en un valor (a cualquier profundidad) tras restaurar: inventadas o ajenas (spec §7.3). */
+export function fichasSinRestaurar(valor: unknown): string[] {
+  if (typeof valor === "string") return valor.match(FICHA) ?? [];
+  if (Array.isArray(valor)) return valor.flatMap(fichasSinRestaurar);
+  if (typeof valor === "object" && valor !== null) return Object.values(valor).flatMap(fichasSinRestaurar);
+  return [];
+}

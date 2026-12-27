@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { leerDocumento } from "@/lib/ai/extraccion/leer";
 import { leerPendientes } from "@/lib/ai/extraccion/leer-pendientes";
-import { ErrorProveedor, type Peticion, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
+import { elegirProveedor, ErrorProveedor, type Peticion, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
 import { extraccionSimulada } from "@/lib/ai/simulado";
 import { JPEG_1X1, pdfConTexto } from "@/lib/documentos/fixtures";
 import { registrarDocumentoCon } from "@/lib/documentos/registrar";
@@ -134,6 +134,16 @@ describe("leerDocumento: validación", () => {
 
     expect((await documento(id)).estado_lectura).toBe("error");
     expect((await registro(id)).map((r) => [r.resultado, r.seudonimizado])).toEqual([["error", true]]);
+  });
+
+  it("sin_clave_deja_error_legible", async () => {
+    // Sin ANTHROPIC_API_KEY el documento no se queda en «pendiente» para siempre: error con motivo (CA-2.1).
+    const id = await nuevoDocumento(ctx.usuario);
+    await leerDocumento(id, deps(elegirProveedor({})));
+
+    const doc = await documento(id);
+    expect(doc.estado_lectura).toBe("error");
+    expect(doc.error_lectura).toMatch(/no está configurada/);
   });
 });
 
@@ -288,5 +298,31 @@ describe("leer los pendientes (CA-2.12)", () => {
     // Idempotente: la segunda pasada no llama al modelo.
     expect(await leerPendientes(otro.usuario, otro.usuarioId, p.proveedor, { dormir: sinEspera })).toEqual({ leido: 0, error: 0, omitido: 0 });
     expect(p.peticiones).toHaveLength(2);
+  });
+});
+
+describe("lecturas colgadas (CA-2.1)", () => {
+  it("leer_pendientes_recupera_lecturas_colgadas", async () => {
+    // Si after() muere a mitad, el documento queda en «leyendo»: pasados 5 minutos se vuelve a leer.
+    const otro = await despachoConUsuario("abogado");
+    const { data: c } = await otro.usuario.from("clientes").insert({ tipo: "fisica", nombre: "Cliente Colgadas Ficticio" }).select("id").single();
+    const nuevo = async (minutos: number) => {
+      const id = crypto.randomUUID();
+      const { error } = await otro.usuario.from("documentos").insert({
+        id, cliente_id: c!.id, nombre: "escrito.pdf", mime: "application/pdf", tamano: 10,
+        ruta: `${otro.despachoId}/${id}/escrito.pdf`, texto_extraido: "Escrito ficticio. Autos 56/2026.", estado_lectura: "leyendo",
+        updated_at: new Date(Date.now() - minutos * 60_000).toISOString(),
+      });
+      if (error) throw error;
+      return id;
+    };
+    const colgada = await nuevo(10);
+    const enCurso = await nuevo(1);
+
+    const p = proveedorGuionizado();
+    expect(await leerPendientes(otro.usuario, otro.usuarioId, p.proveedor, { dormir: sinEspera })).toEqual({ leido: 1, error: 0, omitido: 0 });
+    const estado = async (id: string) => (await otro.admin.from("documentos").select("estado_lectura").eq("id", id).single()).data!.estado_lectura;
+    expect(await estado(colgada)).toBe("leido");
+    expect(await estado(enCurso)).toBe("leyendo");
   });
 });
