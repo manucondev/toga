@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { obtenerFichaExpediente } from "@/lib/datos/expedientes";
+import { TIPOS_ESCRITO } from "@/lib/escritos/plantillas";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { ESTADOS_EXPEDIENTE, JURISDICCIONES, ROLES_PARTE, fechaCorta, puedeEditar } from "@/lib/vocabulario";
 
@@ -60,6 +61,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           <TabsTrigger value="datos">Datos</TabsTrigger>
           <TabsTrigger value="partes">Partes</TabsTrigger>
           <TabsTrigger value="documentos">Documentos</TabsTrigger>
+          <TabsTrigger value="escritos">Escritos</TabsTrigger>
           <TabsTrigger value="bitacora">Bitácora</TabsTrigger>
           <TabsTrigger value="plazos">Plazos</TabsTrigger>
           <TabsTrigger value="tareas">Tareas</TabsTrigger>
@@ -117,6 +119,25 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
                   ))}
                 </ul>
               )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="escritos">
+          <Card>
+            <CardContent className="flex flex-col gap-3 pt-6 text-sm">
+              <p className="text-muted-foreground">
+                Borradores en Word con los datos de este expediente. Lo que falta sale entre corchetes y resaltado para que lo completes.
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {Object.entries(TIPOS_ESCRITO).map(([tipo, nombre]) => (
+                  <li key={tipo}>
+                    <Button asChild variant="outline">
+                      <a href={`/expedientes/${e.id}/escritos/${tipo}`} download>{nombre} (.docx)</a>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             </CardContent>
           </Card>
         </TabsContent>
