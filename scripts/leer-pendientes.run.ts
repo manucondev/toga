@@ -5,6 +5,7 @@
  * Usa la sesión del abogado de demo (contraseña pública de la demo), no la service_role: la lectura pasa por la
  * misma RLS que en la app y registro_ia queda a su nombre. La clave de servicio solo sirve aquí como apikey
  * del proyecto para iniciar esa sesión.
+ * Las llamadas quedan con origen «seed»: no gastan el límite diario de IA del abogado de demo (CA-6.9).
  * Variables: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (o NEXT_PUBLIC_SUPABASE_ANON_KEY), ANTHROPIC_API_KEY.
  */
 import { createClient } from "@supabase/supabase-js";
@@ -24,7 +25,7 @@ it("leer_pendientes_del_seed", async () => {
   const { data, error } = await supabase.auth.signInWithPassword({ email: abogado.email, password: PASSWORD_DEMO });
   if (error || !data.user) throw new Error(`No se ha podido iniciar la sesión del abogado de demo: ${error?.message}`);
 
-  const cuenta = await leerPendientes(supabase, data.user.id, proveedor);
+  const cuenta = await leerPendientes(supabase, data.user.id, proveedor, { origen: "seed" });
   console.log(`Documentos leídos: ${cuenta.leido} · con error: ${cuenta.error} · ya cogidos por otra lectura: ${cuenta.omitido}`);
   expect(cuenta.error, "Algún documento ha quedado en error: revisa su motivo en la app").toBe(0);
 }, 20 * 60_000);

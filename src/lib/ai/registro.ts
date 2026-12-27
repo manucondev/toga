@@ -17,6 +17,8 @@ export type FilaRegistroIa = {
   seudonimizado: boolean;
   resultado: "ok" | "error" | "rechazado";
   detalle?: string | null;
+  /** 'seed' solo para las lecturas del seed (CA-6.9): no cuentan para el límite diario. Por defecto, 'app'. */
+  origen?: "app" | "seed";
 };
 
 export async function registrarLlamada(supabase: SupabaseClient, f: FilaRegistroIa): Promise<void> {
@@ -32,6 +34,7 @@ export async function registrarLlamada(supabase: SupabaseClient, f: FilaRegistro
     seudonimizado: f.seudonimizado,
     resultado: f.resultado,
     detalle: f.detalle?.slice(0, 500) ?? null,
+    origen: f.origen ?? "app",
   });
   if (error) throw new Error(`No se pudo escribir en registro_ia: ${error.message}`);
 }

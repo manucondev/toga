@@ -22,12 +22,13 @@ export async function llamadasUltimoMinuto(supabase: SupabaseClient, usuarioId: 
   return count ?? 0;
 }
 
-/** Llamadas de IA del usuario hoy (día de Madrid), para el límite diario (CA-4.11). */
+/** Llamadas de IA del usuario hoy (día de Madrid), para el límite diario (CA-4.11). Las lecturas del seed no cuentan (CA-6.9). */
 export async function llamadasHoy(supabase: SupabaseClient, usuarioId: string, hoy: string): Promise<number> {
   const { count, error } = await supabase
     .from("registro_ia")
     .select("id", { count: "exact", head: true })
     .eq("usuario_id", usuarioId)
+    .eq("origen", "app")
     .gte("created_at", instanteMadrid(hoy, "00:00"));
   if (error) throw new Error("No se ha podido comprobar el límite diario de IA.");
   return count ?? 0;

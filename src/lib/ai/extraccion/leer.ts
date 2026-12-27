@@ -23,6 +23,8 @@ export type DependenciasLectura = {
   usuarioId: string;
   proveedor: Proveedor;
   dormir?: (ms: number) => Promise<void>;
+  /** 'seed': lectura del seed, que no gasta el límite diario del usuario de demo (CA-6.9). */
+  origen?: "app" | "seed";
 };
 
 /** Lo que se guarda en documentos.extraccion. `revision`: lo que el abogado ya ha aceptado o descartado. */
@@ -174,7 +176,7 @@ async function marcarError(supabase: SupabaseClient, id: string, motivo: string)
 }
 
 export async function leerDocumento(documentoId: string, deps: DependenciasLectura): Promise<ResultadoLectura> {
-  const { supabase, usuarioId, proveedor, dormir } = deps;
+  const { supabase, usuarioId, proveedor, dormir, origen } = deps;
   const doc = await tomarDocumento(supabase, documentoId);
   if (!doc) return { estado: "omitido" };
 
@@ -191,6 +193,7 @@ export async function leerDocumento(documentoId: string, deps: DependenciasLectu
       seudonimizado,
       resultado,
       detalle,
+      origen,
     });
 
   try {

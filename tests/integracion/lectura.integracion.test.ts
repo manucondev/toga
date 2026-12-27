@@ -5,6 +5,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { leerDocumento } from "@/lib/ai/extraccion/leer";
+import { hoyMadrid } from "@/lib/agenda/fechas";
+import { llamadasHoy } from "@/lib/ai/asistente/servidor";
 import { leerPendientes } from "@/lib/ai/extraccion/leer-pendientes";
 import { elegirProveedor, ErrorProveedor, type Peticion, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
 import { extraccionSimulada } from "@/lib/ai/simulado";
@@ -299,6 +301,35 @@ describe("leer los pendientes (CA-2.12)", () => {
     // Idempotente: la segunda pasada no llama al modelo.
     expect(await leerPendientes(otro.usuario, otro.usuarioId, p.proveedor, { dormir: sinEspera })).toEqual({ leido: 0, error: 0, omitido: 0 });
     expect(p.peticiones).toHaveLength(2);
+  });
+});
+
+describe("límite diario y lecturas del seed (CA-6.9)", () => {
+  it("las_lecturas_del_seed_no_gastan_el_limite_diario", async () => {
+    const otro = await despachoConUsuario("abogado");
+    const { data: c } = await otro.usuario.from("clientes").insert({ tipo: "fisica", nombre: "Cliente Límite Ficticio" }).select("id").single();
+    const nuevo = async () => {
+      const id = crypto.randomUUID();
+      const { error } = await otro.usuario.from("documentos").insert({
+        id, cliente_id: c!.id, nombre: "escrito.pdf", mime: "application/pdf", tamano: 10,
+        ruta: `${otro.despachoId}/${id}/escrito.pdf`, texto_extraido: "Escrito ficticio. Autos 57/2026.", estado_lectura: "pendiente",
+      });
+      if (error) throw error;
+      return id;
+    };
+    await nuevo();
+    const p = proveedorGuionizado();
+    const hoy = hoyMadrid();
+
+    // La lectura del seed deja su rastro en registro_ia, pero no cuenta para el límite.
+    expect(await leerPendientes(otro.usuario, otro.usuarioId, p.proveedor, { dormir: sinEspera, origen: "seed" })).toEqual({ leido: 1, error: 0, omitido: 0 });
+    const { count } = await otro.admin.from("registro_ia").select("id", { count: "exact", head: true }).eq("usuario_id", otro.usuarioId);
+    expect(count).toBe(1);
+    expect(await llamadasHoy(otro.usuario, otro.usuarioId, hoy)).toBe(0);
+
+    // Una lectura desde la app sí cuenta.
+    await leerDocumento(await nuevo(), { supabase: otro.usuario, usuarioId: otro.usuarioId, proveedor: p.proveedor, dormir: sinEspera });
+    expect(await llamadasHoy(otro.usuario, otro.usuarioId, hoy)).toBe(1);
   });
 });
 

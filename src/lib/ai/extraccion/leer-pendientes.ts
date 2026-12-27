@@ -12,7 +12,7 @@ export async function leerPendientes(
   supabase: SupabaseClient,
   usuarioId: string,
   proveedor: Proveedor,
-  opciones: { dormir?: (ms: number) => Promise<void>; limite?: number } = {},
+  opciones: { dormir?: (ms: number) => Promise<void>; limite?: number; origen?: "app" | "seed" } = {},
 ): Promise<Record<ResultadoLectura["estado"], number>> {
   const { data, error } = await supabase
     .from("documentos")
@@ -24,7 +24,7 @@ export async function leerPendientes(
   if (error) throw new Error(`No se han podido buscar los documentos pendientes: ${error.message}`);
   const cuenta = { leido: 0, error: 0, omitido: 0 };
   for (const { id } of data ?? []) {
-    const r = await leerDocumento(id, { supabase, usuarioId, proveedor, dormir: opciones.dormir });
+    const r = await leerDocumento(id, { supabase, usuarioId, proveedor, dormir: opciones.dormir, origen: opciones.origen });
     cuenta[r.estado]++;
   }
   return cuenta;
