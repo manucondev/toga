@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { esquemaMapeo, muestraSegura, sanearMapeo } from "@/lib/ai/importacion/mapeo";
+import { z } from "zod";
+import { CAMPOS_IMPORTACION, esquemaMapeo, muestraSegura, sanearMapeo } from "@/lib/ai/importacion/mapeo";
 
 /** Datos ficticios. */
 describe("muestra para el modelo (CA-5.1: seudonimizada)", () => {
@@ -30,8 +31,14 @@ describe("muestra: lo que no es una categoría conocida se enmascara", () => {
 });
 
 describe("mapeo propuesto", () => {
+  it("el_modelo_tiene_que_decidir_cada_campo (no puede devolver {})", () => {
+    const esquema = z.toJSONSchema(esquemaMapeo) as { required?: string[] };
+    expect(esquema.required?.sort()).toEqual(Object.keys(CAMPOS_IMPORTACION).sort());
+    expect(esquemaMapeo.safeParse({}).success).toBe(false);
+  });
+
   it("solo_columnas_que_existen_y_cada_una_una_vez", () => {
-    const propuesto = esquemaMapeo.parse({ cliente_nombre: "Cliente", cliente_documento: "NIF", expediente_titulo: "Inventada", cliente_email: "Cliente" });
+    const propuesto = { cliente_nombre: "Cliente", cliente_documento: "NIF", expediente_titulo: "Inventada", cliente_email: "Cliente", cliente_telefono: null };
     expect(sanearMapeo(propuesto, ["Cliente", "NIF", "Asunto"])).toEqual({ cliente_nombre: "Cliente", cliente_documento: "NIF" });
   });
 });

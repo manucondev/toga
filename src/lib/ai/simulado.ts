@@ -72,9 +72,9 @@ const PISTAS_MAPEO: Array<[string, RegExp]> = [
   ["expediente_jurisdiccion", /jurisdicci|orden/i], ["expediente_organo", /juzgado|[oó]rgano/i], ["expediente_autos", /autos|procedimiento/i],
   ["expediente_estado", /estado|situaci/i], ["expediente_fecha_apertura", /alta|apertura|fecha/i],
 ];
-function mapeoSimulado(p: Peticion): Record<string, string> {
+function mapeoSimulado(p: Peticion): Record<string, string | null> {
   const { cabeceras } = JSON.parse(p.contenido.tipo === "texto" ? p.contenido.texto : "{}") as { cabeceras: string[] };
-  const mapeo: Record<string, string> = {};
+  const mapeo: Record<string, string | null> = Object.fromEntries(PISTAS_MAPEO.map(([campo]) => [campo, null]));
   const usadas = new Set<string>();
   for (const [campo, re] of PISTAS_MAPEO) {
     const c = cabeceras.find((x) => re.test(x) && !usadas.has(x));

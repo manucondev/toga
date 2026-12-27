@@ -28,7 +28,11 @@ export type CampoImportacion = keyof typeof CAMPOS_IMPORTACION;
 export type Mapeo = Partial<Record<CampoImportacion, string>>;
 
 const campos = Object.keys(CAMPOS_IMPORTACION) as [CampoImportacion, ...CampoImportacion[]];
-export const esquemaMapeo = z.object(Object.fromEntries(campos.map((c) => [c, z.string().max(200).nullable().optional()])) as Record<CampoImportacion, z.ZodOptional<z.ZodNullable<z.ZodString>>>);
+/**
+ * Todos los campos obligatorios (columna o null): con salida estructurada, un campo opcional deja que el modelo
+ * conteste {} y eso valida. Así tiene que decidir cada campo.
+ */
+export const esquemaMapeo = z.object(Object.fromEntries(campos.map((c) => [c, z.string().max(200).nullable()])) as Record<CampoImportacion, z.ZodNullable<z.ZodString>>);
 
 export function sanearMapeo(propuesto: Partial<Record<string, string | null | undefined>>, cabeceras: string[]): Mapeo {
   const usadas = new Set<string>();
