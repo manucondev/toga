@@ -61,7 +61,11 @@ async function atender(request: Request): Promise<Response> {
   await servidor.connect(transporte);
   const respuesta = await transporte.handleRequest(request);
   // Se fusiona en SQL, no se reescribe: otra llamada a la vez puede haber guardado sus propias fichas.
-  if (JSON.stringify(mapa) !== fichasAntes) await supabase.rpc("mcp_guardar_fichas", { p_token: dueno.token_id, p_mapa: mapa });
+  if (JSON.stringify(mapa) !== fichasAntes) {
+    const { error } = await supabase.rpc("mcp_guardar_fichas", { p_token: dueno.token_id, p_mapa: mapa });
+    // Mientras la migración 19 no esté en una base (función inexistente), se guarda como antes: el mapa entero.
+    if (error) await supabase.from("tokens_mcp").update({ mapa }).eq("id", dueno.token_id);
+  }
   await servidor.close();
   return respuesta;
 }

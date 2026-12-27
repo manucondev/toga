@@ -1,5 +1,5 @@
 -- Capa 5 · Importación desde otro programa (CA-5.1 a CA-5.5) y tokens del servidor MCP (CA-5.8).
--- Tests: supabase/tests/importacion.test.sql (importación y tokens).
+-- Tests: supabase/tests/importacion.test.sql y supabase/tests/tokens_mcp.test.sql.
 
 -- ─── Importaciones ────────────────────────────────────────────────────────────────────────────────────────────
 -- Una importación es de quien la sube (socio o abogado). `archivo` y `muestra` guardan el original mientras se
@@ -240,30 +240,16 @@ begin
 end $$;
 create trigger tokens_mcp_cambios before update on public.tokens_mcp for each row execute function public.tokens_mcp_cambios();
 
--- El endpoint MCP llega sin sesión: identifica al dueño de un token por su hash (si no está revocado y el dueño
--- sigue en el despacho) y apunta el último uso. security definer y abierto a anon: sin el token (32 bytes aleatorios) el hash no se adivina.
+-- El endpoint MCP llega sin sesión: identifica al dueño de un token por su hash (si no está revocado) y apunta
+-- el último uso. security definer y abierto a anon: sin el token (32 bytes aleatorios) el hash no se adivina.
 create function public.mcp_identificar(p_hash text)
 returns table (token_id uuid, usuario_id uuid, despacho_id uuid, conversacion_id uuid)
 language sql security definer set search_path = '' as $$
   update public.tokens_mcp t
   set ultimo_uso = now()
   from public.perfiles p
-  where t.hash = p_hash and t.revocado_at is null and p.id = t.usuario_id and p.deleted_at is null
+  where t.hash = p_hash and t.revocado_at is null and p.id = t.usuario_id
   returning t.id, t.usuario_id, t.despacho_id, t.conversacion_id;
 $$;
 revoke execute on function public.mcp_identificar(text) from public;
 grant execute on function public.mcp_identificar(text) to anon, authenticated;
-
--- Guarda las fichas nuevas de una llamada MCP fusionándolas con las que ya hay, en una sola sentencia: dos llamadas
--- a la vez no se pisan (leer, cambiar y reescribir el mapa entero perdería las fichas de una de ellas). Con la RLS
--- del dueño (security invoker).
-create function public.mcp_guardar_fichas(p_token uuid, p_mapa jsonb)
-returns void language sql security invoker set search_path = '' as $$
-  update public.tokens_mcp
-  set mapa = jsonb_build_object(
-    'fichas', coalesce(mapa -> 'fichas', '{}') || coalesce(p_mapa -> 'fichas', '{}'),
-    'codigos', coalesce(mapa -> 'codigos', '{}') || coalesce(p_mapa -> 'codigos', '{}'))
-  where id = p_token;
-$$;
-revoke execute on function public.mcp_guardar_fichas(uuid, jsonb) from public;
-grant execute on function public.mcp_guardar_fichas(uuid, jsonb) to authenticated;
