@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hoyMadrid } from "@/lib/agenda/fechas";
 import { limiteDiario } from "@/lib/ai/asistente/conversar";
-import { entidadesConocidas, llamadasHoy } from "@/lib/ai/asistente/servidor";
+import { entidadesConocidas, limitePorMinuto, llamadasHoy, llamadasUltimoMinuto } from "@/lib/ai/asistente/servidor";
 import { CAMPOS_IMPORTACION, PROMPT_MAPEO, esquemaMapeo, muestraSegura, sanearMapeo, type Mapeo } from "@/lib/ai/importacion/mapeo";
 import { elegirProveedor } from "@/lib/ai/proveedor";
 import { registrarLlamada } from "@/lib/ai/registro";
@@ -42,6 +42,10 @@ export async function subirImportacion(_previo: EstadoSubida, formulario: FormDa
   if (archivo.size > MAX_BYTES) return { error: "El archivo es demasiado grande (máximo 900 KB). Divídelo en partes." };
 
   const supabase = await crearClienteServidor();
+  // Límite de ráfagas de las rutas de IA (CA-9.5), como en el asistente.
+  if ((await llamadasUltimoMinuto(supabase, usuario.id)) >= limitePorMinuto()) {
+    return { error: "Vas muy deprisa: espera un minuto antes de subir otro archivo." };
+  }
   const contenido = Buffer.from(await archivo.arrayBuffer());
   let cabeceras;
   try {
