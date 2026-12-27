@@ -8,3 +8,30 @@ En GitHub: **Actions → "Desplegar base de datos" → Run workflow** (se puede 
 migraciones nuevas al proyecto de Supabase y carga el seed de demostración, que es idempotente: se puede
 relanzar sin duplicar nada. Necesita los secretos `SUPABASE_DB_URL` (session pooler, puerto 5432),
 `SUPABASE_PROJECT_REF` y `SUPABASE_SERVICE_ROLE_KEY`; si faltan las fotos del seed, avisa y sigue.
+
+Con la opción **«Leer los documentos del seed»** lee con IA los documentos que sigan pendientes, para que la demo
+no empiece sin lecturas. Usa el secreto `ANTHROPIC_API_KEY_DEV` (la clave de desarrollo) y, si existe,
+`SUPABASE_ANON_KEY`; la lectura va con la sesión del abogado de demo, no con la clave de servicio.
+
+## Lectura de documentos con IA (capa 2)
+
+Al subir un documento, la IA (`claude-haiku-5-5`) lo lee después de responder y propone tipo documental, resumen,
+fechas, partes, importes, órgano, número de autos y datos del cliente. Nada llega a las fichas hasta que el
+abogado acepta, corrige o descarta cada dato; cada dato aceptado deja una actuación en la bitácora. Todo lo que
+devuelve el modelo se valida con Zod, y cada llamada queda en `registro_ia` (tokens, coste estimado y si se
+seudonimizó). El código está en `src/lib/ai/`.
+
+**Seudonimización y sus límites.** Antes de enviar el texto de un PDF digital o un DOCX, los nombres, DNI/NIE/CIF,
+correos, teléfonos y direcciones que conoce el expediente, y los DNI, NIE, CIF, IBAN, correos y teléfonos sueltos,
+se sustituyen por fichas como `[CLIENTE_1A2B]`, que se restauran al volver. Los nombres de personas que no están
+en la base de datos no se detectan. Las fotos y los PDF escaneados se envían sin seudonimizar: la ficha del
+documento lo indica.
+
+**Claves.** La demo usa su propia clave de Anthropic, con límite de gasto (variable `ANTHROPIC_API_KEY` en
+Vercel). Desarrollo y evals usan otra (`ANTHROPIC_API_KEY_DEV` en GitHub). Sin clave, los documentos quedan
+pendientes de leer.
+
+**Eval de extracción.** 15 documentos ficticios generados con el seed, con su extracción esperada
+(`evals/extraccion/`). En GitHub: **Actions → "Eval de extracción" → Run workflow**, o `npm run eval:extraccion`
+con la clave de desarrollo. Umbral para cerrar la capa: tipo documental ≥ 90 % y fechas ≥ 85 %.
+Resultados: pendientes de la primera ejecución con la clave de desarrollo.

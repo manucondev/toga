@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { leerDocumento } from "@/lib/ai/extraccion/leer";
+import { leerPendientes } from "@/lib/ai/extraccion/leer-pendientes";
 import { ErrorProveedor, type Peticion, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
 import { extraccionSimulada } from "@/lib/ai/simulado";
 import { JPEG_1X1, pdfConTexto } from "@/lib/documentos/fixtures";
@@ -253,5 +254,39 @@ describe("registrar un documento", () => {
     const doc = await documento(id);
     expect(doc.estado_lectura).toBe("leido");
     expect(doc.extraccion.datos.numero_autos).toBe("812/2026");
+  });
+});
+
+describe("leer los pendientes (CA-2.12)", () => {
+  it("leer_pendientes_del_seed", async () => {
+    // Un despacho propio, para no depender de lo que dejen los demás tests.
+    const otro = await despachoConUsuario("abogado");
+    const { data: c } = await otro.usuario.from("clientes").insert({ tipo: "fisica", nombre: "Cliente Pendientes Ficticio" }).select("id").single();
+    const nuevo = async (estado: string) => {
+      const id = crypto.randomUUID();
+      const { error } = await otro.usuario.from("documentos").insert({
+        id, cliente_id: c!.id, nombre: "escrito.pdf", mime: "application/pdf", tamano: 10,
+        ruta: `${otro.despachoId}/${id}/escrito.pdf`, texto_extraido: "Escrito ficticio. Autos 55/2026.", estado_lectura: estado,
+      });
+      if (error) throw error;
+      return id;
+    };
+    const pendientes = [await nuevo("pendiente"), await nuevo("pendiente")];
+    const enError = await nuevo("error");
+    await nuevo("leido");
+
+    const p = proveedorGuionizado();
+    expect(await leerPendientes(otro.usuario, otro.usuarioId, p.proveedor, { dormir: sinEspera })).toEqual({ leido: 2, error: 0, omitido: 0 });
+    expect(p.peticiones).toHaveLength(2);
+    for (const id of pendientes) {
+      const { data } = await otro.admin.from("documentos").select("estado_lectura").eq("id", id).single();
+      expect(data!.estado_lectura).toBe("leido");
+    }
+    const { data: e } = await otro.admin.from("documentos").select("estado_lectura").eq("id", enError).single();
+    expect(e!.estado_lectura).toBe("error");
+
+    // Idempotente: la segunda pasada no llama al modelo.
+    expect(await leerPendientes(otro.usuario, otro.usuarioId, p.proveedor, { dormir: sinEspera })).toEqual({ leido: 0, error: 0, omitido: 0 });
+    expect(p.peticiones).toHaveLength(2);
   });
 });

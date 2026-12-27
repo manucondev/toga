@@ -17,7 +17,7 @@ test("cabeceras_de_seguridad_presentes (CA-9.4)", async ({ request }) => {
 });
 
 // Solo con el build local: contra producción no hay carpeta .next que revisar.
-test("bundle_sin_service_role (CA-9.1): el código que llega al navegador no contiene la clave de servicio", () => {
+test("bundle_sin_claves (CA-9.1): el código que llega al navegador no contiene la clave de servicio ni la de la IA", () => {
   test.skip(Boolean(process.env.E2E_BASE_URL), "solo con el build local");
   const archivos: string[] = [];
   const recorrer = (dir: string) => {
@@ -30,10 +30,14 @@ test("bundle_sin_service_role (CA-9.1): el código que llega al navegador no con
   recorrer(".next/static");
   expect(archivos.length).toBeGreaterThan(0);
   const clave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const claveIa = process.env.ANTHROPIC_API_KEY;
   for (const archivo of archivos) {
     const contenido = readFileSync(archivo, "utf8");
     expect(contenido, archivo).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
     expect(contenido, archivo).not.toContain('"role":"service_role"');
     if (clave) expect(contenido.includes(clave), `${archivo} contiene la clave de servicio`).toBe(false);
+    expect(contenido, archivo).not.toContain("ANTHROPIC_API_KEY");
+    expect(contenido, archivo).not.toContain("sk-ant-");
+    if (claveIa) expect(contenido.includes(claveIa), `${archivo} contiene la clave de la IA`).toBe(false);
   }
 });

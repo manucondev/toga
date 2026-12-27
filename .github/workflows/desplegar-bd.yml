@@ -8,6 +8,10 @@ name: Desplegar base de datos
 #                              los runners de GitHub no tienen IPv6.
 #   SUPABASE_PROJECT_REF       referencia del proyecto (de ahí sale https://<ref>.supabase.co).
 #   SUPABASE_SERVICE_ROLE_KEY  clave secreta (sb_secret_…), solo para el seed.
+#   ANTHROPIC_API_KEY_DEV      clave de DESARROLLO de Anthropic (CA-7.1), solo si se marca «Leer los documentos
+#                              del seed». La lectura va con la sesión del abogado de demo (RLS), no con service_role.
+#   SUPABASE_ANON_KEY          (opcional) clave pública del proyecto, para iniciar esa sesión; sin ella se usa la
+#                              de servicio solo como apikey.
 # Idempotente: volver a lanzarlo solo aplica las migraciones nuevas y añade lo que falte del seed.
 
 on:
@@ -17,6 +21,10 @@ on:
         description: "Cargar también el seed de demostración"
         type: boolean
         default: true
+      leer:
+        description: "Leer con IA los documentos del seed que sigan pendientes (clave de desarrollo)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -65,3 +73,17 @@ jobs:
           export NEXT_PUBLIC_SUPABASE_URL="https://${SUPABASE_PROJECT_REF}.supabase.co"
           echo "::add-mask::$NEXT_PUBLIC_SUPABASE_URL"
           npm run seed
+
+      - name: Leer los documentos del seed
+        if: ${{ inputs.leer }}
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_DEV }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then unset NEXT_PUBLIC_SUPABASE_ANON_KEY; fi
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::Falta el secreto ANTHROPIC_API_KEY_DEV"; exit 1; fi
+          export NEXT_PUBLIC_SUPABASE_URL="https://${SUPABASE_PROJECT_REF}.supabase.co"
+          echo "::add-mask::$NEXT_PUBLIC_SUPABASE_URL"
+          npm run seed:leer

@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "eval:extraccion": "node --env-file-if-exists=.env.local node_modules/vitest/vitest.mjs run --config vitest.eval.config.ts",
     "test:humo": "node --env-file-if-exists=.env.local node_modules/vitest/vitest.mjs run --config vitest.humo.config.ts",
-    "seed": "node --env-file-if-exists=.env.local supabase/seed/seed.ts"
+    "seed": "node --env-file-if-exists=.env.local supabase/seed/seed.ts",
+    "seed:leer": "node --env-file-if-exists=.env.local node_modules/vitest/vitest.mjs run --config vitest.scripts.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
