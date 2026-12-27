@@ -19,6 +19,16 @@ describe("muestra para el modelo (CA-5.1: seudonimizada)", () => {
   });
 });
 
+describe("muestra: lo que no es una categoría conocida se enmascara", () => {
+  it("nombres_en_minusculas_o_de_una_palabra_tambien", () => {
+    const filas = [{ Cliente: "manuel ortega lópez", Alias: "Rocío", Situación: "En trámite", Orden: "Contencioso-Administrativo" }];
+    const texto = JSON.stringify(muestraSegura(filas, []));
+    for (const dato of ["manuel", "ortega", "Rocío"]) expect(texto).not.toContain(dato);
+    expect(texto).toContain("En trámite");
+    expect(texto).toContain("Contencioso-Administrativo");
+  });
+});
+
 describe("mapeo propuesto", () => {
   it("solo_columnas_que_existen_y_cada_una_una_vez", () => {
     const propuesto = esquemaMapeo.parse({ cliente_nombre: "Cliente", cliente_documento: "NIF", expediente_titulo: "Inventada", cliente_email: "Cliente" });

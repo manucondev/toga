@@ -43,8 +43,19 @@ export function sanearMapeo(propuesto: Partial<Record<string, string | null | un
   return mapeo;
 }
 
-/** Parece un nombre propio de dos o más palabras, una dirección o un valor con cifras y letras. */
-const PERSONAL = /\p{Lu}[\p{L}'’.-]*,?\s+(?:(?:de|del|la|las|los|y)\s+)*\p{Lu}|\d.*\p{L}|\p{L}.*\d/u;
+/**
+ * Lo único que el modelo ve tal cual: valores de categoría conocidos (jurisdicción, estado, tipo de cliente). Todo
+ * lo demás se enmascara, porque un nombre puede venir en minúsculas o en una sola palabra y no hay patrón que lo
+ * distinga de forma fiable: lista de lo permitido, no de lo prohibido.
+ */
+const CATEGORIAS = new Set(
+  [
+    "civil", "penal", "laboral", "social", "mercantil", "administrativo", "administrativa", "contencioso", "contencioso-administrativo",
+    "contencioso administrativo", "vía administrativa", "familia", "extranjería", "tráfico", "abierto", "abierta", "en trámite", "en tramite",
+    "cerrado", "cerrada", "archivado", "archivada", "suspendido", "suspendida", "pendiente", "activo", "activa", "baja", "alta",
+    "persona física", "persona jurídica", "física", "jurídica", "fisica", "juridica", "particular", "empresa", "sí", "si", "no",
+  ],
+);
 
 /** Forma del valor: letras → x/X y cifras → 9; se conserva la puntuación («99/99/9999»). */
 function forma(v: string): string {
@@ -53,8 +64,8 @@ function forma(v: string): string {
 
 /**
  * Muestra que puede ver el modelo: primero las fichas de lo que Toga conoce y de los patrones (DNI, correo,
- * teléfono); después, lo que parece un nombre o una dirección, o lleva cifras, se sustituye por su forma
- * («99/99/9999»). Lo categórico («Laboral», «En trámite») queda legible: ayuda a reconocer la columna.
+ * teléfono); después, todo lo que no es una categoría conocida se sustituye por su forma («99/99/9999»,
+ * «Xxxxx xxxxx»). Lo categórico («Laboral», «En trámite») queda legible: ayuda a reconocer la columna.
  */
 export function muestraSegura(filas: Array<Record<string, unknown>>, conocidos: Entidad[], n = 5): Array<Record<string, string>> {
   return filas.slice(0, n).map((f) =>
@@ -62,9 +73,8 @@ export function muestraSegura(filas: Array<Record<string, unknown>>, conocidos: 
       Object.entries(f).map(([k, v]) => {
         const texto = String(v ?? "").slice(0, 80);
         const seud = seudonimizar(texto, conocidos).texto;
-        const sinFichas = seud.replace(/\[[A-Z]+_[0-9A-F]{4}\]/g, "");
-        const enmascarar = seud !== texto || PERSONAL.test(sinFichas) || /[@\d]/.test(sinFichas);
-        return [k, enmascarar ? forma(seud.replace(/\[[A-Z]+_[0-9A-F]{4}\]/g, "[DATO]")) : texto];
+        const legible = seud === texto && CATEGORIAS.has(texto.trim().toLowerCase());
+        return [k, legible ? texto : forma(seud.replace(/\[[A-Z]+_[0-9A-F]{4}\]/g, "[DATO]"))];
       }),
     ),
   );
