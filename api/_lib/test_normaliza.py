@@ -10,6 +10,8 @@ import pytest
 from openpyxl import Workbook
 
 from normaliza import (
+    FILA,
+    cabeceras_y_muestra,
     leer_archivo,
     normalizar_documento,
     normalizar_fecha,
@@ -151,7 +153,7 @@ def test_tipo_de_cliente_por_documento_o_nombre():
 
 def test_leer_csv_con_punto_y_coma_y_latin1():
     contenido = "Cód;Cliente\nC1;José Núñez\n".encode("cp1252")
-    assert leer_archivo(contenido, "export.csv") == [{"Cód": "C1", "Cliente": "José Núñez"}]
+    assert leer_archivo(contenido, "export.csv") == [{"Cód": "C1", "Cliente": "José Núñez", FILA: 2}]
 
 
 def test_leer_excel():
@@ -161,4 +163,11 @@ def test_leer_excel():
     hoja.append(["C1", datetime(2025, 3, 14)])
     datos = io.BytesIO()
     libro.save(datos)
-    assert leer_archivo(datos.getvalue(), "export.xlsx") == [{"Cód": "C1", "Alta": datetime(2025, 3, 14)}]
+    assert leer_archivo(datos.getvalue(), "export.xlsx") == [{"Cód": "C1", "Alta": datetime(2025, 3, 14), FILA: 2}]
+
+
+def test_numero_de_fila_original_aunque_haya_filas_vacias():
+    csv_ = "Cliente;NIF\nRocío Marín;12345678Z\n;\nRafael Jiménez;x\n".encode()
+    filas = leer_archivo(csv_, "a.csv")
+    assert [f["fila"] for f in procesar(filas, {"cliente_nombre": "Cliente", "cliente_documento": "NIF"})] == [2, 4]
+    assert cabeceras_y_muestra(filas)["cabeceras"] == ["Cliente", "NIF"]

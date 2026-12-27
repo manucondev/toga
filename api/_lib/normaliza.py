@@ -230,8 +230,13 @@ def procesar(filas: list[dict[str, Any]], mapeo: dict[str, str]) -> list[dict[st
                 errores.append({"campo": "expediente_jurisdiccion", "mensaje": "Falta la jurisdicción del expediente"})
         if not cliente["nombre"] and not cliente["codigo"] and not cliente["documento_identidad"]:
             errores.append({"campo": "cliente_nombre", "mensaje": "La fila no identifica a ningún cliente"})
-        resultado.append({"fila": i + 2, "cliente": cliente, "expediente": expediente, "errores": errores})
+        resultado.append({"fila": original.get(FILA, i + 2), "cliente": cliente, "expediente": expediente, "errores": errores})
     return resultado
+
+
+# Clave reservada con el número de fila del archivo original (cabecera = 1), para que el informe señale la fila
+# correcta aunque haya filas vacías por medio.
+FILA = "__fila__"
 
 
 def leer_archivo(contenido: bytes, nombre: str) -> list[dict[str, Any]]:
@@ -244,7 +249,7 @@ def leer_archivo(contenido: bytes, nombre: str) -> list[dict[str, Any]]:
         if not filas:
             return []
         cabeceras = [_texto(c) for c in filas[0]]
-        return [dict(zip(cabeceras, f)) for f in filas[1:] if any(v not in (None, "") for v in f)]
+        return [{**dict(zip(cabeceras, f)), FILA: n} for n, f in enumerate(filas[1:], start=2) if any(v not in (None, "") for v in f)]
     for codificacion in ("utf-8-sig", "cp1252"):
         try:
             texto = contenido.decode(codificacion)
@@ -254,12 +259,16 @@ def leer_archivo(contenido: bytes, nombre: str) -> list[dict[str, Any]]:
     primera = texto.splitlines()[0] if texto else ""
     separador = max([";", ",", "\t"], key=primera.count)
     lector = csv.DictReader(io.StringIO(texto), delimiter=separador)
-    return [{k.strip(): v for k, v in f.items() if k is not None} for f in lector if any((v or "").strip() for v in f.values())]
+    return [
+        {**{k.strip(): v for k, v in f.items() if k is not None}, FILA: n}
+        for n, f in enumerate(lector, start=2)
+        if any((v or "").strip() for v in f.values() if isinstance(v, str))
+    ]
 
 
 def cabeceras_y_muestra(filas: list[dict[str, Any]], n: int = 5) -> dict[str, Any]:
-    cabeceras = list(filas[0].keys()) if filas else []
-    return {"cabeceras": cabeceras, "muestra": [{k: _texto(v) for k, v in f.items()} for f in filas[:n]], "total": len(filas)}
+    cabeceras = [k for k in filas[0] if k != FILA] if filas else []
+    return {"cabeceras": cabeceras, "muestra": [{k: _texto(f.get(k)) for k in cabeceras} for f in filas[:n]], "total": len(filas)}
 
 
 def principal(argv: list[str]) -> int:
