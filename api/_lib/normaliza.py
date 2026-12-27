@@ -194,13 +194,17 @@ NORMALIZADORES = {
 }
 
 
+class ErrorArchivo(ValueError):
+    """Un problema del archivo entero, con un mensaje pensado para el usuario (se le enseña tal cual)."""
+
+
 def procesar(filas: list[dict[str, Any]], mapeo: dict[str, str]) -> list[dict[str, Any]]:
     """Cada fila con su cliente y su expediente normalizados, y la lista de errores por campo."""
     desconocidos = set(mapeo) - set(CAMPOS)
     if desconocidos:
-        raise ValueError(f"Campos de Toga desconocidos en el mapeo: {', '.join(sorted(desconocidos))}")
+        raise ErrorArchivo(f"Campos de Toga desconocidos en el mapeo: {', '.join(sorted(desconocidos))}")
     if len(filas) > MAX_FILAS:
-        raise ValueError(f"El archivo tiene más de {MAX_FILAS} filas")
+        raise ErrorArchivo(f"El archivo tiene más de {MAX_FILAS} filas")
     resultado = []
     for i, original in enumerate(filas):
         valores: dict[str, Any] = {}

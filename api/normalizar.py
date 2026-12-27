@@ -8,7 +8,6 @@ x-toga-clave = SHA-256 de «normalizar:» + SUPABASE_JWT_SECRET (un secreto que 
 """
 
 import base64
-import binascii
 import hashlib
 import hmac
 import json
@@ -18,7 +17,7 @@ from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "_lib"))
 
-from normaliza import cabeceras_y_muestra, leer_archivo, procesar  # noqa: E402
+from normaliza import ErrorArchivo, cabeceras_y_muestra, leer_archivo, procesar  # noqa: E402
 
 MAX_BYTES = 4 * 1024 * 1024
 
@@ -40,7 +39,7 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801 (nombre que exige Vercel)
             return
         longitud = int(self.headers.get("content-length") or 0)
         if longitud <= 0 or longitud > MAX_BYTES:
-            self._responder(413, {"error": "El archivo es demasiado grande (máximo 3 MB)."})
+            self._responder(413, {"error": "El archivo es demasiado grande."})
             return
         try:
             peticion = json.loads(self.rfile.read(longitud))
@@ -48,7 +47,7 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801 (nombre que exige Vercel)
             filas = leer_archivo(base64.b64decode(peticion["archivo"], validate=True), nombre)
             mapeo = peticion.get("mapeo")
             self._responder(200, {"filas": procesar(filas, mapeo)} if mapeo else cabeceras_y_muestra(filas))
-        except (KeyError, ValueError, binascii.Error, json.JSONDecodeError) as e:
-            self._responder(400, {"error": f"No se ha podido leer el archivo: {e}"})
-        except Exception:  # noqa: BLE001 (un archivo raro no debe dejar ver detalles internos)
+        except ErrorArchivo as e:
+            self._responder(400, {"error": str(e)})
+        except Exception:  # noqa: BLE001 (un archivo raro no debe dejar ver detalles internos: mensaje genérico)
             self._responder(400, {"error": "No se ha podido leer el archivo: ¿es un CSV o un Excel (.xlsx)?"})

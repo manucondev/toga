@@ -11,6 +11,7 @@ from openpyxl import Workbook
 
 from normaliza import (
     FILA,
+    ErrorArchivo,
     cabeceras_y_muestra,
     leer_archivo,
     normalizar_documento,
@@ -171,3 +172,8 @@ def test_numero_de_fila_original_aunque_haya_filas_vacias():
     filas = leer_archivo(csv_, "a.csv")
     assert [f["fila"] for f in procesar(filas, {"cliente_nombre": "Cliente", "cliente_documento": "NIF"})] == [2, 4]
     assert cabeceras_y_muestra(filas)["cabeceras"] == ["Cliente", "NIF"]
+
+
+def test_los_errores_del_archivo_son_mensajes_propios_para_el_usuario():
+    with pytest.raises(ErrorArchivo, match="Campos de Toga desconocidos"):
+        procesar([{"A": "1"}], {"inventado": "A"})

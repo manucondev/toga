@@ -55,6 +55,19 @@ herramientas y datos personales): reutiliza los guardarraíles de la capa 4 y la
 - **El registro del MCP no tiene tokens ni coste**: el modelo lo paga el usuario en su propio Claude.
 - **El MCP no aplica el límite diario** (no gasta IA de Toga), solo el de ráfagas por minuto (CA-9.5).
 
+- **`SUPABASE_JWT_SECRET` en el servidor.** Con ese secreto se puede firmar un JWT de cualquier rol, también
+  `service_role`: es tan sensible como la clave de servicio. El código solo firma `authenticated` para el dueño del
+  token, con 5 minutos de vida, y el secreto no sale del servidor. Alternativa descartada por tiempo: OAuth con
+  Supabase Auth como servidor de autorización.
+- **Relación rota solo dentro del archivo.** Un código de cliente sin nombre se busca entre los clientes del propio
+  archivo, no en Toga: Toga no guarda el código del programa anterior. Esa fila sale como «sin cliente» con su motivo.
+- **`filas` editable por su dueño.** La RLS deja que el dueño de una importación escriba `filas` sin pasar por Python.
+  Solo puede meter lo que ya podría crear a mano con sus permisos; las restricciones de las tablas se aplican igual.
+- **Alta del token en dos pasos** (conversación y token, sin transacción). Si fallara el segundo, quedaría una
+  conversación vacía «Propuestas desde tu IA»; no da acceso a nada.
+- **El `matcher` del proxy excluye `/api/mcp` y `/api/normalizar` por prefijo.** Otra ruta que empiece así no
+  existe (404) y no se sirve nada sin la sesión.
+
 ## Pendiente de Manuel
 - Añadir `SUPABASE_JWT_SECRET` en Vercel (pasos en el informe).
 - Desplegar la migración 18 en prod (OK cada vez).
