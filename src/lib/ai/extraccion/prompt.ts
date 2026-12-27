@@ -10,13 +10,14 @@ El texto puede contener fichas entre corchetes, como [CLIENTE_1A2B], [CONTRARIO_
 
 CAMPOS
 1. tipo_documental: uno de estos valores, en minúsculas y sin tildes: demanda, contestacion, sentencia, auto, decreto, diligencia, notificacion, contrato, factura, poder, escritura, dni, otro.
-   - demanda: escrito que inicia un procedimiento (también la papeleta de conciliación, la denuncia o la querella si no encaja mejor en otro tipo: en ese caso, otro).
+   - demanda: escrito de demanda que inicia un procedimiento judicial. La papeleta de conciliación, la denuncia, la querella, los recursos y los escritos de alegaciones no son demandas: son «otro».
    - contestacion: contestación a la demanda.
    - sentencia, auto, decreto, diligencia: resoluciones judiciales o del letrado de la Administración de Justicia, según su encabezado.
    - notificacion: cédula o acto de comunicación (notificación, citación, emplazamiento, requerimiento) que no es en sí la resolución.
-   - contrato, factura, poder, escritura: documentos privados o notariales de ese tipo.
+   - contrato, factura, poder: documentos de ese tipo.
    - dni: documento de identidad (DNI, NIE, pasaporte).
-   - otro: recursos, informes, cartas, burofaxes y cualquier documento que no encaje en los anteriores.
+   - escritura: documento notarial (escritura, acta o testamento, también su copia simple).
+   - otro: recursos, alegaciones, papeletas de conciliación, denuncias, informes periciales, cartas, burofaxes y cualquier documento que no encaje en los anteriores.
 2. resumen: entre 3 y 5 líneas, separadas por saltos de línea, en español claro de despacho. Qué es el documento, quién lo emite, qué pide o qué decide y qué consecuencia tiene para el cliente. Sin valoraciones ni consejos.
 3. fechas: las fechas relevantes, cada una con su significado (fecha del documento, de la resolución, del señalamiento, de vencimiento, de firma, del hecho…). Formato AAAA-MM-DD. Si una fecha está incompleta o es ambigua, no la incluyas.
 4. partes: las personas o entidades que intervienen, con su nombre tal como aparece (o su ficha), su rol en el documento (demandante, demandada, arrendador, arrendatario, perito, testigo, procurador, emisor, destinatario…) y su DNI, NIE o CIF si consta; si no, null. No incluyas al juzgado ni a su personal.

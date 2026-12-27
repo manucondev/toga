@@ -129,6 +129,34 @@ async function prepararContenido(supabase: SupabaseClient, doc: DocumentoParaLee
   throw new ErrorLectura("El documento no tiene texto que leer.");
 }
 
+export type Registrador = (resultado: "ok" | "error" | "rechazado", r: Respuesta | null, detalle: string | null) => Promise<void>;
+
+/**
+ * Núcleo de la extracción, sin base de datos (lo usan la lectura y la eval, CA-2.7): llamada con reintentos
+ * ante errores transitorios, restauración de fichas y validación; si la salida no valida, una segunda llamada.
+ * Devuelve null si las dos salidas son inválidas. Un error del proveedor se propaga.
+ */
+export async function extraer(op: {
+  proveedor: Proveedor;
+  contenido: Contenido;
+  mapa: Mapa | null;
+  nombreArchivo?: string;
+  dormir?: (ms: number) => Promise<void>;
+  registrar: Registrador;
+}): Promise<{ datos: Extraccion; modelo: string } | null> {
+  for (let vuelta = 1; vuelta <= 2; vuelta++) {
+    const r = await conReintentos(
+      () => op.proveedor.leer({ sistema: PROMPT_LECTURA, contenido: op.contenido, esquema: esquemaParaModelo, nombreArchivo: op.nombreArchivo }),
+      { dormir: op.dormir, registrar: async (i) => (i.ok ? undefined : op.registrar("error", null, String(i.error))) },
+    );
+    const salida = op.mapa ? restaurar(r.salida, op.mapa) : r.salida;
+    const v = validarExtraccion(salida);
+    await op.registrar(v.ok ? "ok" : "rechazado", r, v.ok ? null : v.errores.slice(0, 5).join("; "));
+    if (v.ok) return { datos: v.datos, modelo: r.modelo };
+  }
+  return null;
+}
+
 async function marcarError(supabase: SupabaseClient, id: string, motivo: string): Promise<void> {
   await supabase
     .from("documentos")
@@ -144,7 +172,7 @@ export async function leerDocumento(documentoId: string, deps: DependenciasLectu
   if (!doc) return { estado: "omitido" };
 
   let seudonimizado = false;
-  const registrar = (resultado: "ok" | "error" | "rechazado", r: Respuesta | null, detalle: string | null) =>
+  const registrar: Registrador = (resultado, r, detalle) =>
     registrarLlamada(supabase, {
       usuarioId,
       expedienteId: doc.expediente_id,
@@ -162,24 +190,10 @@ export async function leerDocumento(documentoId: string, deps: DependenciasLectu
     const preparado = await prepararContenido(supabase, doc);
     seudonimizado = preparado.seudonimizado;
 
-    let datos: Extraccion | null = null;
-    let modelo = proveedor.modelo;
-    for (let vuelta = 1; vuelta <= 2 && !datos; vuelta++) {
-      const r = await conReintentos(
-        () => proveedor.leer({ sistema: PROMPT_LECTURA, contenido: preparado.contenido, esquema: esquemaParaModelo, nombreArchivo: doc.nombre }),
-        { dormir, registrar: async (i) => (i.ok ? undefined : registrar("error", null, String(i.error))) },
-      );
-      const salida = preparado.mapa ? restaurar(r.salida, preparado.mapa) : r.salida;
-      const v = validarExtraccion(salida);
-      await registrar(v.ok ? "ok" : "rechazado", r, v.ok ? null : v.errores.slice(0, 5).join("; "));
-      if (v.ok) {
-        datos = v.datos;
-        modelo = r.modelo;
-      }
-    }
-    if (!datos) throw new ErrorLectura("La IA ha devuelto dos veces una respuesta no válida. Puedes reintentarlo.");
+    const extraida = await extraer({ proveedor, ...preparado, nombreArchivo: doc.nombre, dormir, registrar });
+    if (!extraida) throw new ErrorLectura("La IA ha devuelto dos veces una respuesta no válida. Puedes reintentarlo.");
 
-    const propuesta: PropuestaGuardada = { datos, seudonimizado, modelo, revision: {} };
+    const propuesta: PropuestaGuardada = { datos: extraida.datos, seudonimizado, modelo: extraida.modelo, revision: {} };
     const { data: guardado, error } = await supabase
       .from("documentos")
       .update({ estado_lectura: "leido", extraccion: propuesta, error_lectura: null })

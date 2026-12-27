@@ -1,0 +1,48 @@
+name: Eval de extracción
+
+# Eval de la lectura de documentos con IA (CA-2.7) contra el modelo real. Solo a mano:
+# Actions → "Eval de extracción" → Run workflow. Cuesta céntimos.
+# Usa la clave de DESARROLLO, nunca la de la demo (CA-7.1). Secreto del repositorio:
+#   ANTHROPIC_API_KEY_DEV   clave de la API de Anthropic para desarrollo y evals.
+# Deja la tabla de precisión por campo en el resumen del job y falla si no se alcanza el umbral
+# (tipo documental ≥ 90 % y fechas ≥ 85 %).
+
+on:
+  workflow_dispatch:
+    inputs:
+      humo:
+        description: "Lanzar antes el test de humo (una llamada mínima)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-extraccion
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    name: Eval de extracción
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_DEV }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Comprobar el secreto
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Falta el secreto ANTHROPIC_API_KEY_DEV (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+      - name: Test de humo
+        if: ${{ inputs.humo }}
+        run: npm run test:humo
+      - name: Eval
+        run: npm run eval:extraccion
