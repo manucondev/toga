@@ -1,12 +1,13 @@
 -- Capa 3 · RLS de plazos, eventos, tareas y festivos (spec §4 y §5, CA-0.1, CA-0.2, CA-0.5).
 begin;
 \ir _ayudas.psql
-select plan(15);
+select plan(19);
 
 select pruebas.crear_despacho('Despacho A (ficticio)') as a \gset
 select pruebas.crear_despacho('Despacho B (ficticio)') as b \gset
 select pruebas.crear_usuario('ana@a.test', :'a', 'socio') as ana \gset
 select pruebas.crear_usuario('bea@a.test', :'a', 'becario') as bea \gset
+select pruebas.crear_usuario('abel@a.test', :'a', 'abogado') as abel \gset
 select pruebas.crear_usuario('beto@b.test', :'b', 'socio') as beto \gset
 insert into clientes (despacho_id, tipo, nombre) values (:'a', 'fisica', 'Cliente Ficticio') returning id as cliente \gset
 insert into expedientes (despacho_id, cliente_id, titulo, materia, jurisdiccion)
@@ -43,15 +44,23 @@ insert into documentos (despacho_id, cliente_id, nombre, mime, tamano, ruta)
   values (:'b', :'cliente_b', 'ajeno.pdf', 'application/pdf', 1, 'b/ajeno.pdf') returning id as doc_b \gset
 select pruebas.como(:'ana');
 select throws_ok(
-  format($insert into plazos (expediente_id, documento_id, descripcion, jurisdiccion, fecha_inicio, duracion, unidad, vencimiento, explicacion)
-           values (%L, %L, 'x', 'civil', '2026-01-01', 1, 'dias', '2026-01-02', '{}')$, :'exp', :'doc_b'),
+  format($$insert into plazos (expediente_id, documento_id, descripcion, jurisdiccion, fecha_inicio, duracion, unidad, vencimiento, explicacion)
+           values (%L, %L, 'x', 'civil', '2026-01-01', 1, 'dias', '2026-01-02', '{}')$$, :'exp', :'doc_b'),
   '23503', null, 'un plazo no apunta a un documento de otro despacho');
+
+-- El abogado también crea plazos y eventos (spec §4).
+select pruebas.como(:'abel');
+select lives_ok(
+  format($$insert into plazos (expediente_id, descripcion, jurisdiccion, fecha_inicio, duracion, unidad, vencimiento, explicacion)
+           values (%L, 'Alegaciones', 'civil', '2026-01-01', 1, 'dias', '2026-01-02', '{}')$$, :'exp'),
+  'el abogado crea plazos');
+select lives_ok($$insert into eventos (tipo, titulo, inicio) values ('cita', 'Reunión', now())$$, 'el abogado crea eventos');
 
 -- Eventos: socio sí, becario no.
 select pruebas.como(:'ana');
 insert into eventos (expediente_id, tipo, titulo, inicio) values (:'exp', 'senalamiento', 'Audiencia previa', '2026-09-15 10:00+02');
 select pruebas.como(:'bea');
-select is((select count(*)::int from eventos), 1, 'el becario ve la agenda');
+select is((select count(*)::int from eventos), 2, 'el becario ve la agenda');
 select throws_ok($$insert into eventos (tipo, titulo, inicio) values ('cita', 'x', now())$$, '42501', null, 'el becario no crea eventos');
 
 -- Tareas: el becario crea las suyas y cambia el estado de las que tiene asignadas.
@@ -62,6 +71,10 @@ select pruebas.como(:'ana');
 insert into tareas (expediente_id, titulo, responsable_id) values (:'exp', 'Revisar demanda', :'ana') returning id as ajena \gset
 select pruebas.como(:'bea');
 select is_empty(format($$update tareas set estado = 'hecha' where id = %L returning id$$, :'ajena'), 'el becario no cambia tareas de otros');
+select throws_ok(format($$update tareas set titulo = 'otra cosa' where id = %L$$, :'tarea'),
+  '42501', null, 'el becario responsable solo cambia el estado, no el título');
+select throws_ok(format($$update tareas set deleted_at = now() where id = %L$$, :'tarea'),
+  '42501', null, 'el becario responsable no borra su tarea');
 select throws_ok(format($$insert into tareas (expediente_id, titulo, responsable_id) values (%L, 'x', %L)$$, :'reservado', :'bea'),
   '42501', null, 'el becario no crea tareas en un expediente que no ve');
 select pruebas.como(:'beto');

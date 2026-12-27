@@ -37,3 +37,19 @@ export function horaMadrid(iso: string): string {
 export function esFechaValida(v: string | undefined): v is string {
   return !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 }
+
+/** Desfase de Madrid ese día: +02:00 en verano (último domingo de marzo al último de octubre), si no +01:00. */
+export function desfaseMadrid(dia: string): "+01:00" | "+02:00" {
+  const [a, m, d] = dia.split("-").map(Number);
+  const ultimoDomingo = (mes: number) => {
+    const f = new Date(Date.UTC(a, mes, 0));
+    return f.getUTCDate() - f.getUTCDay();
+  };
+  const verano = (m > 3 && m < 10) || (m === 3 && d >= ultimoDomingo(3)) || (m === 10 && d < ultimoDomingo(10));
+  return verano ? "+02:00" : "+01:00";
+}
+
+/** Día y hora de Madrid (AAAA-MM-DD, HH:MM) a instante ISO con su desfase. */
+export function instanteMadrid(dia: string, hora: string): string {
+  return `${dia}T${hora}:00${desfaseMadrid(dia)}`;
+}

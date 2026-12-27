@@ -9,7 +9,6 @@ import { datosPendientes } from "@/lib/ai/extraccion/revision";
 import { FormularioPlazo } from "@/components/plazos/formulario-plazo";
 import { festivosDelDespacho } from "@/lib/datos/agenda";
 import { obtenerDocumento } from "@/lib/datos/documentos";
-import { diaMadrid } from "@/lib/agenda/fechas";
 import { fechaLegible, type Jurisdiccion } from "@/lib/plazos/calcular";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
@@ -36,6 +35,8 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
   const propuesta = d.extraccion as PropuestaGuardada | null;
   const editor = puedeEditar(usuario.rol);
   const plazoDetectado = propuesta?.datos.plazo ?? null;
+  // Solo si la IA ha leído una fecha de notificación; si no, el abogado la escribe (nunca se supone la de subida).
+  const fechaNotificacion = propuesta?.datos.fechas.find((f) => /notifica/i.test(f.significado))?.fecha ?? "";
   const [festivos, plazosDelDocumento] = plazoDetectado && expediente ? await Promise.all([festivosDelDespacho(), plazosCreadosDesde(d.id)]) : [[], []];
   const esImagen = d.mime.startsWith("image/");
   const sinVistaPrevia = d.mime === "image/heic" && !d.ruta_vista_previa;
@@ -97,7 +98,7 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
             <CardTitle className="text-base">Plazo detectado: {plazoDetectado.descripcion}</CardTitle>
             <p className="text-sm text-muted-foreground">
               La IA ha leído la duración; el vencimiento lo calcula Toga con las reglas procesales y los festivos del despacho.
-              Comprueba la fecha de notificación antes de confirmar.
+              {fechaNotificacion ? "Comprueba la fecha de notificación antes de confirmar." : "Escribe la fecha en que se notificó: el documento no la dice."}
             </p>
           </CardHeader>
           <CardContent>
@@ -111,7 +112,7 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
                 expedienteId={expediente.id}
                 jurisdiccion={expediente.jurisdiccion}
                 festivos={festivos}
-                propuesta={{ documentoId: d.id, descripcion: plazoDetectado.descripcion, duracion: plazoDetectado.duracion, unidad: plazoDetectado.unidad, fechaInicio: diaMadrid(d.created_at) }}
+                propuesta={{ documentoId: d.id, descripcion: plazoDetectado.descripcion, duracion: plazoDetectado.duracion, unidad: plazoDetectado.unidad, fechaInicio: fechaNotificacion }}
               />
             ) : (
               <p className="text-sm text-muted-foreground">Un abogado o un socio puede confirmarlo y crear el plazo.</p>

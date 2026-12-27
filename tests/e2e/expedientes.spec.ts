@@ -34,9 +34,9 @@ test("ficha_muestra_partes_documentos_bitacora", async ({ page }) => {
   await page.getByRole("tab", { name: "Bitácora" }).click();
   await expect(page.getByText(/Apertura del expediente/)).toBeVisible();
   await page.getByRole("tab", { name: "Plazos" }).click();
-  await expect(page.getByRole("tabpanel")).toContainText("Disponible próximamente");
+  await expect(page.getByRole("tabpanel")).toContainText("Papeleta de conciliación (despido)");
   await page.getByRole("tab", { name: "Tareas" }).click();
-  await expect(page.getByRole("tabpanel")).toContainText("Disponible próximamente");
+  await expect(page.getByRole("tabpanel")).toContainText("Añadir tarea");
   await page.getByRole("tab", { name: "Memoria" }).click();
   await expect(page.getByRole("tabpanel")).toContainText("improcedencia");
 });

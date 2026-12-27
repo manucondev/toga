@@ -8,16 +8,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { EstadoFormulario } from "@/lib/esquemas/formulario";
-import { calcularPlazo, type Jurisdiccion, type Unidad, type Variante } from "@/lib/plazos/calcular";
+import { calcularPlazo, type Jurisdiccion, type Unidad } from "@/lib/plazos/calcular";
+import { VARIANTES } from "@/lib/plazos/variantes";
 import { JURISDICCIONES } from "@/lib/vocabulario";
-
-export const VARIANTES: Record<Jurisdiccion, { valor: Variante; etiqueta: string } | null> = {
-  civil: { valor: "urgente", etiqueta: "Actuación urgente (agosto hábil, LEC 131)" },
-  penal: { valor: "instruccion", etiqueta: "Fase de instrucción (todos los días hábiles)" },
-  social: { valor: "agosto_habil", etiqueta: "Despido u otra modalidad con agosto hábil (LRJS 43.4)" },
-  contencioso: { valor: "derechos_fundamentales", etiqueta: "Protección de derechos fundamentales (agosto hábil)" },
-  administrativo: null,
-};
 
 const SELECT = "h-9 rounded-md border border-input bg-transparent px-3 text-sm";
 

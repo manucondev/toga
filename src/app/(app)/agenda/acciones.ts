@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { erroresDeCampo, mensajeErrorBaseDeDatos, type EstadoFormulario } from "@/lib/esquemas/formulario";
-import { esquemaPlazo, guardarPlazo } from "@/lib/plazos/guardar";
+import { instanteMadrid } from "@/lib/agenda/fechas";
+import { esquemaPlazo, fecha, guardarPlazo, opcional } from "@/lib/plazos/guardar";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /**
@@ -12,8 +13,6 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
  * plazo lo calcula siempre el servidor con el calculador: nunca se acepta el que envía el navegador (CA-3.6).
  */
 
-const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha no válida");
-const opcional = (v: unknown) => (v === "" || v === null ? undefined : v);
 
 /** Crea un plazo confirmado, calculado en el servidor con los festivos del despacho. */
 export async function crearPlazo(_previo: EstadoFormulario, formulario: FormData): Promise<EstadoFormulario> {
@@ -76,23 +75,12 @@ const esquemaEvento = z.object({
   lugar: z.preprocess(opcional, z.string().trim().max(200).optional()),
 });
 
-/** Hora de Madrid a ISO: invierno +01:00, verano +02:00 (último domingo de marzo a último de octubre). */
-function horaMadrid(dia: string, hora: string): string {
-  const [a, m, d] = dia.split("-").map(Number);
-  const ultimoDomingo = (mes: number) => {
-    const f = new Date(Date.UTC(a, mes + 1, 0));
-    return f.getUTCDate() - f.getUTCDay();
-  };
-  const verano = (m > 3 && m < 10) || (m === 3 && d >= ultimoDomingo(2)) || (m === 10 && d < ultimoDomingo(9));
-  return `${dia}T${hora}:00${verano ? "+02:00" : "+01:00"}`;
-}
-
 export async function crearEvento(_previo: EstadoFormulario, formulario: FormData): Promise<EstadoFormulario> {
   const datos = esquemaEvento.safeParse(Object.fromEntries(formulario));
   if (!datos.success) return { errores: erroresDeCampo(datos.error) };
   const supabase = await crearClienteServidor();
   const { dia, hora, ...resto } = datos.data;
-  const { error } = await supabase.from("eventos").insert({ ...resto, expediente_id: resto.expediente_id ?? null, lugar: resto.lugar ?? null, inicio: horaMadrid(dia, hora) });
+  const { error } = await supabase.from("eventos").insert({ ...resto, expediente_id: resto.expediente_id ?? null, lugar: resto.lugar ?? null, inicio: instanteMadrid(dia, hora) });
   if (error) return { errores: { general: mensajeErrorBaseDeDatos(error, "la agenda") } };
   revalidatePath("/agenda");
   revalidatePath("/");

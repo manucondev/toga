@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ResultadoPlazo } from "@/lib/plazos/calcular";
+import { instanteMadrid, sumarDias } from "@/lib/agenda/fechas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /** Capa 3 · Lecturas de plazos, eventos, tareas y festivos, con la sesión del usuario (RLS). */
@@ -13,11 +14,10 @@ export async function festivosDelDespacho(supabase?: SupabaseClient): Promise<Fe
   if (!despacho) return [];
   const { data } = await s
     .from("festivos")
-    .select("fecha, descripcion")
+    .select("fecha, descripcion, municipio")
     .eq("comunidad", despacho.comunidad_autonoma)
-    .or(`municipio.is.null,municipio.eq.${despacho.ciudad}`)
     .order("fecha");
-  return data ?? [];
+  return (data ?? []).filter((f) => f.municipio === null || f.municipio === despacho.ciudad).map(({ fecha, descripcion }) => ({ fecha, descripcion }));
 }
 
 export type Plazo = {
@@ -31,7 +31,7 @@ export type Plazo = {
   unidad: string;
   vencimiento: string;
   explicacion: ResultadoPlazo;
-  estado: "propuesto" | "confirmado" | "cumplido";
+  estado: "confirmado" | "cumplido";
   origen: string;
   expedientes?: { numero: string; titulo: string } | null;
 };
@@ -98,7 +98,7 @@ export async function agendaEntre(desde: string, hasta: string) {
   const supabase = await crearClienteServidor();
   const [plazos, eventos, tareas] = await Promise.all([
     supabase.from("plazos").select(`${CAMPOS_PLAZO}, expedientes(id, numero, titulo)`).neq("estado", "cumplido").gte("vencimiento", desde).lte("vencimiento", hasta).order("vencimiento"),
-    supabase.from("eventos").select("id, expediente_id, tipo, titulo, inicio, fin, lugar, expedientes(id, numero, titulo)").gte("inicio", `${desde}T00:00:00+01:00`).lte("inicio", `${hasta}T23:59:59+01:00`).order("inicio"),
+    supabase.from("eventos").select("id, expediente_id, tipo, titulo, inicio, fin, lugar, expedientes(id, numero, titulo)").gte("inicio", instanteMadrid(desde, "00:00")).lt("inicio", instanteMadrid(sumarDias(hasta, 1), "00:00")).order("inicio"),
     supabase.from("tareas").select(CAMPOS_TAREA).neq("estado", "hecha").gte("fecha_limite", desde).lte("fecha_limite", hasta).order("fecha_limite"),
   ]);
   return {

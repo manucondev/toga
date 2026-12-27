@@ -116,4 +116,29 @@ describe("límites", () => {
     expect(r.estado).toBe("en_revision");
     expect(r.avisos.join(" ")).toMatch(/2028/);
   });
+
+  it("contencioso_meses_desde_el_31_que_cruza_agosto_sigue_de_fecha_a_fecha", () => {
+    // 31-07 + 2 meses, más uno por agosto: 31-10 (no 30-10 por partir del 30-09 ya ajustado).
+    const r = calcular({ jurisdiccion: "contencioso", fechaNotificacion: "2026-07-31", duracion: 2, unidad: "meses" });
+    expect(r.vencimiento).toBe("2026-11-03"); // 31-10 sábado, 1-11 domingo, 2-11 festivo (Todos los Santos trasladado)
+  });
+
+  it("contencioso_que_cruza_dos_agostos_suma_dos_meses", () => {
+    // 10-06-2026 + 14 meses = 10-08-2027; cruza agosto de 2026 y de 2027 → 10-10-2027 (domingo) → 11-10-2027.
+    const r = calcular({ jurisdiccion: "contencioso", fechaNotificacion: "2026-06-10", duracion: 14, unidad: "meses" });
+    expect(r.vencimiento).toBe("2027-10-11");
+  });
+
+  it("regla_general_que_salta_agosto_avisa_de_la_especial (CA-3.3)", () => {
+    const social = calcular({ jurisdiccion: "social", fechaNotificacion: "2026-07-29", duracion: 5, unidad: "dias" });
+    expect(social.avisos.join(" ")).toMatch(/43\.4/);
+    const contencioso = calcular({ jurisdiccion: "contencioso", fechaNotificacion: "2026-06-10", duracion: 2, unidad: "meses" });
+    expect(contencioso.avisos.join(" ")).toMatch(/derechos fundamentales/);
+    const civil = calcular({ jurisdiccion: "civil", fechaNotificacion: "2026-07-24", duracion: 10, unidad: "dias" });
+    expect(civil.avisos.join(" ")).toMatch(/urgente/);
+    // En civil, lo urgente solo hace hábil agosto (LEC 131.3): saltar la Navidad no da aviso.
+    expect(calcular({ jurisdiccion: "civil", fechaNotificacion: "2026-12-21", duracion: 5, unidad: "dias" }).avisos).toEqual([]);
+    // Sin agosto ni Navidad de por medio, nada que avisar.
+    expect(calcular({ jurisdiccion: "social", fechaNotificacion: "2026-04-17", duracion: 3, unidad: "dias" }).avisos).toEqual([]);
+  });
 });

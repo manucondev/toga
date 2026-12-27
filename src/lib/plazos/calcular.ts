@@ -63,6 +63,8 @@ type Regla = {
   navidad: boolean;
   /** LJCA 128.2: agosto no corre tampoco en los plazos por meses. */
   agostoNoCorreEnMeses?: boolean;
+  /** CA-3.3: aviso si la regla general ha descontado alguno de estos periodos y hay una regla especial que no. */
+  especial?: { periodos: Array<"agosto" | "navidad">; aviso: string };
   aviso?: string;
 };
 
@@ -77,7 +79,10 @@ function regla(jurisdiccion: Jurisdiccion, variante: Variante | null | undefined
           aviso: "Actuación urgente: agosto cuenta como hábil (LEC 131.3). Confirma que el plazo es de una actuación urgente.",
         };
       }
-      return { ...GENERAL, nombre: "civil", fuente: "LEC arts. 130.2 y 133; LOPJ arts. 182, 183 y 185" };
+      return {
+        ...GENERAL, nombre: "civil", fuente: "LEC arts. 130.2 y 133; LOPJ arts. 182, 183 y 185",
+        especial: { periodos: ["agosto"], aviso: "Se ha descontado agosto. Si es una actuación urgente (LEC 131.3), agosto es hábil: marca la regla especial." },
+      };
     case "penal":
       if (variante === "instruccion") {
         return {
@@ -97,7 +102,10 @@ function regla(jurisdiccion: Jurisdiccion, variante: Variante | null | undefined
           aviso: "Modalidad del art. 43.4 LRJS (despido, extinción, modificación sustancial, conciliación, derechos fundamentales…): agosto y del 24 de diciembre al 6 de enero son hábiles. Confirma la modalidad.",
         };
       }
-      return { ...GENERAL, nombre: "social", fuente: "LRJS art. 43.4; LOPJ arts. 182 y 185" };
+      return {
+        ...GENERAL, nombre: "social", fuente: "LRJS art. 43.4; LOPJ arts. 182 y 185",
+        especial: { periodos: ["agosto", "navidad"], aviso: "Se han descontado agosto o del 24 de diciembre al 6 de enero. En despido y las demás modalidades del art. 43.4 LRJS son hábiles: marca la regla especial si es una de ellas." },
+      };
     case "contencioso":
       if (variante === "derechos_fundamentales") {
         return {
@@ -105,7 +113,10 @@ function regla(jurisdiccion: Jurisdiccion, variante: Variante | null | undefined
           aviso: "Procedimiento de protección de derechos fundamentales: agosto es hábil (LJCA 128.2). Confirma el procedimiento.",
         };
       }
-      return { ...GENERAL, agostoNoCorreEnMeses: true, nombre: "contencioso-administrativo", fuente: "LJCA art. 128.2; LOPJ arts. 182, 183 y 185" };
+      return {
+        ...GENERAL, agostoNoCorreEnMeses: true, nombre: "contencioso-administrativo", fuente: "LJCA art. 128.2; LOPJ arts. 182, 183 y 185",
+        especial: { periodos: ["agosto"], aviso: "Agosto no ha corrido. En el procedimiento de protección de derechos fundamentales es hábil (LJCA 128.2): marca la regla especial si es ese procedimiento." },
+      };
     case "administrativo":
       return {
         sabadosYDomingos: true, festivos: true, agosto: false, navidad: false,
@@ -170,6 +181,7 @@ export function calcularPlazo(e: EntradaPlazo): ResultadoPlazo {
   pasos.push(`Notificación: ${fechaLegible(e.fechaNotificacion)}. Se empieza a contar el día siguiente.`);
 
   let vencimiento: string;
+  let agostoSaltado = false;
   if (e.unidad === "dias") {
     let dia = e.fechaNotificacion;
     let contados = 0;
@@ -190,9 +202,16 @@ export function calcularPlazo(e: EntradaPlazo): ResultadoPlazo {
     }
     vencimiento = sumarMeses(inicio, meses);
     pasos.push(`Plazo de ${e.duracion} ${e.unidad === "meses" ? (e.duracion === 1 ? "mes" : "meses") : e.duracion === 1 ? "año" : "años"}, de fecha a fecha: ${fechaLegible(vencimiento)}.`);
-    if (r.agostoNoCorreEnMeses && cruzaAgosto(inicio, vencimiento)) {
-      vencimiento = sumarMeses(vencimiento, 1);
-      pasos.push(`Agosto no corre (LJCA 128.2): se añade un mes, hasta el ${fechaLegible(vencimiento)}.`);
+    if (r.agostoNoCorreEnMeses) {
+      // Un mes más por cada agosto que cruce, contado siempre desde el inicio (de fecha a fecha, sin arrastrar
+      // el ajuste al último día del mes); al alargarse puede cruzar otro agosto.
+      let extra = 0;
+      while (agostosCruzados(inicio, sumarMeses(inicio, meses + extra)) > extra) extra = agostosCruzados(inicio, sumarMeses(inicio, meses + extra));
+      if (extra > 0) {
+        agostoSaltado = true;
+        vencimiento = sumarMeses(inicio, meses + extra);
+        pasos.push(`Agosto no corre (LJCA 128.2): se ${extra === 1 ? "añade un mes" : `añaden ${extra} meses`}, hasta el ${fechaLegible(vencimiento)}.`);
+      }
     }
     let motivo = motivoInhabil(vencimiento, r, festivos);
     while (motivo) {
@@ -201,6 +220,12 @@ export function calcularPlazo(e: EntradaPlazo): ResultadoPlazo {
       motivo = motivoInhabil(vencimiento, r, festivos);
     }
     if (excluidos.length) pasos.push(`El último día es inhábil (${excluidos.map((x) => x.motivo).join(", ")}): se prorroga al primer día hábil siguiente.`);
+  }
+
+  if (r.especial) {
+    const saltados = new Set(excluidos.map((x) => (x.motivo === "agosto" ? "agosto" : x.motivo.startsWith("del 24 de diciembre") ? "navidad" : "")));
+    if (agostoSaltado) saltados.add("agosto");
+    if (r.especial.periodos.some((p) => saltados.has(p))) avisos.push(r.especial.aviso);
   }
 
   for (const x of excluidos.filter((x) => x.motivo.startsWith("festivo"))) {
@@ -216,7 +241,9 @@ export function calcularPlazo(e: EntradaPlazo): ResultadoPlazo {
 }
 
 /** ¿Hay algún día de agosto entre el día siguiente a `desde` y `hasta`, ambos incluidos? */
-function cruzaAgosto(desde: string, hasta: string): boolean {
-  for (let d = sumarDias(desde, 1); d <= hasta; d = sumarDias(d, 1)) if (d.slice(5, 7) === "08") return true;
-  return false;
+/** Cuántos meses de agosto distintos hay entre el día siguiente a «desde» y «hasta». */
+function agostosCruzados(desde: string, hasta: string): number {
+  const anios = new Set<string>();
+  for (let d = sumarDias(desde, 1); d <= hasta; d = sumarDias(d, 1)) if (d.slice(5, 7) === "08") anios.add(d.slice(0, 4));
+  return anios.size;
 }

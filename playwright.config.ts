@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: "tests/e2e",
   globalSetup: "./tests/e2e/preparacion-global.ts",
   fullyParallel: false,
+  // Una sola base de datos para todos los e2e: en serie, para que los recuentos del seed no dependan del orden.
+  workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",

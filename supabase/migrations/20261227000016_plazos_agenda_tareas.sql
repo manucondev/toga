@@ -36,7 +36,7 @@ create table public.plazos (
   unidad text not null check (unidad in ('dias', 'meses', 'anios')),
   vencimiento date not null,
   explicacion jsonb not null,
-  estado text not null default 'confirmado' check (estado in ('propuesto', 'confirmado', 'cumplido')),
+  estado text not null default 'confirmado' check (estado in ('confirmado', 'cumplido')),
   origen text not null default 'usuario' check (origen in ('usuario', 'ia_confirmada')),
   responsable_id uuid,
   created_at timestamptz not null default now(),
@@ -107,8 +107,8 @@ create policy plazos_select on public.plazos for select to authenticated
 create policy plazos_insert on public.plazos for insert to authenticated
   with check (despacho_id = public.auth_despacho_id() and public.auth_puede_editar() and public.expediente_visible(expediente_id));
 create policy plazos_update on public.plazos for update to authenticated
-  using (despacho_id = public.auth_despacho_id() and public.auth_puede_editar())
-  with check (despacho_id = public.auth_despacho_id() and public.auth_puede_editar());
+  using (despacho_id = public.auth_despacho_id() and public.auth_puede_editar() and public.expediente_visible(expediente_id))
+  with check (despacho_id = public.auth_despacho_id() and public.auth_puede_editar() and public.expediente_visible(expediente_id));
 
 create policy eventos_select on public.eventos for select to authenticated
   using (despacho_id = public.auth_despacho_id() and deleted_at is null
@@ -117,8 +117,10 @@ create policy eventos_insert on public.eventos for insert to authenticated
   with check (despacho_id = public.auth_despacho_id() and public.auth_puede_editar()
               and (expediente_id is null or public.expediente_visible(expediente_id)));
 create policy eventos_update on public.eventos for update to authenticated
-  using (despacho_id = public.auth_despacho_id() and public.auth_puede_editar())
-  with check (despacho_id = public.auth_despacho_id() and public.auth_puede_editar());
+  using (despacho_id = public.auth_despacho_id() and public.auth_puede_editar()
+         and (expediente_id is null or public.expediente_visible(expediente_id)))
+  with check (despacho_id = public.auth_despacho_id() and public.auth_puede_editar()
+              and (expediente_id is null or public.expediente_visible(expediente_id)));
 
 create policy tareas_select on public.tareas for select to authenticated
   using (despacho_id = public.auth_despacho_id() and deleted_at is null
@@ -127,5 +129,21 @@ create policy tareas_insert on public.tareas for insert to authenticated
   with check (despacho_id = public.auth_despacho_id()
               and (expediente_id is null or public.expediente_visible(expediente_id)));
 create policy tareas_update on public.tareas for update to authenticated
-  using (despacho_id = public.auth_despacho_id() and (public.auth_puede_editar() or responsable_id = auth.uid()))
-  with check (despacho_id = public.auth_despacho_id() and (public.auth_puede_editar() or responsable_id = auth.uid()));
+  using (despacho_id = public.auth_despacho_id() and (public.auth_puede_editar() or responsable_id = auth.uid())
+         and (expediente_id is null or public.expediente_visible(expediente_id)))
+  with check (despacho_id = public.auth_despacho_id() and (public.auth_puede_editar() or responsable_id = auth.uid())
+              and (expediente_id is null or public.expediente_visible(expediente_id)));
+
+-- Quien solo es responsable (el becario) cambia el estado de su tarea y nada más: ni el título, ni el
+-- expediente, ni el responsable, ni la borra. Socio y abogado editan todo (spec §4).
+create function public.tareas_solo_estado() returns trigger language plpgsql set search_path = '' as $
+begin
+  if public.auth_puede_editar() or auth.uid() is null then
+    return new;
+  end if;
+  if (to_jsonb(new) - 'estado' - 'updated_at' - 'updated_by') is distinct from (to_jsonb(old) - 'estado' - 'updated_at' - 'updated_by') then
+    raise exception 'Solo puedes cambiar el estado de tus tareas' using errcode = '42501';
+  end if;
+  return new;
+end $;
+create trigger tareas_solo_estado before update on public.tareas for each row execute function public.tareas_solo_estado();

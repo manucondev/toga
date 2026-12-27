@@ -36,6 +36,8 @@ test("plazo_propuesto_por_la_ia (CA-3.6)", async ({ page }) => {
   await page.getByRole("link", { name: nombre }).first().click();
   const tarjeta = page.getByTestId("plazo-detectado");
   await expect(tarjeta).toBeVisible({ timeout: 20_000 });
+  // El simulado no lee fecha de notificación: la escribe el abogado.
+  await tarjeta.getByLabel("Fecha de notificación").fill("2026-12-14");
   await expect(tarjeta.getByTestId("calculo-plazo")).toContainText("Vence el");
   await tarjeta.getByRole("button", { name: "Confirmar y crear el plazo" }).click();
   await expect(tarjeta).toContainText("Plazo creado");
