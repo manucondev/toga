@@ -13,7 +13,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
           <Link href="/" className="text-lg font-semibold">Toga</Link>
-          <nav className="flex gap-3 text-sm">
+          <nav className="flex flex-wrap gap-x-3 gap-y-1 text-sm [&>a]:whitespace-nowrap">
             <Link href="/" className="hover:underline">Panel</Link>
             <Link href="/clientes" className="hover:underline">Clientes</Link>
             <Link href="/expedientes" className="hover:underline">Expedientes</Link>
