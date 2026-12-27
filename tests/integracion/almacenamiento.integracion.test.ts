@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { ejecutarSeed } from "../../supabase/seed/seed";
-import { PASSWORD_DEMO, USUARIOS_DEMO } from "../../supabase/seed/usuarios";
+import { DESPACHO_DEMO, PASSWORD_DEMO, USUARIOS_DEMO } from "../../supabase/seed/usuarios";
 import { clienteAdmin, clienteAnonimo } from "./entorno";
 
 const URL_SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -19,8 +19,11 @@ let rutaNormal = "";
 beforeAll(async () => {
   await ejecutarSeed(clienteAdmin(), { silencioso: true });
   const admin = clienteAdmin();
-  const { data: conf } = await admin.from("documentos").select("ruta, expedientes!inner(confidencial)").eq("expedientes.confidencial", true).limit(1).single();
-  const { data: normal } = await admin.from("documentos").select("ruta, expedientes!inner(confidencial)").eq("expedientes.confidencial", false).limit(1).single();
+  // Solo documentos del seed: otros tests crean documentos sin archivo en otros despachos.
+  const { data: demo } = await admin.from("despachos").select("id").eq("nombre", DESPACHO_DEMO.nombre).single();
+  const delSeed = () => admin.from("documentos").select("ruta, expedientes!inner(confidencial)").eq("despacho_id", demo!.id);
+  const { data: conf } = await delSeed().eq("expedientes.confidencial", true).limit(1).single();
+  const { data: normal } = await delSeed().eq("expedientes.confidencial", false).limit(1).single();
   rutaConfidencial = conf!.ruta;
   rutaNormal = normal!.ruta;
 }, 120_000);

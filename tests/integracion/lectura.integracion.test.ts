@@ -1,0 +1,257 @@
+/**
+ * Capa 2 · Tarea 5 · Lectura de un documento contra el Supabase local, con la sesión de un abogado (RLS) y un
+ * proveedor de IA doble que captura cada petición. Datos ficticios.
+ */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { beforeAll, describe, expect, it } from "vitest";
+import { leerDocumento } from "@/lib/ai/extraccion/leer";
+import { ErrorProveedor, type Peticion, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
+import { extraccionSimulada } from "@/lib/ai/simulado";
+import { JPEG_1X1, pdfConTexto } from "@/lib/documentos/fixtures";
+import { registrarDocumentoCon } from "@/lib/documentos/registrar";
+import { rutaDocumento } from "@/lib/documentos/rutas";
+import { despachoConUsuario } from "./entorno";
+
+type Guion = Array<"valida" | "invalida" | Error>;
+
+/** Proveedor doble: responde según el guion y guarda cada petición tal como saldría hacia el modelo. */
+function proveedorGuionizado(guion: Guion = ["valida"]) {
+  const peticiones: Peticion[] = [];
+  const proveedor: Proveedor = {
+    nombre: "simulado",
+    modelo: "simulado",
+    async leer(p): Promise<Respuesta> {
+      const paso = guion[Math.min(peticiones.length, guion.length - 1)];
+      peticiones.push(p);
+      if (paso instanceof Error) throw paso;
+      const salida = paso === "valida" ? extraccionSimulada(p) : { tipo_documental: "recurso de casación", resumen: "" };
+      return { salida, modelo: "simulado", tokensEntrada: 10, tokensSalida: 5 };
+    },
+  };
+  return { proveedor, peticiones };
+}
+
+const sinEspera = async () => {};
+
+let ctx: Awaited<ReturnType<typeof despachoConUsuario>>;
+let clienteId: string;
+let expedienteId: string;
+
+const CLIENTE = {
+  nombre: "Elena Popescu Ficticia",
+  documento_identidad: "99000202Z",
+  email: "elena.ficticia@ejemplo.test",
+  telefono: "+34 611 223 344",
+  direccion: "Calle Imaginaria 12, 41001 Sevilla",
+};
+const CONTRARIO = { nombre: "Construcciones Inventadas del Sur, S.L.", documento_identidad: "B12345674" };
+
+const TEXTO =
+  `DEMANDA. Doña ${CLIENTE.nombre}, con DNI 99.000.202-Z, correo ${CLIENTE.email}, teléfono 611 22 33 44 y ` +
+  `domicilio en ${CLIENTE.direccion}, interpone demanda contra ${CONTRARIO.nombre.toUpperCase()} (CIF ${CONTRARIO.documento_identidad}). ` +
+  "Procedimiento ordinario 812/2026.";
+
+async function nuevoDocumento(supabase: SupabaseClient, cambios: Record<string, unknown> = {}): Promise<string> {
+  const id = crypto.randomUUID();
+  const { error } = await supabase.from("documentos").insert({
+    id,
+    cliente_id: clienteId,
+    expediente_id: expedienteId,
+    nombre: "demanda.pdf",
+    mime: "application/pdf",
+    tamano: 100,
+    ruta: `${ctx.despachoId}/${id}/demanda.pdf`,
+    texto_extraido: TEXTO,
+    ...cambios,
+  });
+  if (error) throw error;
+  return id;
+}
+
+async function documento(id: string) {
+  const { data, error } = await ctx.admin.from("documentos").select("*").eq("id", id).single();
+  if (error) throw error;
+  return data;
+}
+
+async function registro(id: string) {
+  const { data, error } = await ctx.admin.from("registro_ia").select("*").eq("documento_id", id).order("created_at");
+  if (error) throw error;
+  return data;
+}
+
+beforeAll(async () => {
+  ctx = await despachoConUsuario("abogado");
+  const { data: c, error: e1 } = await ctx.usuario.from("clientes").insert({ tipo: "fisica", ...CLIENTE }).select("id").single();
+  if (e1) throw e1;
+  clienteId = c.id;
+  const { data: e, error: e2 } = await ctx.usuario
+    .from("expedientes")
+    .insert({ cliente_id: clienteId, titulo: "Reclamación de obra", materia: "Civil", jurisdiccion: "civil" })
+    .select("id")
+    .single();
+  if (e2) throw e2;
+  expedienteId = e.id;
+  const { error: e3 } = await ctx.usuario.from("partes").insert({ expediente_id: expedienteId, rol: "contrario", ...CONTRARIO });
+  if (e3) throw e3;
+});
+
+function deps(proveedor: Proveedor) {
+  return { supabase: ctx.usuario, usuarioId: ctx.usuarioId, proveedor, dormir: sinEspera };
+}
+
+describe("leerDocumento: validación", () => {
+  it("respuesta_invalida_reintenta_una_vez", async () => {
+    const id = await nuevoDocumento(ctx.usuario);
+    const p = proveedorGuionizado(["invalida", "valida"]);
+    await leerDocumento(id, deps(p.proveedor));
+
+    const doc = await documento(id);
+    expect(doc.estado_lectura).toBe("leido");
+    expect(doc.extraccion.datos.numero_autos).toBe("812/2026");
+    // La ficha del cliente que devuelve el modelo vuelve a ser el nombre real antes de guardarse.
+    expect(doc.extraccion.datos.cliente_detectado.nombre).toBe(CLIENTE.nombre);
+    expect((await registro(id)).map((r) => r.resultado)).toEqual(["rechazado", "ok"]);
+  });
+
+  it("dos_respuestas_invalidas_dejan_error", async () => {
+    const id = await nuevoDocumento(ctx.usuario);
+    const p = proveedorGuionizado(["invalida", "invalida", "valida"]);
+    await leerDocumento(id, deps(p.proveedor));
+
+    const doc = await documento(id);
+    expect(doc.estado_lectura).toBe("error");
+    expect(doc.extraccion).toBeNull();
+    expect(doc.error_lectura).toMatch(/no.*válid/i);
+    expect(p.peticiones).toHaveLength(2);
+  });
+
+  it("error_del_proveedor_deja_error_y_registro", async () => {
+    const id = await nuevoDocumento(ctx.usuario);
+    const p = proveedorGuionizado([new ErrorProveedor("petición inválida", false, 400)]);
+    await leerDocumento(id, deps(p.proveedor));
+
+    expect((await documento(id)).estado_lectura).toBe("error");
+    expect((await registro(id)).map((r) => [r.resultado, r.seudonimizado])).toEqual([["error", true]]);
+  });
+});
+
+async function subir(ruta: string, bytes: Uint8Array, tipo: string) {
+  const { error } = await ctx.usuario.storage.from("documentos").upload(ruta, bytes, { contentType: tipo });
+  if (error) throw error;
+}
+
+describe("leerDocumento: qué se envía al modelo", () => {
+  it("carga_sin_datos_conocidos", async () => {
+    const id = await nuevoDocumento(ctx.usuario);
+    const p = proveedorGuionizado();
+    await leerDocumento(id, deps(p.proveedor));
+
+    const carga = JSON.stringify(p.peticiones[0].contenido);
+    for (const dato of [CLIENTE.nombre, "99.000.202-Z", CLIENTE.email, "611 22 33 44", CLIENTE.direccion, CONTRARIO.nombre.toUpperCase(), CONTRARIO.documento_identidad]) {
+      expect(carga, dato).not.toContain(dato);
+    }
+    expect((await registro(id)).every((r) => r.seudonimizado)).toBe(true);
+  });
+
+  it("imagen_sin_seudonimizar_queda_registrada", async () => {
+    const id = crypto.randomUUID();
+    const ruta = `${ctx.despachoId}/${id}/foto.jpg`;
+    await subir(ruta, JPEG_1X1, "image/jpeg");
+    await nuevoDocumento(ctx.usuario, { id, nombre: "foto.jpg", mime: "image/jpeg", ruta, texto_extraido: null });
+    const p = proveedorGuionizado();
+    await leerDocumento(id, deps(p.proveedor));
+
+    expect(p.peticiones[0].contenido).toMatchObject({ tipo: "imagen", mime: "image/jpeg" });
+    expect((await registro(id)).map((r) => r.seudonimizado)).toEqual([false]);
+    expect((await documento(id)).extraccion.seudonimizado).toBe(false);
+  });
+
+  it("heic_usa_la_copia_jpeg", async () => {
+    const id = crypto.randomUUID();
+    const ruta = `${ctx.despachoId}/${id}/parte.heic`;
+    const rutaPrevia = `${ctx.despachoId}/${id}/vista-previa.jpg`;
+    await subir(rutaPrevia, JPEG_1X1, "image/jpeg");
+    await nuevoDocumento(ctx.usuario, { id, nombre: "parte.heic", mime: "image/heic", ruta, ruta_vista_previa: rutaPrevia, texto_extraido: null });
+    const p = proveedorGuionizado();
+    await leerDocumento(id, deps(p.proveedor));
+
+    expect(p.peticiones[0].contenido).toEqual({ tipo: "imagen", mime: "image/jpeg", base64: Buffer.from(JPEG_1X1).toString("base64") });
+    expect((await documento(id)).estado_lectura).toBe("leido");
+  });
+
+  it("heic_sin_copia_queda_en_error", async () => {
+    const id = crypto.randomUUID();
+    await nuevoDocumento(ctx.usuario, { id, nombre: "parte.heic", mime: "image/heic", ruta: `${ctx.despachoId}/${id}/parte.heic`, texto_extraido: null });
+    const p = proveedorGuionizado();
+    await leerDocumento(id, deps(p.proveedor));
+
+    const doc = await documento(id);
+    expect(doc.estado_lectura).toBe("error");
+    expect(doc.error_lectura).toMatch(/HEIC/);
+    expect(p.peticiones).toHaveLength(0);
+  });
+});
+
+describe("leerDocumento: una sola lectura", () => {
+  it("documento_ya_leido_no_se_relee", async () => {
+    for (const estado of ["leido", "revisado"]) {
+      const id = await nuevoDocumento(ctx.usuario, { estado_lectura: estado });
+      const p = proveedorGuionizado();
+      expect(await leerDocumento(id, deps(p.proveedor))).toEqual({ estado: "omitido" });
+      expect(p.peticiones, estado).toHaveLength(0);
+    }
+  });
+
+  it("lectura_concurrente_una_llamada", async () => {
+    const id = await nuevoDocumento(ctx.usuario);
+    const p = proveedorGuionizado();
+    const resultados = await Promise.all([leerDocumento(id, deps(p.proveedor)), leerDocumento(id, deps(p.proveedor))]);
+    expect(p.peticiones).toHaveLength(1);
+    expect(resultados.map((r) => r.estado).sort()).toEqual(["leido", "omitido"]);
+  });
+
+  it("documento_borrado_durante_la_lectura", async () => {
+    const id = await nuevoDocumento(ctx.usuario);
+    const base = proveedorGuionizado();
+    const borraMientrasLee: Proveedor = {
+      ...base.proveedor,
+      async leer(p) {
+        const { error } = await ctx.usuario.rpc("borrar", { p_tabla: "documentos", p_id: id });
+        if (error) throw error;
+        return base.proveedor.leer(p);
+      },
+    };
+    await leerDocumento(id, deps(borraMientrasLee));
+
+    const doc = await documento(id);
+    expect(doc.deleted_at).not.toBeNull();
+    expect(doc.extraccion).toBeNull();
+    expect(doc.estado_lectura).toBe("leyendo");
+  });
+});
+
+describe("registrar un documento", () => {
+  it("subida_lanza_la_lectura", async () => {
+    const id = crypto.randomUUID();
+    const nombre = "demanda-subida.pdf";
+    const ruta = rutaDocumento(ctx.despachoId, id, nombre);
+    // pdfConTexto dibuja una sola línea en una página estrecha: lo que se sale no se extrae.
+    await subir(ruta, await pdfConTexto("Demanda. Procedimiento ordinario 812/2026."), "application/pdf");
+
+    const lecturas: Promise<unknown>[] = [];
+    const p = proveedorGuionizado();
+    const r = await registrarDocumentoCon(
+      ctx.usuario,
+      ctx.usuarioId,
+      { documentoId: id, ruta, nombre, clienteId, expedienteId },
+      (documentoId) => void lecturas.push(leerDocumento(documentoId, deps(p.proveedor))),
+    );
+    expect(r).toMatchObject({ ok: true, documentoId: id });
+    await Promise.all(lecturas);
+
+    const doc = await documento(id);
+    expect(doc.estado_lectura).toBe("leido");
+    expect(doc.extraccion.datos.numero_autos).toBe("812/2026");
+  });
+});
