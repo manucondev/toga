@@ -37,13 +37,17 @@ export function esperadoDe(doc: DocumentoConContexto): Esperado {
     case "demanda":
       return { ...base, organo, partes: contrario ? [contrario] : [], importes: importe };
     case "sentencia":
-      return { ...base, organo, numero_autos: autos, partes: e.partes[0] ? [e.partes[0].nombre] : [], importes: e.jurisdiccion === "penal" ? [] : importe };
+      return { ...base, organo, numero_autos: autos, partes: e.partes[0] ? [e.partes[0].nombre] : [], importes: e.jurisdiccion === "penal" ? [] : importe, plazo: { duracion: 20, unidad: "dias" } };
     case "auto":
-      return { ...base, organo, numero_autos: autos, partes: contrario ? [contrario] : [], importes: e.jurisdiccion === "penal" ? [] : [450] };
+      return { ...base, organo, numero_autos: autos, partes: contrario ? [contrario] : [], importes: e.jurisdiccion === "penal" ? [] : [450], plazo: { duracion: 3, unidad: "dias" } };
     case "decreto":
-      return { ...base, organo, numero_autos: autos, fechas: [doc.fecha, sumarDias(doc.fecha, 120)], partes: contrario ? [contrario] : [], importes: importe };
-    case "notificacion":
-      return { ...base, organo, numero_autos: autos };
+      return { ...base, organo, numero_autos: autos, fechas: [doc.fecha, sumarDias(doc.fecha, 120)], partes: contrario ? [contrario] : [], importes: importe, plazo: "ninguno" };
+    case "notificacion": {
+      const t = doc.titulo.toLowerCase();
+      // Los textos de plazo son los del generador (supabase/seed/documentos.ts).
+      const plazo = t.includes("citación") ? undefined : t.includes("subsanación") ? { duracion: 10, unidad: "dias" as const } : { duracion: 1, unidad: "meses" as const };
+      return { ...base, organo, numero_autos: autos, plazo };
+    }
     case "contrato":
       return { ...base, partes: contrario ? [contrario] : [], importes: importe };
     case "factura":

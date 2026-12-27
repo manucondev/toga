@@ -28,9 +28,10 @@ export const esquemaParaModelo = z.object({
     telefono: z.string().nullable(),
     direccion: z.string().nullable(),
   }),
+  plazo: z.object({ descripcion: z.string(), duracion: z.number(), unidad: z.string() }).nullable(),
 });
 
-export type Extraccion = z.infer<typeof esquemaParaModelo>;
+export type Extraccion = Omit<z.infer<typeof esquemaParaModelo>, "plazo"> & { plazo?: PlazoDetectado | null };
 
 /** AAAA-MM-DD y que exista en el calendario (2026-02-30 no). */
 function fechaReal(v: string): boolean {
@@ -46,10 +47,29 @@ const documentoDetectado = z.string().nullable().transform((v) => {
   return validarDocumentoIdentidad(v).valido ? normalizarDocumentoIdentidad(v) : null;
 });
 
+/** Plazo que el documento concede (CA-3.6). El vencimiento nunca lo da el modelo: lo calcula el calculador. */
+const plazoValido = z.object({
+  descripcion: z.string().min(1).max(200),
+  duracion: z.number().int().min(1).max(3650),
+  unidad: z.preprocess((v) => {
+    const n = typeof v === "string" ? v.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "") : v;
+    const sinonimos: Record<string, string> = { "dias habiles": "dias", dia: "dias", mes: "meses", ano: "anios", anos: "anios", anio: "anios" };
+    return typeof n === "string" ? (sinonimos[n] ?? n) : n;
+  }, z.enum(["dias", "meses", "anios"])),
+});
+export type PlazoDetectado = z.infer<typeof plazoValido>;
+
+/** Si falta (lecturas anteriores a la capa 3) o no es válido, null: un plazo dudoso no se propone. */
+const plazoDetectado = z.unknown().optional().transform((v): PlazoDetectado | null => {
+  const r = plazoValido.safeParse(v);
+  return r.success ? r.data : null;
+});
+
 /** Lo que se guarda: el esquema del modelo más las reglas que la API no impone. */
 const esquemaExtraccion = esquemaParaModelo.extend({
   partes: z.array(z.object({ nombre: z.string().min(1), rol: z.string(), documento: documentoDetectado })),
   cliente_detectado: esquemaParaModelo.shape.cliente_detectado.extend({ documento: documentoDetectado }),
+  plazo: plazoDetectado,
   resumen: z.string().refine((v) => {
     const lineas = v.split("\n").filter((l) => l.trim() !== "").length;
     return lineas >= 3 && lineas <= 5;

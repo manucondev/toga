@@ -76,4 +76,28 @@ describe("validarExtraccion", () => {
     const parte = validarExtraccion(extraccion({ partes: [{ nombre: "Parte Ficticia", rol: "demandada", documento: "x-1234567-l" }] }));
     expect(parte.ok && parte.datos.partes[0].documento).toBe("X1234567L");
   });
+
+  it("plazo_detectado_se_normaliza", () => {
+    const r = validarExtraccion(extraccion({ plazo: { descripcion: "Recurso de apelación", duracion: 20, unidad: "Días hábiles" } }));
+    expect(r.ok && r.datos.plazo).toEqual({ descripcion: "Recurso de apelación", duracion: 20, unidad: "dias" });
+  });
+
+  it("plazo_dudoso_no_se_propone", () => {
+    for (const plazo of [
+      { descripcion: "Recurso", duracion: 0, unidad: "dias" },
+      { descripcion: "Recurso", duracion: 2.5, unidad: "meses" },
+      { descripcion: "Recurso", duracion: 5, unidad: "semanas" },
+      { descripcion: "", duracion: 5, unidad: "dias" },
+      "cinco días",
+    ]) {
+      const r = validarExtraccion(extraccion({ plazo }));
+      expect(r.ok && r.datos.plazo).toBeNull();
+    }
+  });
+
+  it("lectura_anterior_sin_plazo_sigue_valiendo", () => {
+    const r = validarExtraccion(extraccion());
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.datos.plazo).toBeNull();
+  });
 });

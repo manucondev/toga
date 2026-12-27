@@ -16,9 +16,11 @@ export type Esperado = {
   organo: string | null;
   numero_autos: string | null;
   importes: number[];
+  /** CA-3.6: el plazo que concede el documento, «ninguno» si no concede ninguno, o sin puntuar si no aplica. */
+  plazo?: { duracion: number; unidad: "dias" | "meses" | "anios" } | "ninguno";
 };
 
-export const CAMPOS = ["tipo_documental", "fechas", "partes", "organo", "numero_autos", "importes"] as const;
+export const CAMPOS = ["tipo_documental", "fechas", "partes", "organo", "numero_autos", "importes", "plazo"] as const;
 export type Campo = (typeof CAMPOS)[number];
 export type PuntuacionCaso = Record<Campo, number | null>;
 
@@ -71,7 +73,14 @@ export function puntuarCaso(esperado: Esperado, obtenido: Extraccion | null, tex
     organo: uno(esperado.organo, (o) => !!obtenido?.organo && contiene(obtenido.organo, o)),
     numero_autos: uno(esperado.numero_autos, (a) => !!obtenido?.numero_autos && nucleoAutos(obtenido.numero_autos) === nucleoAutos(a)),
     importes: proporcion(esperado.importes, (i) => cantidades.some((c) => Math.abs(c - i) < 0.01)),
+    plazo: puntuarPlazo(esperado.plazo, obtenido?.plazo ?? null),
   };
+}
+
+function puntuarPlazo(esperado: Esperado["plazo"], obtenido: { duracion: number; unidad: string } | null): number | null {
+  if (esperado === undefined) return null;
+  if (esperado === "ninguno") return obtenido === null ? 1 : 0;
+  return obtenido?.duracion === esperado.duracion && obtenido.unidad === esperado.unidad ? 1 : 0;
 }
 
 export type Resumen = Record<Campo, number | null>;

@@ -87,8 +87,8 @@ it("eval_extraccion", async () => {
     "",
     `${puntuaciones.length} documentos · ${tokensEntrada} tokens de entrada y ${tokensSalida} de salida · coste estimado ${costeEstimado(proveedor.modelo, tokensEntrada, tokensSalida).toFixed(4)} $`,
     "",
-    "| Caso | Tipo (seed → esperado) | Obtenido | Fechas | Partes | Órgano | Autos | Importes | Nota |",
-    "|---|---|---|---|---|---|---|---|---|",
+    "| Caso | Tipo (seed → esperado) | Obtenido | Fechas | Partes | Órgano | Autos | Importes | Plazo | Nota |",
+    "|---|---|---|---|---|---|---|---|---|---|",
     ...filas,
   ].join("\n");
   console.log(informe);

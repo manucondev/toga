@@ -25,6 +25,7 @@ CAMPOS
 6. organo: el órgano judicial o administrativo que emite o recibe el documento, con su nombre completo (por ejemplo, «Juzgado de Primera Instancia n.º 5 de Sevilla»). null si no consta.
 7. numero_autos: el número del procedimiento con su clase, tal como aparece (por ejemplo, «Procedimiento ordinario 812/2026» o «Despido 455/2026»). null si no consta.
 8. cliente_detectado: los datos de la persona que parece ser el cliente del despacho (quien encarga el asunto, o el interesado si el documento va dirigido a él): nombre, documento de identidad, correo, teléfono y dirección, cada uno con null si no consta.
+9. plazo: si el documento concede o abre un plazo procesal para nuestro cliente (para contestar, recurrir, alegar, subsanar, aportar documentos, comparecer…), devuelve su descripción breve (por ejemplo, «Recurso de apelación» o «Contestación a la demanda»), su duración como número entero y su unidad: «dias», «meses» o «anios». Copia solo la duración escrita en el documento («veinte días» es 20 dias); no calcules la fecha de vencimiento. Si hay varios plazos, el principal. Si no hay ningún plazo o no consta su duración, null.
 
 REGLAS FINALES
 - Devuelve todas las propiedades, aunque sea con null o con una lista vacía.

@@ -17,6 +17,8 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
             <Link href="/" className="hover:underline">Panel</Link>
             <Link href="/clientes" className="hover:underline">Clientes</Link>
             <Link href="/expedientes" className="hover:underline">Expedientes</Link>
+            <Link href="/agenda" className="hover:underline">Agenda</Link>
+            <Link href="/tareas" className="hover:underline">Mis tareas</Link>
           </nav>
           <PaletaBusqueda />
           <div className="ml-auto flex items-center gap-3 text-sm">

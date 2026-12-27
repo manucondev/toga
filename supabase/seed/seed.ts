@@ -13,6 +13,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { CLIENTES, EXPEDIENTES, FOTOS, clientePorClave, todosLosDocumentos } from "./datos.ts";
 import { generarDocumento } from "./documentos.ts";
 import { asegurarDespachoYUsuarios } from "./usuarios.ts";
+import { sembrarAgenda } from "./agenda.ts";
 import { rutaDocumento } from "../../src/lib/documentos/rutas.ts";
 
 export { rutaDocumento };
@@ -180,6 +181,9 @@ export async function ejecutarSeed(admin: SupabaseClient, opciones: { silencioso
     if (error) throw new Error(`documentos (foto): ${error.message}`);
     log(`Foto añadida: ${f.archivo}`);
   }
+
+  // Capa 3: festivos y agenda de demo (plazos, eventos y tareas).
+  await sembrarAgenda(admin, despachoId, usuarios, idSemilla, insertarFaltan, log);
 
   return { despachoId, usuarios };
 }

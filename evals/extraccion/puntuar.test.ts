@@ -52,16 +52,16 @@ describe("puntuarCaso", () => {
   });
 
   it("el resto de campos, normalizados", () => {
-    expect(puntuarCaso(ESPERADO, OBTENIDO)).toEqual({ tipo_documental: 1, fechas: 1, partes: 1, organo: 1, numero_autos: 1, importes: 1 });
+    expect(puntuarCaso(ESPERADO, OBTENIDO)).toEqual({ tipo_documental: 1, fechas: 1, partes: 1, organo: 1, numero_autos: 1, importes: 1, plazo: null });
     const otro = { ...ESPERADO, partes: ["Otra Parte Ficticia"], organo: "Juzgado de lo Social nº 1 de Sevilla", numero_autos: "Despido 156/2026", importes: [100] };
-    expect(puntuarCaso(otro, OBTENIDO)).toEqual({ tipo_documental: 1, fechas: 1, partes: 0, organo: 0, numero_autos: 0, importes: 0 });
+    expect(puntuarCaso(otro, OBTENIDO)).toEqual({ tipo_documental: 1, fechas: 1, partes: 0, organo: 0, numero_autos: 0, importes: 0, plazo: null });
     const sinDatos = { ...ESPERADO, partes: [], organo: null, numero_autos: null, importes: [] };
     expect(puntuarCaso(sinDatos, OBTENIDO)).toMatchObject({ partes: null, organo: null, numero_autos: null, importes: null });
   });
 });
 
 describe("umbral (CA-2.7)", () => {
-  const caso = (tipo: number, fechas: number | null): PuntuacionCaso => ({ tipo_documental: tipo, fechas, partes: null, organo: null, numero_autos: null, importes: null });
+  const caso = (tipo: number, fechas: number | null): PuntuacionCaso => ({ tipo_documental: tipo, fechas, partes: null, organo: null, numero_autos: null, importes: null, plazo: null });
 
   it("umbral_devuelve_codigo", () => {
     // 89 % en tipo documental (89 de 100) → código 1; 90 % → 0.
@@ -74,5 +74,20 @@ describe("umbral (CA-2.7)", () => {
     const fechas = [caso(1, 1), caso(1, 0.5), caso(1, null)];
     expect(resumir(fechas).fechas).toBeCloseTo(0.75);
     expect(codigoSalida(resumir(fechas))).toBe(1);
+  });
+});
+
+describe("plazo (CA-3.6)", () => {
+  const base = { tipo_documental: "auto" as const, fechas: [], partes: [], organo: null, numero_autos: null, importes: [] };
+  const con = (plazo: unknown) => ({ ...base, resumen: "", cliente_detectado: { nombre: null, documento: null, email: null, telefono: null, direccion: null }, plazo }) as never;
+
+  it("plazo_acierta_con_duracion_y_unidad", () => {
+    expect(puntuarCaso({ ...base, plazo: { duracion: 3, unidad: "dias" } }, con({ descripcion: "Reforma", duracion: 3, unidad: "dias" })).plazo).toBe(1);
+    expect(puntuarCaso({ ...base, plazo: { duracion: 3, unidad: "dias" } }, con({ descripcion: "Reforma", duracion: 3, unidad: "meses" })).plazo).toBe(0);
+  });
+
+  it("plazo_inventado_resta", () => {
+    expect(puntuarCaso({ ...base, plazo: "ninguno" }, con({ descripcion: "x", duracion: 5, unidad: "dias" })).plazo).toBe(0);
+    expect(puntuarCaso({ ...base, plazo: "ninguno" }, con(null)).plazo).toBe(1);
   });
 });

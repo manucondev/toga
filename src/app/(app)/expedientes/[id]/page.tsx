@@ -3,6 +3,11 @@ import { EtiquetaLectura } from "@/components/lectura/etiqueta-lectura";
 import { FormularioAnotacion } from "@/components/bitacora/formulario-anotacion";
 import { LineaTiempo } from "@/components/bitacora/linea-tiempo";
 import { FormularioParte } from "./formulario-parte";
+import { FormularioPlazo } from "@/components/plazos/formulario-plazo";
+import { ListaPlazos } from "@/components/plazos/lista-plazos";
+import { FormularioTarea, ListaTareas } from "@/components/tareas/tareas";
+import { festivosDelDespacho, personasDelDespacho, plazosDeExpediente, tareasDeExpediente } from "@/lib/datos/agenda";
+import type { Jurisdiccion } from "@/lib/plazos/calcular";
 import { SubirDocumento } from "@/components/subir-documento";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +19,14 @@ import { ESTADOS_EXPEDIENTE, JURISDICCIONES, ROLES_PARTE, fechaCorta, puedeEdita
 
 export default async function FichaExpediente({ params }: PageProps<"/expedientes/[id]">) {
   const { id } = await params;
-  const [{ expediente: e, partes, documentos, actuaciones, cambios, nombres }, usuario] = await Promise.all([obtenerFichaExpediente(id), obtenerUsuarioActual()]);
+  const [{ expediente: e, partes, documentos, actuaciones, cambios, nombres }, usuario, plazos, tareas, festivos, personas] = await Promise.all([
+    obtenerFichaExpediente(id),
+    obtenerUsuarioActual(),
+    plazosDeExpediente(id),
+    tareasDeExpediente(id),
+    festivosDelDespacho(),
+    personasDelDespacho(),
+  ]);
   const cliente = e.clientes as unknown as { id: string; nombre: string } | null;
   const responsable = e.perfiles as unknown as { nombre: string } | null;
 
@@ -113,11 +125,21 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           </Card>
         </TabsContent>
 
-        <TabsContent value="plazos">
-          <Proximamente que="Los plazos procesales con su cálculo automático" />
+        <TabsContent value="plazos" className="flex flex-col gap-4">
+          {puedeEditar(usuario.rol) && <FormularioPlazo expedienteId={e.id} jurisdiccion={e.jurisdiccion as Jurisdiccion} festivos={festivos} />}
+          <Card>
+            <CardContent className="pt-6">
+              <ListaPlazos plazos={plazos} puedeEditar={puedeEditar(usuario.rol)} />
+            </CardContent>
+          </Card>
         </TabsContent>
-        <TabsContent value="tareas">
-          <Proximamente que="Las tareas del expediente" />
+        <TabsContent value="tareas" className="flex flex-col gap-4">
+          <FormularioTarea expedienteId={e.id} personas={personas} usuarioId={usuario.id} />
+          <Card>
+            <CardContent className="pt-6">
+              <ListaTareas tareas={tareas} />
+            </CardContent>
+          </Card>
         </TabsContent>
         <TabsContent value="memoria">
           <Card>
@@ -129,14 +151,6 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
         </TabsContent>
       </Tabs>
     </section>
-  );
-}
-
-function Proximamente({ que }: { que: string }) {
-  return (
-    <Card>
-      <CardContent className="pt-6 text-sm text-muted-foreground">Disponible próximamente. {que} llegarán en la siguiente versión.</CardContent>
-    </Card>
   );
 }
 

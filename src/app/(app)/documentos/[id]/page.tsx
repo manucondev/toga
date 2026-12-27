@@ -6,7 +6,12 @@ import { EstadoLectura } from "@/components/lectura/estado-lectura";
 import { PanelRevision } from "@/components/lectura/panel-revision";
 import { limiteColgada, type PropuestaGuardada } from "@/lib/ai/extraccion/leer";
 import { datosPendientes } from "@/lib/ai/extraccion/revision";
+import { FormularioPlazo } from "@/components/plazos/formulario-plazo";
+import { festivosDelDespacho } from "@/lib/datos/agenda";
 import { obtenerDocumento } from "@/lib/datos/documentos";
+import { diaMadrid } from "@/lib/agenda/fechas";
+import { fechaLegible, type Jurisdiccion } from "@/lib/plazos/calcular";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { AVISO_SIN_VISTA_PREVIA } from "@/lib/documentos/vista-previa";
 import { fechaCorta, puedeEditar } from "@/lib/vocabulario";
@@ -15,15 +20,23 @@ function tamanoLegible(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+async function plazosCreadosDesde(documentoId: string) {
+  const supabase = await crearClienteServidor();
+  const { data } = await supabase.from("plazos").select("id, vencimiento").eq("documento_id", documentoId).limit(1);
+  return data ?? [];
+}
+
 export default async function VerDocumento({ params }: PageProps<"/documentos/[id]">) {
   const { id } = await params;
   const [{ documento: d, urlVista, urlDescarga }, usuario] = await Promise.all([obtenerDocumento(id), obtenerUsuarioActual()]);
   const cliente = d.clientes as unknown as {
     id: string; nombre: string; documento_identidad: string | null; email: string | null; telefono: string | null; direccion: string | null;
   } | null;
-  const expediente = d.expedientes as unknown as { id: string; numero: string; titulo: string; organo_judicial: string | null; numero_autos: string | null } | null;
+  const expediente = d.expedientes as unknown as { id: string; numero: string; titulo: string; organo_judicial: string | null; numero_autos: string | null; jurisdiccion: Jurisdiccion } | null;
   const propuesta = d.extraccion as PropuestaGuardada | null;
   const editor = puedeEditar(usuario.rol);
+  const plazoDetectado = propuesta?.datos.plazo ?? null;
+  const [festivos, plazosDelDocumento] = plazoDetectado && expediente ? await Promise.all([festivosDelDespacho(), plazosCreadosDesde(d.id)]) : [[], []];
   const esImagen = d.mime.startsWith("image/");
   const sinVistaPrevia = d.mime === "image/heic" && !d.ruta_vista_previa;
 
@@ -76,6 +89,35 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
             },
           }}
         />
+      )}
+
+      {plazoDetectado && expediente && (d.estado_lectura === "leido" || d.estado_lectura === "revisado") && (
+        <Card data-testid="plazo-detectado">
+          <CardHeader>
+            <CardTitle className="text-base">Plazo detectado: {plazoDetectado.descripcion}</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              La IA ha leído la duración; el vencimiento lo calcula Toga con las reglas procesales y los festivos del despacho.
+              Comprueba la fecha de notificación antes de confirmar.
+            </p>
+          </CardHeader>
+          <CardContent>
+            {plazosDelDocumento.length > 0 ? (
+              <p className="text-sm">
+                Plazo creado: vence el {fechaLegible(plazosDelDocumento[0].vencimiento)}.{" "}
+                <Link href={`/expedientes/${expediente.id}`} className="underline">Ver en el expediente</Link>
+              </p>
+            ) : editor ? (
+              <FormularioPlazo
+                expedienteId={expediente.id}
+                jurisdiccion={expediente.jurisdiccion}
+                festivos={festivos}
+                propuesta={{ documentoId: d.id, descripcion: plazoDetectado.descripcion, duracion: plazoDetectado.duracion, unidad: plazoDetectado.unidad, fechaInicio: diaMadrid(d.created_at) }}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">Un abogado o un socio puede confirmarlo y crear el plazo.</p>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       {sinVistaPrevia || !urlVista ? (

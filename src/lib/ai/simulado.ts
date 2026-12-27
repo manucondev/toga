@@ -6,7 +6,8 @@ import { ErrorProveedor, type Peticion, type Proveedor, type Respuesta } from "@
  *   · contiene «falla-una-vez»: la primera lectura de ese archivo da un error 400; la siguiente, bien;
  *   · contiene «invalida»: devuelve siempre una salida que no valida el esquema;
  *   · si no, una extracción coherente con el texto: tipo según el nombre, número de autos y la primera ficha
- *     de cliente que aparezca (para que se ejercite la restauración).
+ *     de cliente que aparezca (para que se ejercite la restauración); si el texto dice «plazo de N días», ese
+ *     plazo (CA-3.6).
  */
 
 const fallados = new Set<string>();
@@ -24,6 +25,7 @@ export function extraccionSimulada(p: Peticion): unknown {
   const texto = p.contenido.tipo === "texto" ? p.contenido.texto : "";
   const autos = /\b\d{1,5}\/\d{4}\b/.exec(texto)?.[0] ?? null;
   const cliente = /\[CLIENTE_[0-9A-F]{4}(?:_\d+)?\]/.exec(texto)?.[0] ?? null;
+  const plazo = /plazo de (\d+) d[ií]as/i.exec(texto);
   return {
     tipo_documental: tipoPorNombre(nombre),
     resumen: "Documento leído por el proveedor simulado.\nSolo para pruebas.\nNo contiene datos reales.",
@@ -33,6 +35,7 @@ export function extraccionSimulada(p: Peticion): unknown {
     organo: autos ? "Juzgado de Primera Instancia n.º 5 de Sevilla" : null,
     numero_autos: autos,
     cliente_detectado: { nombre: cliente, documento: null, email: null, telefono: null, direccion: null },
+    plazo: plazo ? { descripcion: "Plazo de prueba", duracion: Number(plazo[1]), unidad: "dias" } : null,
   };
 }
 
