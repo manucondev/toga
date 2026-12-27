@@ -128,3 +128,38 @@
     @apply font-sans;
   }
 }
+/*
+ * Capa 6 · Transiciones (CA-6.4, CA-6.5). Escala de movimiento de la skill transitions.dev
+ * (github.com/Jakubantalik/transitions.dev, _root.css), solo los tokens que se usan.
+ * Las entradas usan @starting-style: CSS puro, sin JS ni librerías. En navegadores sin soporte no se anima nada.
+ */
+:root {
+  --duration-stagger: 40ms;
+  --duration-fast: 250ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --distance-base: 8px;
+  --blur-small: 2px;
+}
+
+/*
+ * Entrada de página (receta «page side-by-side», en vertical porque la navegación no es lineal). La pone
+ * src/app/(app)/template.tsx, que se vuelve a montar en cada navegación. En reposo, transform y filter quedan en
+ * `none` y sin will-change: un filter o transform permanente crearía un bloque contenedor para lo `fixed`.
+ */
+.t-pagina {
+  transition:
+    opacity var(--duration-fast) var(--ease-smooth-out),
+    transform var(--duration-fast) var(--ease-smooth-out),
+    filter var(--duration-fast) var(--ease-smooth-out);
+}
+@starting-style {
+  .t-pagina {
+    opacity: 0;
+    transform: translateY(var(--distance-base));
+    filter: blur(var(--blur-small));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-pagina { transition: none !important; }
+}
