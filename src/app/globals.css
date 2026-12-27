@@ -160,6 +160,58 @@
   }
 }
 
+/*
+ * Aparición de lo que propone la IA (receta «texts reveal», acortada a --duration-fast para quedar por debajo de
+ * 300 ms). En una lista, `style={{ "--i": n }}` escalona cada elemento --duration-stagger.
+ */
+.t-aparece {
+  transition:
+    opacity var(--duration-fast) var(--ease-smooth-out),
+    transform var(--duration-fast) var(--ease-smooth-out),
+    filter var(--duration-fast) var(--ease-smooth-out);
+  transition-delay: calc(var(--i, 0) * var(--duration-stagger));
+}
+@starting-style {
+  .t-aparece {
+    opacity: 0;
+    transform: translateY(var(--distance-base));
+    filter: blur(var(--blur-small));
+  }
+}
+
+/*
+ * Texto de espera («Leyendo…», «Pensando…»), receta «shimmer text». La base es el color del texto, así que el
+ * contraste no cambia; la banda clara solo pasa por encima.
+ */
+.t-shimmer {
+  --shimmer-dur: 2000ms;
+  --shimmer-band: 400%;
+  --shimmer-highlight: color-mix(in oklch, var(--background) 75%, transparent);
+  position: relative;
+  display: inline-block;
+}
+.t-shimmer::before {
+  content: attr(data-text);
+  content: attr(data-text) / ""; /* que el lector de pantalla no lo lea dos veces */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, transparent 0%, transparent 40%, var(--shimmer-highlight) 50%, transparent 60%, transparent 100%);
+  background-size: var(--shimmer-band) 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: t-shimmer var(--shimmer-dur) linear infinite;
+}
+@keyframes t-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .t-pagina { transition: none !important; }
+  .t-pagina,
+  .t-aparece { transition: none !important; }
+  .t-shimmer::before { animation: none !important; display: none; }
 }

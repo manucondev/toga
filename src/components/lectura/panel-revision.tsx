@@ -52,7 +52,7 @@ function titulo(clave: ClaveDato, datos: Extraccion): string {
  */
 export function PanelRevision({ documentoId, datos, revision, pendientes, actuales, puedeEditar }: Props) {
   return (
-    <Card>
+    <Card className="t-aparece">
       <CardHeader>
         <CardTitle className="text-base">Propuesta de la IA</CardTitle>
         <p className="text-sm text-muted-foreground">

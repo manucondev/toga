@@ -32,7 +32,7 @@ export function FormularioSubida() {
 export function FormularioMapeo({ id, cabeceras, mapeo }: { id: string; cabeceras: string[]; mapeo: Mapeo }) {
   const [estado, accion, enviando] = useActionState(revisarMapeo.bind(null, id), {});
   return (
-    <form action={accion} className="flex flex-col gap-3" data-testid="mapeo">
+    <form action={accion} className="t-aparece flex flex-col gap-3" data-testid="mapeo">
       <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {(Object.entries(CAMPOS_IMPORTACION) as Array<[keyof Mapeo, string]>).map(([campo, etiqueta]) => (
           <label key={campo} className="grid grid-cols-[1fr_1fr] items-center gap-2 text-sm">

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { enviarMensaje } from "@/app/(app)/asistente/acciones";
+import { TextoEsperando } from "@/components/texto-esperando";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -55,8 +56,9 @@ export function Chat({ conversacionId, expedienteId }: { conversacionId: string 
           <AlertDescription>{aviso}</AlertDescription>
         </Alert>
       )}
-      <div>
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={enviando || !texto.trim()}>{enviando ? "Pensando…" : "Enviar"}</Button>
+        {enviando && <TextoEsperando texto="El asistente está pensando…" className="text-sm text-muted-foreground" />}
       </div>
     </form>
   );

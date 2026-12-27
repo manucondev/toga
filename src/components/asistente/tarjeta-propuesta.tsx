@@ -42,7 +42,7 @@ export function TarjetaPropuesta({ propuesta: p }: { propuesta: Propuesta }) {
     });
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3 text-sm" data-testid="propuesta">
+    <div className="t-aparece flex flex-col gap-2 rounded-lg border border-dashed p-3 text-sm" data-testid="propuesta">
       <div className="flex items-center gap-2">
         <span className="font-medium">Propuesta: {TITULO[p.tipo]}</span>
         {p.estado !== "pendiente" && <Badge variant={p.estado === "confirmada" ? "secondary" : "outline"}>{p.estado === "confirmada" ? "Confirmada" : "Descartada"}</Badge>}

@@ -1,3 +1,4 @@
+import { TextoEsperando } from "@/components/texto-esperando";
 import { Badge } from "@/components/ui/badge";
 
 export type EstadoLecturaIa = "pendiente" | "leyendo" | "leido" | "error" | "revisado";
@@ -15,5 +16,5 @@ export const TEXTO_ESTADO_LECTURA: Record<EstadoLecturaIa, string> = {
 export function EtiquetaLectura({ estado }: { estado: string }) {
   const e = (estado in TEXTO_ESTADO_LECTURA ? estado : "pendiente") as EstadoLecturaIa;
   const variante = e === "error" ? "destructive" : e === "leido" ? "default" : "secondary";
-  return <Badge variant={variante}>{TEXTO_ESTADO_LECTURA[e]}</Badge>;
+  return <Badge variant={variante}>{e === "leyendo" ? <TextoEsperando texto={TEXTO_ESTADO_LECTURA[e]} /> : TEXTO_ESTADO_LECTURA[e]}</Badge>;
 }

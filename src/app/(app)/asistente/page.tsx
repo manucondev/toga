@@ -74,7 +74,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
               e.tipo === "propuesta" ? (
                 porId.has(e.id) ? <TarjetaPropuesta key={e.id} propuesta={porId.get(e.id)!} /> : null
               ) : (
-                <div key={i} className={e.tipo === "usuario" ? "self-end rounded-lg bg-primary/10 px-3 py-2 text-sm" : "text-sm"} data-testid={`mensaje-${e.tipo}`}>
+                <div key={i} className={e.tipo === "usuario" ? "t-aparece self-end rounded-lg bg-primary/10 px-3 py-2 text-sm" : "t-aparece text-sm"} data-testid={`mensaje-${e.tipo}`}>
                   {e.tipo === "asistente" ? <TextoConEnlaces texto={e.texto} /> : <p className="whitespace-pre-line">{e.texto}</p>}
                 </div>
               ),
