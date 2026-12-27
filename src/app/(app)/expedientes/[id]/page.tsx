@@ -43,11 +43,16 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
             {e.confidencial && <Badge variant="outline">Confidencial</Badge>}
           </div>
         </div>
-        {puedeEditar(usuario.rol) && (
-          <Button asChild variant="outline" className="ml-auto">
-            <Link href={`/expedientes/${e.id}/editar`}>Editar</Link>
+        <div className="ml-auto flex gap-2">
+          <Button asChild variant="outline">
+            <Link href={`/asistente?expediente=${e.id}`}>Preguntar al asistente</Link>
           </Button>
-        )}
+          {puedeEditar(usuario.rol) && (
+            <Button asChild variant="outline">
+              <Link href={`/expedientes/${e.id}/editar`}>Editar</Link>
+            </Button>
+          )}
+        </div>
       </div>
 
       <Tabs defaultValue="datos">
@@ -145,7 +150,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           <Card>
             <CardContent className="flex flex-col gap-2 pt-6 text-sm">
               {e.memoria ? <p className="whitespace-pre-line">{e.memoria}</p> : <p className="text-muted-foreground">Sin memoria todavía.</p>}
-              <p className="text-xs text-muted-foreground">Disponible próximamente: el asistente la mantendrá al día con tu confirmación.</p>
+              <p className="text-xs text-muted-foreground">El asistente puede proponerte una memoria nueva; solo se guarda si la confirmas.</p>
             </CardContent>
           </Card>
         </TabsContent>

@@ -22,10 +22,29 @@ export type Peticion = {
 
 export type Respuesta = { salida: unknown; modelo: string; tokensEntrada: number; tokensSalida: number };
 
+/** Conversación con herramientas (asistente, capa 4), independiente del proveedor. */
+export type BloqueTexto = { tipo: "texto"; texto: string };
+export type BloqueLlamada = { tipo: "llamada"; id: string; nombre: string; entrada: unknown };
+export type BloqueResultado = { tipo: "resultado"; idLlamada: string; contenido: string; esError: boolean };
+export type MensajeChat =
+  | { rol: "usuario"; bloques: Array<BloqueTexto | BloqueResultado> }
+  | { rol: "asistente"; bloques: Array<BloqueTexto | BloqueLlamada> };
+export type DefinicionHerramienta = { nombre: string; descripcion: string; esquema: Record<string, unknown> };
+export type PeticionChat = { sistema: string; mensajes: MensajeChat[]; herramientas: DefinicionHerramienta[] };
+export type RespuestaChat = {
+  bloques: Array<BloqueTexto | BloqueLlamada>;
+  /** herramientas: el modelo espera los resultados; fin: ha terminado; corte: se quedó sin tokens u otro motivo. */
+  parada: "fin" | "herramientas" | "corte";
+  modelo: string;
+  tokensEntrada: number;
+  tokensSalida: number;
+};
+
 export interface Proveedor {
   readonly nombre: "anthropic" | "simulado";
   readonly modelo: string;
   leer(p: Peticion): Promise<Respuesta>;
+  conversar(p: PeticionChat): Promise<RespuestaChat>;
 }
 
 /** Error de un proveedor. `transitorio`: límite de peticiones, 5xx o tiempo agotado; se puede reintentar (CA-2.4). */
@@ -54,6 +73,7 @@ function proveedorSinConfigurar(): Proveedor {
     nombre: "anthropic",
     modelo: "sin-configurar",
     leer: () => Promise.reject(new ErrorConfiguracion("Falta ANTHROPIC_API_KEY en el servidor.")),
+    conversar: () => Promise.reject(new ErrorConfiguracion("Falta ANTHROPIC_API_KEY en el servidor.")),
   };
 }
 

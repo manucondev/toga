@@ -5,6 +5,7 @@ import { z } from "zod";
 import { erroresDeCampo, mensajeErrorBaseDeDatos, type EstadoFormulario } from "@/lib/esquemas/formulario";
 import { instanteMadrid } from "@/lib/agenda/fechas";
 import { esquemaPlazo, fecha, guardarPlazo, opcional } from "@/lib/plazos/guardar";
+import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /**
@@ -18,8 +19,15 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 export async function crearPlazo(_previo: EstadoFormulario, formulario: FormData): Promise<EstadoFormulario> {
   const datos = esquemaPlazo.safeParse(Object.fromEntries(formulario));
   if (!datos.success) return { errores: erroresDeCampo(datos.error) };
-  const r = await guardarPlazo(datos.data);
-  return r.ok ? { errores: {}, ok: true } : { errores: { general: r.motivo } };
+  const supabase = await crearClienteServidor();
+  const usuario = await obtenerUsuarioActual();
+  const r = await guardarPlazo(supabase, usuario.id, datos.data);
+  if (!r.ok) return { errores: { general: r.motivo } };
+  revalidatePath(`/expedientes/${datos.data.expediente_id}`);
+  if (r.documentoId) revalidatePath(`/documentos/${r.documentoId}`);
+  revalidatePath("/");
+  revalidatePath("/agenda");
+  return { errores: {}, ok: true };
 }
 
 export async function marcarPlazoCumplido(id: string, cumplido: boolean): Promise<{ ok: boolean; motivo?: string }> {

@@ -14,6 +14,7 @@ function proveedorCon(...salidas: unknown[]): Proveedor & { llamadas: number } {
       const salida = salidas[p.llamadas++];
       return { salida, modelo: "modelo-de-prueba", tokensEntrada: 10, tokensSalida: 5 };
     },
+    conversar: () => Promise.reject(new Error("no se usa en la lectura")),
   };
   return p;
 }

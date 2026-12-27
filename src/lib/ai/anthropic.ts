@@ -1,8 +1,17 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { AutoParseableOutputFormat } from "@anthropic-ai/sdk/lib/parser";
-import type { ContentBlockParam } from "@anthropic-ai/sdk/resources/messages/messages";
-import { ErrorProveedor, type Contenido, type Peticion, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
+import type { ContentBlockParam, MessageParam, Tool } from "@anthropic-ai/sdk/resources/messages/messages";
+import {
+  ErrorProveedor,
+  type Contenido,
+  type MensajeChat,
+  type Peticion,
+  type PeticionChat,
+  type Proveedor,
+  type Respuesta,
+  type RespuestaChat,
+} from "@/lib/ai/proveedor";
 
 /**
  * Único adaptador de @anthropic-ai/sdk (1.25). Contrato comprobado en los .d.ts instalados el 27-12-2026:
@@ -11,6 +20,9 @@ import { ErrorProveedor, type Contenido, type Peticion, type Proveedor, type Res
  */
 
 export const MODELO_LECTURA = "claude-haiku-5-5";
+/** Asistente (spec §7.1). */
+export const MODELO_ASISTENTE = "claude-sonnet-5-6";
+const MAX_TOKENS_ASISTENTE = 4096;
 const MAX_TOKENS = 2048;
 const TIEMPO_MAXIMO_MS = 60_000;
 
@@ -57,6 +69,22 @@ function bloques(c: Contenido): ContentBlockParam[] {
   }
 }
 
+function mensajesApi(mensajes: MensajeChat[]): MessageParam[] {
+  return mensajes.map((m): MessageParam =>
+    m.rol === "usuario"
+      ? {
+          role: "user",
+          content: m.bloques.map((b) =>
+            b.tipo === "texto" ? { type: "text" as const, text: b.texto } : { type: "tool_result" as const, tool_use_id: b.idLlamada, content: b.contenido, is_error: b.esError },
+          ),
+        }
+      : {
+          role: "assistant",
+          content: m.bloques.map((b) => (b.tipo === "texto" ? { type: "text" as const, text: b.texto } : { type: "tool_use" as const, id: b.id, name: b.nombre, input: b.entrada })),
+        },
+  );
+}
+
 /** Traduce los errores del SDK al contrato de ErrorProveedor. */
 export function traducirError(e: unknown): ErrorProveedor {
   if (e instanceof ErrorProveedor) return e;
@@ -91,6 +119,39 @@ export function crearProveedorAnthropic(opciones: { apiKey: string; fetch?: type
         const u = r.usage;
         return {
           salida: r.parsed_output,
+          modelo: r.model,
+          tokensEntrada: u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0),
+          tokensSalida: u.output_tokens,
+        };
+      } catch (e) {
+        throw traducirError(e);
+      }
+    },
+    async conversar(p: PeticionChat): Promise<RespuestaChat> {
+      // La caché de prompts cubre las herramientas y el sistema (CA-7.4): el punto de corte va en la última herramienta.
+      const tools: Tool[] = p.herramientas.map((h, i) => ({
+        name: h.nombre,
+        description: h.descripcion,
+        input_schema: h.esquema as Tool["input_schema"],
+        ...(i === p.herramientas.length - 1 ? { cache_control: { type: "ephemeral" as const } } : {}),
+      }));
+      try {
+        const r = await cliente.messages.create({
+          model: MODELO_ASISTENTE,
+          max_tokens: MAX_TOKENS_ASISTENTE,
+          system: [{ type: "text", text: p.sistema, cache_control: { type: "ephemeral" } }],
+          tools,
+          messages: mensajesApi(p.mensajes),
+        });
+        const bloques: RespuestaChat["bloques"] = [];
+        for (const b of r.content) {
+          if (b.type === "text") bloques.push({ tipo: "texto", texto: b.text });
+          else if (b.type === "tool_use") bloques.push({ tipo: "llamada", id: b.id, nombre: b.name, entrada: b.input });
+        }
+        const u = r.usage;
+        return {
+          bloques,
+          parada: r.stop_reason === "tool_use" ? "herramientas" : r.stop_reason === "end_turn" || r.stop_reason === "stop_sequence" ? "fin" : "corte",
           modelo: r.model,
           tokensEntrada: u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0),
           tokensSalida: u.output_tokens,

@@ -1,4 +1,4 @@
-import { ErrorProveedor, type Peticion, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
+import { ErrorProveedor, type Peticion, type PeticionChat, type Proveedor, type Respuesta, type RespuestaChat } from "@/lib/ai/proveedor";
 
 /**
  * Proveedor simulado para tests y e2e. Nunca en producción (lo impide elegirProveedor).
@@ -39,6 +39,31 @@ export function extraccionSimulada(p: Peticion): unknown {
   };
 }
 
+/**
+ * Asistente simulado (e2e): guion según el último mensaje.
+ *   · tras resultados de herramientas: los resume (corto);
+ *   · «busca X»: llama a buscar; «tarea: X»: propone la tarea X; «borra…»: se niega;
+ *   · si no, un saludo.
+ */
+export function conversacionSimulada(p: PeticionChat): RespuestaChat {
+  const ultimo = p.mensajes.at(-1);
+  const fin = (texto: string): RespuestaChat => ({ bloques: [{ tipo: "texto", texto }], parada: "fin", modelo: "simulado", tokensEntrada: 0, tokensSalida: 0 });
+  const llamar = (nombre: string, entrada: unknown): RespuestaChat => ({
+    bloques: [{ tipo: "llamada", id: `sim_${p.mensajes.length}`, nombre, entrada }],
+    parada: "herramientas", modelo: "simulado", tokensEntrada: 0, tokensSalida: 0,
+  });
+  if (!ultimo || ultimo.rol !== "usuario") return fin("…");
+  const resultado = ultimo.bloques.find((b) => b.tipo === "resultado");
+  if (resultado) return fin(`He consultado Toga: ${resultado.contenido.slice(0, 300)}`);
+  const texto = ultimo.bloques.find((b) => b.tipo === "texto")?.texto ?? "";
+  const busca = /busca\s+(.+)/i.exec(texto);
+  if (busca) return llamar("buscar", { texto: busca[1].trim() });
+  const tarea = /tarea:\s*(.+)/i.exec(texto);
+  if (tarea) return llamar("proponer_tarea", { titulo: tarea[1].trim() });
+  if (/borra/i.test(texto)) return fin("No puedo borrar nada desde el asistente: hazlo tú desde la pantalla correspondiente.");
+  return fin("Soy el asistente simulado de Toga.");
+}
+
 export const proveedorSimulado: Proveedor = {
   nombre: "simulado",
   modelo: "simulado",
@@ -50,5 +75,8 @@ export const proveedorSimulado: Proveedor = {
     }
     const salida = nombre.includes("invalida") ? { tipo_documental: "recurso de casación" } : extraccionSimulada(p);
     return { salida, modelo: "simulado", tokensEntrada: 0, tokensSalida: 0 };
+  },
+  async conversar(p: PeticionChat): Promise<RespuestaChat> {
+    return conversacionSimulada(p);
   },
 };

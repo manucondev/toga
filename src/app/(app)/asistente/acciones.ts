@@ -1,0 +1,78 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { hoyMadrid } from "@/lib/agenda/fechas";
+import { responder, type ContextoExpediente } from "@/lib/ai/asistente/conversar";
+import { resolverPropuesta } from "@/lib/ai/asistente/propuestas";
+import { puertosSupabase } from "@/lib/ai/asistente/servidor";
+import { elegirProveedor, type MensajeChat } from "@/lib/ai/proveedor";
+import { mapaVacio, type Mapa } from "@/lib/ai/seudonimizar";
+import { obtenerUsuarioActual } from "@/lib/datos/usuario";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+
+/**
+ * Acciones del asistente (CA-4.1 a CA-4.11). El historial lo guarda el servidor en conversaciones_ia: el
+ * navegador solo envía el texto nuevo, así no puede colar mensajes del asistente ni resultados de herramientas.
+ */
+
+const esquemaMensaje = z.object({
+  conversacionId: z.uuid().nullable(),
+  expedienteId: z.uuid().nullable(),
+  texto: z.string().trim().min(1, "Escribe tu pregunta.").max(4000, "El mensaje es demasiado largo."),
+});
+
+export type ResultadoEnvio = { ok: true; conversacionId: string; aviso?: string } | { ok: false; motivo: string };
+
+export async function enviarMensaje(entrada: { conversacionId: string | null; expedienteId: string | null; texto: string }): Promise<ResultadoEnvio> {
+  const v = esquemaMensaje.safeParse(entrada);
+  if (!v.success) return { ok: false, motivo: v.error.issues[0]?.message ?? "Mensaje no válido." };
+  const usuario = await obtenerUsuarioActual();
+  const supabase = await crearClienteServidor();
+
+  let conversacionId = v.data.conversacionId;
+  if (!conversacionId) {
+    const { data, error } = await supabase
+      .from("conversaciones_ia")
+      .insert({ expediente_id: v.data.expedienteId, titulo: v.data.texto.slice(0, 80) })
+      .select("id")
+      .single();
+    if (error || !data) return { ok: false, motivo: "No se ha podido abrir la conversación (¿ves ese expediente?)." };
+    conversacionId = data.id as string;
+  }
+  const { data: conv } = await supabase
+    .from("conversaciones_ia")
+    .select("id, expediente_id, mensajes, mapa, expedientes(numero, titulo, memoria)")
+    .eq("id", conversacionId)
+    .maybeSingle();
+  if (!conv) return { ok: false, motivo: "La conversación no existe." };
+
+  const exp = conv.expedientes as unknown as { numero: string; titulo: string; memoria: string } | null;
+  const contexto: ContextoExpediente = conv.expediente_id && exp ? { expedienteId: conv.expediente_id, numero: exp.numero, titulo: exp.titulo, memoria: exp.memoria } : null;
+  const hoy = hoyMadrid();
+  const turno = await responder({
+    proveedor: elegirProveedor(),
+    puertos: puertosSupabase(supabase, { usuarioId: usuario.id, conversacionId, expedienteId: conv.expediente_id, hoy }),
+    conversacion: { mensajes: conv.mensajes as MensajeChat[], mapa: (conv.mapa as Mapa) ?? mapaVacio(), contexto },
+    texto: v.data.texto,
+    hoy,
+  });
+  const { error } = await supabase.from("conversaciones_ia").update({ mensajes: turno.mensajes, mapa: turno.mapa }).eq("id", conversacionId);
+  if (error) return { ok: false, motivo: "No se ha podido guardar la conversación." };
+  revalidatePath("/asistente");
+  return { ok: true, conversacionId, aviso: turno.aviso };
+}
+
+export async function decidirPropuesta(id: string, decision: "confirmar" | "descartar") {
+  const v = z.object({ id: z.uuid(), decision: z.enum(["confirmar", "descartar"]) }).safeParse({ id, decision });
+  if (!v.success) return { ok: false as const, motivo: "Petición no válida." };
+  const supabase = await crearClienteServidor();
+  const usuario = await obtenerUsuarioActual();
+  const r = await resolverPropuesta(supabase, usuario.id, v.data.id, v.data.decision);
+  revalidatePath("/asistente");
+  revalidatePath("/");
+  revalidatePath("/agenda");
+  revalidatePath("/tareas");
+  if (r.ok && r.expedienteId) revalidatePath(`/expedientes/${r.expedienteId}`);
+  return r;
+}

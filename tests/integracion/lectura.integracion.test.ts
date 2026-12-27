@@ -21,6 +21,7 @@ function proveedorGuionizado(guion: Guion = ["valida"]) {
   const proveedor: Proveedor = {
     nombre: "simulado",
     modelo: "simulado",
+    conversar: () => Promise.reject(new Error("no se usa en la lectura")),
     async leer(p): Promise<Respuesta> {
       const paso = guion[Math.min(peticiones.length, guion.length - 1)];
       peticiones.push(p);

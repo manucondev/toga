@@ -71,3 +71,46 @@ describe("adaptador de Anthropic", () => {
     await expect(mala).rejects.toMatchObject({ transitorio: false, estado: 400 });
   });
 });
+
+describe("adaptador de Anthropic: conversar (capa 4)", () => {
+  const herramientas = [{ nombre: "buscar", descripcion: "Busca.", esquema: { type: "object", properties: { texto: { type: "string" } }, required: ["texto"] } }];
+
+  it("traduce_herramientas_y_mensajes_y_la_llamada_de_vuelta", async () => {
+    const f = fetchFalso([
+      () =>
+        Response.json({
+          id: "msg_1", type: "message", role: "assistant", model: "claude-sonnet-5-6",
+          content: [{ type: "text", text: "Busco." }, { type: "tool_use", id: "toolu_1", name: "buscar", input: { texto: "[CLIENTE_1A2B]" } }],
+          stop_reason: "tool_use", stop_sequence: null,
+          usage: { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+        }),
+    ]);
+    const r = await crearProveedorAnthropic({ apiKey: "clave-de-prueba", fetch: f.fetch }).conversar({
+      sistema: "Eres el asistente.",
+      herramientas,
+      mensajes: [
+        { rol: "usuario", bloques: [{ tipo: "texto", texto: "Hola" }] },
+        { rol: "asistente", bloques: [{ tipo: "llamada", id: "toolu_0", nombre: "buscar", entrada: { texto: "x" } }] },
+        { rol: "usuario", bloques: [{ tipo: "resultado", idLlamada: "toolu_0", contenido: "[]", esError: true }] },
+      ],
+    });
+    const cuerpo = f.peticiones[0].cuerpo;
+    expect(cuerpo.model).toBe("claude-sonnet-5-6");
+    expect(cuerpo.tools).toEqual([{ name: "buscar", description: "Busca.", input_schema: herramientas[0].esquema, cache_control: { type: "ephemeral" } }]);
+    expect(cuerpo.messages).toEqual([
+      { role: "user", content: [{ type: "text", text: "Hola" }] },
+      { role: "assistant", content: [{ type: "tool_use", id: "toolu_0", name: "buscar", input: { texto: "x" } }] },
+      { role: "user", content: [{ type: "tool_result", tool_use_id: "toolu_0", content: "[]", is_error: true }] },
+    ]);
+    expect(r).toEqual({
+      bloques: [{ tipo: "texto", texto: "Busco." }, { tipo: "llamada", id: "toolu_1", nombre: "buscar", entrada: { texto: "[CLIENTE_1A2B]" } }],
+      parada: "herramientas", modelo: "claude-sonnet-5-6", tokensEntrada: 10, tokensSalida: 5,
+    });
+  });
+
+  it("error_del_api_se_traduce", async () => {
+    const f = fetchFalso([() => Response.json({ type: "error", error: { type: "overloaded_error", message: "Overloaded" } }, { status: 529 })]);
+    await expect(crearProveedorAnthropic({ apiKey: "k", fetch: f.fetch }).conversar({ sistema: "s", herramientas, mensajes: [{ rol: "usuario", bloques: [{ tipo: "texto", texto: "a" }] }] }))
+      .rejects.toMatchObject({ transitorio: true, estado: 529 });
+  });
+});

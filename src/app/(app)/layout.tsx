@@ -19,6 +19,8 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
             <Link href="/expedientes" className="hover:underline">Expedientes</Link>
             <Link href="/agenda" className="hover:underline">Agenda</Link>
             <Link href="/tareas" className="hover:underline">Mis tareas</Link>
+            <Link href="/asistente" className="hover:underline">Asistente</Link>
+            {usuario.rol === "socio" && <Link href="/actividad-ia" className="hover:underline">Actividad de la IA</Link>}
           </nav>
           <PaletaBusqueda />
           <div className="ml-auto flex items-center gap-3 text-sm">
