@@ -4,6 +4,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
+import { hoyMadrid } from "@/lib/agenda/fechas";
 import { responder } from "@/lib/ai/asistente/conversar";
 import { resolverPropuesta } from "@/lib/ai/asistente/propuestas";
 import { puertosSupabase } from "@/lib/ai/asistente/servidor";
@@ -18,7 +19,7 @@ let normal: string;
 let reservado: string;
 let documentoReservado: string;
 const SECRETO = "Acuerdo reservado con la aseguradora por 90.000 euros";
-const HOY = "2026-12-28";
+const HOY = hoyMadrid();
 
 async function conversacion(cliente: SupabaseClient, expedienteId: string | null = null) {
   const { data, error } = await cliente.from("conversaciones_ia").insert({ expediente_id: expedienteId }).select("id").single();

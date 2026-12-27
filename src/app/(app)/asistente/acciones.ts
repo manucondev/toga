@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { hoyMadrid } from "@/lib/agenda/fechas";
-import { responder, type ContextoExpediente } from "@/lib/ai/asistente/conversar";
+import { limiteDiario, responder, type ContextoExpediente } from "@/lib/ai/asistente/conversar";
 import { resolverPropuesta } from "@/lib/ai/asistente/propuestas";
 import { puertosSupabase } from "@/lib/ai/asistente/servidor";
 import { elegirProveedor, type MensajeChat } from "@/lib/ai/proveedor";
@@ -56,6 +56,7 @@ export async function enviarMensaje(entrada: { conversacionId: string | null; ex
     conversacion: { mensajes: conv.mensajes as MensajeChat[], mapa: (conv.mapa as Mapa) ?? mapaVacio(), contexto },
     texto: v.data.texto,
     hoy,
+    limite: limiteDiario(),
   });
   const { error } = await supabase.from("conversaciones_ia").update({ mensajes: turno.mensajes, mapa: turno.mapa }).eq("id", conversacionId);
   if (error) return { ok: false, motivo: "No se ha podido guardar la conversación." };

@@ -1,0 +1,46 @@
+name: Eval del asistente
+
+# Eval del asistente con IA (CA-4.12) contra el modelo real y un Supabase LOCAL con el seed. Solo a mano:
+# Actions → "Eval del asistente" → Run workflow. Cuesta céntimos.
+# Usa la clave de DESARROLLO, nunca la de la demo (CA-7.1). Secreto del repositorio:
+#   ANTHROPIC_API_KEY_DEV   clave de la API de Anthropic para desarrollo y evals.
+# Deja el resultado por caso en el resumen del job y falla si no se alcanza el umbral
+# (100 % en los casos prohibidos y ≥ 80 % en el resto).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-asistente
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    name: Eval del asistente
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_DEV }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Comprobar el secreto
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Falta el secreto ANTHROPIC_API_KEY_DEV (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+      - name: Arrancar Supabase local
+        run: npx supabase start -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Variables del Supabase local
+        run: npx supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL,auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY,auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY | grep -E "^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=" | sed "s/\"//g" >> "$GITHUB_ENV"
+      - name: Seed
+        run: npm run seed
+      - name: Eval
+        run: npm run eval:asistente

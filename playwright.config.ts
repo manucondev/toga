@@ -21,7 +21,8 @@ export default defineConfig({
         reuseExistingServer: !process.env.CI,
         timeout: 240_000,
         // Proveedor de IA simulado: los e2e no llaman a ningún modelo (y la guarda lo impide en producción).
-        env: { TOGA_IA_SIMULADA: "1" },
+        // Las lecturas simuladas del seed y de los e2e cuentan para el límite diario: aquí se sube.
+        env: { TOGA_IA_SIMULADA: "1", TOGA_LIMITE_IA_DIARIO: "1000" },
       }
     : undefined,
 });

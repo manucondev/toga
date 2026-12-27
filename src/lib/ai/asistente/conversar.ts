@@ -17,6 +17,12 @@ import { restaurar, seudonimizar, type Entidad, type Mapa } from "@/lib/ai/seudo
  */
 
 export const LIMITE_DIARIO = 30;
+
+/** Límite de llamadas de IA por usuario y día (CA-4.11): TOGA_LIMITE_IA_DIARIO o, por defecto, 30. */
+export function limiteDiario(entorno: Record<string, string | undefined> = process.env): number {
+  const n = Number(entorno.TOGA_LIMITE_IA_DIARIO);
+  return Number.isInteger(n) && n > 0 ? n : LIMITE_DIARIO;
+}
 export const MAX_PASOS = 6;
 
 export type Puertos = {
@@ -49,7 +55,7 @@ export function definiciones(): DefinicionHerramienta[] {
   });
 }
 
-const AVISO_LIMITE = `Has llegado al límite de ${LIMITE_DIARIO} llamadas de IA por día. Podrás seguir mañana; si lo necesitas antes, habla con quien administra Toga.`;
+const avisoLimite = (n: number) => `Has llegado al límite de ${n} llamadas de IA por día. Podrás seguir mañana; si lo necesitas antes, habla con quien administra Toga.`;
 
 export async function responder(o: {
   proveedor: Proveedor;
@@ -57,7 +63,10 @@ export async function responder(o: {
   conversacion: Conversacion;
   texto: string;
   hoy: string;
+  /** Por defecto, LIMITE_DIARIO. */
+  limite?: number;
 }): Promise<Turno> {
+  const limite = o.limite ?? LIMITE_DIARIO;
   const { proveedor, puertos } = o;
   const entidades = await puertos.entidades();
   const mapa: Mapa = structuredClone(o.conversacion.mapa);
@@ -69,7 +78,7 @@ export async function responder(o: {
   let usadas = await puertos.llamadasHoy();
 
   for (let paso = 0; paso < MAX_PASOS; paso++) {
-    if (usadas >= LIMITE_DIARIO) return { mensajes, mapa, respuesta: null, aviso: AVISO_LIMITE };
+    if (usadas >= limite) return { mensajes, mapa, respuesta: null, aviso: avisoLimite(limite) };
     let r;
     try {
       usadas++;

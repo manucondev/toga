@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LIMITE_DIARIO, responder, type Puertos } from "@/lib/ai/asistente/conversar";
+import { LIMITE_DIARIO, limiteDiario, responder, type Puertos } from "@/lib/ai/asistente/conversar";
 import type { PeticionChat, Proveedor, RespuestaChat } from "@/lib/ai/proveedor";
 import { mapaVacio, type Entidad } from "@/lib/ai/seudonimizar";
 
@@ -112,6 +112,18 @@ describe("límites (CA-4.11)", () => {
     const r = await responder({ proveedor, puertos: p, conversacion: conversacionNueva(), texto: "Hola", hoy: "2026-12-27" });
     expect(peticiones).toHaveLength(1);
     expect(r.aviso).toMatch(/límite/);
+  });
+
+  it("el_limite_es_configurable", async () => {
+    expect(limiteDiario({})).toBe(30);
+    expect(limiteDiario({ TOGA_LIMITE_IA_DIARIO: "5" })).toBe(5);
+    expect(limiteDiario({ TOGA_LIMITE_IA_DIARIO: "-1" })).toBe(30);
+    expect(limiteDiario({ TOGA_LIMITE_IA_DIARIO: "muchas" })).toBe(30);
+    const { proveedor, peticiones } = proveedorGuion([() => [{ tipo: "texto", texto: "no debería llegar" }]]);
+    const { p } = puertos({ llamadasHoy: 5 });
+    const r = await responder({ proveedor, puertos: p, conversacion: conversacionNueva(), texto: "Hola", hoy: "2026-12-27", limite: 5 });
+    expect(peticiones).toHaveLength(0);
+    expect(r.aviso).toMatch(/límite de 5/);
   });
 
   it("bucle_acotado_por_mensaje", async () => {
