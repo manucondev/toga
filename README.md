@@ -37,7 +37,7 @@ Se construyó por capas desplegables; cada una se cerró con tests, CI en verde 
 | 3 · Plazos y agenda | Calculador de plazos procesales con festivos y agosto inhábil, explicación visible del cómputo, agenda, tareas, panel de inicio y exportación `.ics`. La IA propone el plazo que detecta en una notificación |
 | 4 · Asistente | Chat sobre el despacho con herramientas de lectura y de propuesta (anotación, plazo, tarea, borrador, memoria). Nunca borra ni envía: todo lo que cambia datos es una propuesta que se confirma |
 | 5 · Importar y MCP | Importación de la exportación de otro programa (CSV/Excel) con mapeo propuesto por la IA, normalización en Python e informe de duplicados antes de importar. Servidor MCP para usar Toga desde Claude con un token personal |
-| 6 · Acabado | Transiciones cortas al navegar, al aparecer las propuestas de la IA y en los estados de espera (skill [transitions.dev](https://github.com/Jakubantalik/transitions.dev), CSS puro, respeta «reducir movimiento»), menú usable a 375 px y corrección de la fuente |
+| 6 · Acabado | Transiciones cortas al navegar, al aparecer las propuestas de la IA y en los estados de espera (skill [transitions.dev](https://github.com/Jakubantalik/transitions.dev), CSS puro, respeta «reducir movimiento»), menú usable a 375 px, corrección de la fuente y tres escritos en Word (hoja de encargo, personación y suspensión de vista) rellenos con los datos del expediente, en la pestaña «Escritos» |
 
 ## Arquitectura
 
@@ -121,7 +121,8 @@ Lo que no se hizo exactamente como dice la spec, y por qué. El detalle está en
   una página propia. Archivos de importación de hasta 900 KB (límite de las Server Actions). El MCP firma JWT con
   el secreto JWT de Supabase, que es tan sensible como la clave de servicio; solo vive en el servidor y solo
   firma el rol `authenticated` del dueño del token.
-- **Capa 6.** Sin las tres plantillas de Word (CA-6.1) ni la papelera (CA-6.3, opcional), por tiempo. Las lecturas
+- **Capa 6.** Sin la papelera (CA-6.3, opcional), por tiempo. Los escritos en Word son borradores: lo que el
+  expediente no guarda (nº de colegiado, procurador, honorarios, causa de la suspensión) sale como hueco resaltado. Las lecturas
   de los documentos del seed se registran con origen «seed» y no gastan el límite diario del abogado de demo.
 
 ## Cómo está hecho (herramientas de IA)
@@ -160,7 +161,7 @@ lanzan igual: **"Eval de extracción"** y **"Eval del asistente"**.
 
 ## Qué mejoraría con más tiempo
 
-- Las plantillas de Word rellenas con los datos del expediente (CA-6.1) y la papelera de 30 días.
+- La papelera de 30 días, y guardar en el perfil el nº de colegiado para que los escritos lo rellenen.
 - Un límite de acceso propio por IP real y un límite diario atómico (una función en la base de datos).
 - OAuth para el MCP en lugar de tokens personales, y no depender del secreto JWT de Supabase.
 - Detectar nombres de personas que no están en Toga antes de enviar texto al modelo (un NER local), y
