@@ -7,12 +7,12 @@ export const metadata: Metadata = { title: "Acceso · Toga" };
 export default function PaginaLogin() {
   return (
     <main className="flex flex-1 items-center justify-center bg-muted/40 p-6">
-      <Card className="w-full max-w-sm">
+      <Card className="t-aparece w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl">Toga</CardTitle>
-          <CardDescription>Accede con tu email y contraseña del despacho.</CardDescription>
+          <CardTitle className="t-aparece text-2xl" style={{ "--i": 1 } as React.CSSProperties}>Toga</CardTitle>
+          <CardDescription className="t-aparece" style={{ "--i": 2 } as React.CSSProperties}>Accede con tu email y contraseña del despacho.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="t-aparece" style={{ "--i": 3 } as React.CSSProperties}>
           <FormularioLogin />
         </CardContent>
       </Card>
