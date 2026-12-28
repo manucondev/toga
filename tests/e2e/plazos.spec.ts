@@ -45,15 +45,15 @@ test("plazo_propuesto_por_la_ia (CA-3.6)", async ({ page }) => {
 
 test("becaria_crea_tarea_y_la_ve_en_el_panel (CA-3.8, CA-3.9)", async ({ page }) => {
   await entrarComo(page, "becaria");
-  await expect(page.getByTestId("plazos-7-dias")).toBeVisible();
+  await expect(page.getByTestId("hoy")).toBeVisible();
   await expect(page.getByTestId("ultimos-expedientes")).toBeVisible();
   await page.getByRole("link", { name: "Mis tareas" }).click();
   const titulo = `Tarea e2e ${Date.now()}`;
   await page.getByLabel("Tarea", { exact: true }).fill(titulo);
   await page.getByRole("button", { name: "Añadir tarea" }).click();
   await expect(page.getByTestId("tarea").filter({ hasText: titulo })).toBeVisible();
-  await page.getByRole("link", { name: "Panel" }).click();
-  await expect(page.getByTestId("mis-tareas")).toContainText(titulo);
+  await page.getByRole("link", { name: "Hoy", exact: true }).click();
+  await expect(page.getByTestId("hoy")).toContainText(titulo);
 });
 
 test("agenda_semana_mes_e_ics (CA-3.7)", async ({ page }) => {

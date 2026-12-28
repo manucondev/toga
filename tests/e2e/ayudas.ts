@@ -11,5 +11,5 @@ export async function entrarComo(page: Page, clave: ClaveUsuarioDemo) {
   await page.getByLabel("Email").fill(u.email);
   await page.getByLabel("Contraseña").fill(PASSWORD_DEMO);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByRole("heading", { name: "Panel" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hoy", exact: true })).toBeVisible();
 }
