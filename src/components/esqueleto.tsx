@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  * los datos (títulos, etiquetas, cabeceras de tabla, pestañas), para que la carga se parezca a lo que viene.
  */
 export function Esqueleto({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("t-esqueleto rounded-md bg-bloque-hondo", className)} />;
+  return <div aria-hidden className={cn("t-esqueleto rounded-md bg-[var(--esqueleto)]", className)} />;
 }
 
 /** Contenedor común: anuncia la carga a los lectores de pantalla y oculta lo de dentro. */

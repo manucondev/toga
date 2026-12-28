@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 // Tres neutros cálidos de la paleta: distinguen a las personas sin competir con el naranja ni con el rojo.
-const TONOS = ["bg-pizarra", "bg-[#6f6a62]", "bg-[#9a958c]"];
+const TONOS = ["bg-pizarra", "bg-[#6f6a62]", "bg-[#7a746b]"]; // el blanco, a 4,6:1 sobre el más claro
 
 export function iniciales(nombre: string) {
   return nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p.charAt(0)).join("").toUpperCase();

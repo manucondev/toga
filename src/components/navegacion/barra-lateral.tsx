@@ -211,7 +211,7 @@ export function BarraLateral({
   }
   return (
     <>
-      <aside data-plegada={plegada || undefined} className="group/lateral sticky top-0 hidden h-dvh shrink-0 md:flex">
+      <aside data-plegada={plegada || undefined} className="group/lateral vidrio sticky top-3 my-3 mr-3 ml-3 hidden h-[calc(100dvh-1.5rem)] shrink-0 rounded-[24px] md:flex">
         <Carril rol={usuario.rol} pie={pie} plegada={plegada} alternar={alternar} />
         {/* Sin animar el ancho (recalcula el layout en cada fotograma): el árbol aparece con opacidad. */}
         {!plegada && <Arbol usuario={usuario} recientes={recientes} pie={pie} />}

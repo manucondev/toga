@@ -38,10 +38,11 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
   );
 
   return (
-    // El panel blanco flota sobre el marco cálido; en móvil ocupa toda la pantalla.
-    <div className="flex min-h-full flex-1 bg-marco">
+    // Propuesta «cristal»: el menú y el panel de contenido son vidrio esmerilado sobre la estancia (globals.css).
+    // En móvil el panel ocupa toda la pantalla, sin desenfoque.
+    <div className="cristal flex min-h-full flex-1">
       <BarraLateral usuario={usuario} plegadaInicial={plegada} pie={pie} recientes={recientes} />
-      <div className="flex min-w-0 flex-1 flex-col bg-background md:my-3 md:mr-3 md:rounded-[22px] md:shadow-[0_1px_3px_rgba(60,45,30,0.05)]">
+      <div className="vidrio relative flex min-w-0 flex-1 flex-col md:my-3 md:mr-3 md:rounded-[24px]">
         <Cabecera>
           <CajonMovil usuario={usuario} pie={pie} />
           <Link href="/" className="text-lg font-semibold tracking-[-0.02em] md:hidden">Toga</Link>

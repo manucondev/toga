@@ -10,7 +10,12 @@
   --font-sans: -apple-system, BlinkMacSystemFont, var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
-  --font-cifra: var(--font-barlow), var(--font-geist-sans), sans-serif;
+  --font-cifra: var(--font-newsreader), Georgia, serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --color-granate: var(--granate);
+  --color-granate-hondo: var(--granate-hondo);
+  --color-granate-suave: var(--granate-suave);
+  --color-denso: var(--denso);
   --color-marco: var(--marco);
   --color-bloque: var(--bloque);
   --color-bloque-hondo: var(--bloque-hondo);
@@ -87,8 +92,13 @@
   --segunda: #62666d; /* 5,8:1 sobre blanco y 4,9:1 sobre el marco (V-7) */
   --tercera: #6b6f75; /* 5,1:1 sobre blanco y 4,6:1 sobre el bloque; sobre el marco se usa --segunda (V-7) */
   --separador: #ebe7e1;
-  --naranja: #c4500a;
-  --naranja-suave: #fdeadb;
+  /* Propuesta «cristal»: un granate hondo sustituye al naranja como único acento (11:1 sobre blanco). El nombre
+     --naranja queda como alias para que todo lo que ya lo usa (pestañas, enlaces, botones) tome el granate. */
+  --granate: #6f1d2f;
+  --granate-hondo: #561524;
+  --granate-suave: #f3e3e6;
+  --naranja: var(--granate);
+  --naranja-suave: var(--granate-suave);
   --oro: #d9b56a;
   --rojo: #d1242f;
   --rojo-suave: #fdecec;
@@ -168,13 +178,164 @@
   .cifras {
     font-variant-numeric: tabular-nums;
   }
-  /* Cifras grandes (recuentos, cuenta atrás) en condensada, como las portadas de Derecho Virtual. Solo cifras. */
+  /* Cifras grandes (recuentos, cuenta atrás) en la serifa de titulares, de tamaño óptico grande. Solo cifras. */
   .cifra-grande {
     font-family: var(--font-cifra);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-optical-sizing: auto;
     line-height: 0.9;
-    letter-spacing: 0.005em;
+    letter-spacing: -0.02em;
+  }
+}
+
+/*
+ * Propuesta «cristal» (28-12-2026, pendiente del OK de Manuel). Vidrio esmerilado blanco sobre una estancia cálida
+ * desenfocada, hecha solo con CSS (sin foto): luz de ventana arriba a la derecha, madera abajo, una planta y una
+ * lámpara. Es una aproximación web del vidrio esmerilado, no el «Liquid Glass» de Apple.
+ *
+ * Tres grados de vidrio, de más a menos transparente:
+ *   - panel: el menú lateral y el panel de contenido; el único con backdrop-filter (va en un ::before, para que el
+ *     panel no se convierta en el bloque contenedor de lo que es `position: fixed` dentro: avisos, zona de soltar).
+ *   - tarjeta (--bloque): las tarjetas dentro del panel. Sin desenfoque propio: el panel ya desenfoca el fondo.
+ *   - denso (--denso): formularios, tablas y el calculador de plazos, casi opacos para leer de seguido.
+ * El contraste se mide sobre la captura real (tests/e2e/cristal.spec.ts), no se supone.
+ *
+ * En el móvil (< 768 px) no hay desenfoque: el vidrio es más opaco. Igual sin soporte de backdrop-filter y con
+ * «reducir transparencia», que además quita la estancia y deja un fondo liso.
+ */
+:root {
+  --denso: var(--bloque);
+  --esqueleto: #ece7e1;
+}
+.cristal {
+  --vidrio-panel: rgb(255 252 248 / 0.56);
+  --vidrio-desenfoque: 30px;
+  --vidrio-borde: rgb(255 255 255 / 0.72);
+  --vidrio-sombra:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    0 1px 2px rgb(64 36 18 / 0.06),
+    0 30px 70px -28px rgb(64 36 18 / 0.32);
+  --vidrio-sombra-tarjeta:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(64 36 18 / 0.04),
+    0 18px 40px -24px rgb(64 36 18 / 0.28);
+  --bloque: rgb(255 255 255 / 0.6);
+  --bloque-hondo: rgb(255 255 255 / 0.82);
+  --denso: rgb(255 255 255 / 0.88);
+  --separador: rgb(70 48 30 / 0.11);
+  --background: rgb(255 255 255 / 0.78);
+  --marco: transparent;
+  --sidebar: transparent;
+  --sidebar-accent: rgb(255 255 255 / 0.7);
+  --esqueleto: rgb(70 48 30 / 0.08);
+  /* Texto secundario un punto más oscuro: sobre vidrio el fondo puede ser madera, no blanco. */
+  --segunda: #4f535a;
+  --tercera: #565a61;
+  /* Los derivados se resuelven donde se declaran (:root): hay que volver a declararlos aquí para que tomen el vidrio. */
+  --card: var(--bloque);
+  --muted: var(--bloque);
+  --secondary: var(--bloque);
+  --accent: var(--bloque-hondo);
+  --border: var(--separador);
+  --muted-foreground: var(--segunda);
+  --sidebar-border: var(--separador);
+  --papel: var(--bloque);
+  --papel-hondo: var(--bloque-hondo);
+  --hoja: var(--bloque);
+  --linea: var(--separador);
+  --linea-suave: var(--separador);
+  --lapiz: var(--segunda);
+}
+/* La estancia: fija detrás de toda la app. Degradados de bordes muy suaves, que ya se leen desenfocados. */
+.cristal::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    /* grano muy fino: evita las bandas de los degradados grandes */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    /* luz de la ventana, en dos hojas */
+    radial-gradient(28% 46% at 70% 14%, rgb(255 251 242 / 0.95), rgb(255 246 230 / 0) 100%),
+    radial-gradient(24% 42% at 88% 18%, rgb(255 250 240 / 0.9), rgb(255 246 230 / 0) 100%),
+    /* lámpara cálida */
+    radial-gradient(18% 24% at 30% 22%, rgb(255 200 130 / 0.55), rgb(255 200 130 / 0) 100%),
+    /* planta */
+    radial-gradient(13% 30% at 6% 58%, rgb(58 70 44 / 0.7), rgb(58 70 44 / 0) 100%),
+    radial-gradient(9% 18% at 13% 48%, rgb(84 96 58 / 0.5), rgb(84 96 58 / 0) 100%),
+    /* estantería de madera a la izquierda */
+    linear-gradient(90deg, rgb(96 60 36 / 0.75) 0%, rgb(120 80 50 / 0.35) 16%, rgb(120 80 50 / 0) 34%),
+    /* mesa y suelo de madera */
+    linear-gradient(0deg, rgb(110 70 40 / 0.9) 0%, rgb(160 112 70 / 0.65) 16%, rgb(190 150 108 / 0) 44%),
+    /* pared */
+    linear-gradient(160deg, #efe5d8 0%, #e2d1bc 40%, #c9a985 75%, #a77b55 100%);
+  background-size: 160px 160px, auto, auto, auto, auto, auto, auto, auto, auto;
+}
+/* Paneles de vidrio: el menú lateral y el panel de contenido. El vidrio va en ::before (ver arriba). */
+.vidrio {
+  isolation: isolate;
+}
+.vidrio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid var(--vidrio-borde);
+  background: var(--vidrio-panel);
+  box-shadow: var(--vidrio-sombra);
+  -webkit-backdrop-filter: blur(var(--vidrio-desenfoque)) saturate(1.35);
+  backdrop-filter: blur(var(--vidrio-desenfoque)) saturate(1.35);
+}
+/* Tarjetas sobre el panel: borde de luz y sombra amplia y suave. */
+.cristal .tarjeta {
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: var(--vidrio-sombra-tarjeta);
+}
+/* Titulares de pantalla en serifa. */
+.cristal h1 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  font-optical-sizing: auto;
+}
+.cristal ::selection {
+  background: color-mix(in oklch, var(--granate) 22%, transparent);
+}
+
+@media (max-width: 767px) {
+  .cristal {
+    --vidrio-panel: rgb(255 252 248 / 0.84);
+    --vidrio-desenfoque: 0px;
+    --background: rgb(255 255 255 / 0.84);
+  }
+  .vidrio::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cristal {
+    --vidrio-panel: rgb(255 252 248 / 0.92);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .cristal {
+    --vidrio-panel: #fdfbf8;
+    --bloque: #f6f3ef;
+    --bloque-hondo: #ece7e1;
+    --denso: #f6f3ef;
+    --background: #ffffff;
+  }
+  .cristal::before {
+    background: #efebe6;
+  }
+  .vidrio::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 /*
@@ -569,4 +730,12 @@ input[type="file"]::file-selector-button {
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
+}
+
+/* El carril desplegado tapa el árbol: en cristal, un vidrio casi opaco para que no se lean los dos a la vez. */
+.cristal .carril-fondo {
+  border-radius: 24px;
+  background: rgb(253 250 246 / 0.95);
+  -webkit-backdrop-filter: blur(var(--vidrio-desenfoque));
+  backdrop-filter: blur(var(--vidrio-desenfoque));
 }
