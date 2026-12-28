@@ -41,10 +41,10 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-3xl leading-tight">Agenda</h1>
+        <h1 className="text-[30px] leading-[1.15]">Agenda</h1>
         <div className="ml-auto flex flex-wrap gap-2">
-          <Button asChild variant={vista === "semana" ? "default" : "outline"} size="sm"><Link href={`/agenda?vista=semana&fecha=${ref}`}>Semana</Link></Button>
-          <Button asChild variant={vista === "mes" ? "default" : "outline"} size="sm"><Link href={`/agenda?vista=mes&fecha=${ref}`}>Mes</Link></Button>
+          <Button asChild variant={vista === "semana" ? "default" : "outline"} size="sm" className={vista === "semana" ? "bg-tinta hover:bg-tinta/90" : undefined}><Link href={`/agenda?vista=semana&fecha=${ref}`}>Semana</Link></Button>
+          <Button asChild variant={vista === "mes" ? "default" : "outline"} size="sm" className={vista === "mes" ? "bg-tinta hover:bg-tinta/90" : undefined}><Link href={`/agenda?vista=mes&fecha=${ref}`}>Mes</Link></Button>
           <Button asChild variant="outline" size="sm"><a href="/agenda/exportar" download>Exportar a calendario (.ics)</a></Button>
         </div>
       </div>
@@ -52,13 +52,13 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
         <Button asChild variant="ghost" size="sm"><Link href={`/agenda?vista=${vista}&fecha=${anterior}`} aria-label="Anterior">←</Link></Button>
         <span className="font-medium capitalize" data-testid="titulo-agenda">{titulo}</span>
         <Button asChild variant="ghost" size="sm"><Link href={`/agenda?vista=${vista}&fecha=${siguiente}`} aria-label="Siguiente">→</Link></Button>
-        {ref !== hoy && <Link href={`/agenda?vista=${vista}`} className="underline">Hoy</Link>}
+        {ref !== hoy && <Link href={`/agenda?vista=${vista}`} className="font-medium text-naranja hover:underline">Hoy</Link>}
       </div>
 
       {vista === "semana" ? (
         <div className="flex flex-col gap-2">
           {dias.map((d) => (
-            <Card key={d} className={d === hoy ? "border-primary" : undefined}>
+            <Card key={d} className={d === hoy ? "bg-background ring-[1.5px] ring-naranja" : undefined}>
               <CardContent className="flex flex-col gap-1 py-3 text-sm">
                 <p className="font-medium capitalize">
                   {new Date(`${d}T12:00:00Z`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
@@ -70,10 +70,10 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border bg-border text-xs">
-          {DIAS_SEMANA.map((d) => <div key={d} className="bg-muted p-1 text-center font-medium">{d}</div>)}
+        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-2xl bg-border text-xs ring-1 ring-border">
+          {DIAS_SEMANA.map((d) => <div key={d} className="bg-bloque p-1.5 text-center font-medium text-muted-foreground">{d}</div>)}
           {dias.map((d) => (
-            <div key={d} className={`min-h-24 bg-background p-1 ${d.slice(0, 7) !== ref.slice(0, 7) ? "opacity-50" : ""} ${d === hoy ? "ring-2 ring-primary ring-inset" : ""}`}>
+            <div key={d} className={`min-h-24 bg-background p-1 ${d.slice(0, 7) !== ref.slice(0, 7) ? "opacity-50" : ""} ${d === hoy ? "ring-[1.5px] ring-naranja ring-inset" : ""}`}>
               <p className={festivo.has(d) ? "text-destructive" : "text-muted-foreground"} title={festivo.get(d)}>{Number(d.slice(8))}</p>
               <ListaDia entradas={porDia.get(d) ?? []} compacta />
             </div>
@@ -83,7 +83,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
 
       {puedeEditar(usuario.rol) && (
         <div className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">Añadir señalamiento o cita</h2>
+          <h2 className="text-[17px]">Añadir señalamiento o cita</h2>
           <FormularioEvento />
         </div>
       )}
@@ -98,15 +98,15 @@ function ListaDia({ entradas, compacta = false }: { entradas: Entrada[]; compact
       {orden.map((e) => {
         const contenido = (
           <>
-            {!compacta && <Badge variant={e.tipo === "plazo" ? "destructive" : "secondary"} className="mr-2">{ETIQUETA[e.tipo]}</Badge>}
+            {!compacta && <Badge variant={e.tipo === "plazo" ? "default" : "secondary"} className="mr-2">{ETIQUETA[e.tipo]}</Badge>}
             {e.hora && <span className="mr-1 tabular-nums">{e.hora}</span>}
-            {compacta && e.tipo === "plazo" && <span className="font-medium text-destructive">Vence: </span>}
+            {compacta && e.tipo === "plazo" && <span className="font-semibold">Vence: </span>}
             {e.texto}
           </>
         );
         return (
           <li key={e.clave} className={compacta ? "truncate" : undefined} title={compacta ? `${ETIQUETA[e.tipo]}: ${e.texto}` : undefined} data-testid="entrada-agenda">
-            {e.href ? <Link href={e.href} className="hover:underline">{contenido}</Link> : contenido}
+            {e.href ? <Link href={e.href} className="hover:text-naranja">{contenido}</Link> : contenido}
           </li>
         );
       })}

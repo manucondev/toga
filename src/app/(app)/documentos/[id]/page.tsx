@@ -45,11 +45,11 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl leading-tight break-all">{d.nombre}</h1>
+          <h1 className="text-[30px] leading-[1.15] break-all">{d.nombre}</h1>
           <p className="text-sm text-muted-foreground">
-            {cliente && <Link href={`/clientes/${cliente.id}`} className="underline">{cliente.nombre}</Link>}
+            {cliente && <Link href={`/clientes/${cliente.id}`} className="text-naranja hover:underline">{cliente.nombre}</Link>}
             {expediente && (
-              <> · <Link href={`/expedientes/${expediente.id}`} className="underline">{expediente.numero} · {expediente.titulo}</Link></>
+              <> · <Link href={`/expedientes/${expediente.id}`} className="text-naranja hover:underline">{expediente.numero} · {expediente.titulo}</Link></>
             )}
             {" · "}{tamanoLegible(d.tamano)} · subido el {fechaCorta(d.created_at)}
           </p>
@@ -105,7 +105,7 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
             {plazosDelDocumento.length > 0 ? (
               <p className="text-sm">
                 Plazo creado: vence el {fechaLegible(plazosDelDocumento[0].vencimiento)}.{" "}
-                <Link href={`/expedientes/${expediente.id}`} className="underline">Ver en el expediente</Link>
+                <Link href={`/expedientes/${expediente.id}`} className="text-naranja hover:underline">Ver en el expediente</Link>
               </p>
             ) : editor ? (
               <FormularioPlazo
@@ -127,9 +127,9 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
         </Alert>
       ) : esImagen ? (
         // eslint-disable-next-line @next/next/no-img-element -- URL firmada de corta duración: no pasa por next/image
-        <img src={urlVista} alt={`Vista previa de ${d.nombre}`} title={`Vista previa de ${d.nombre}`} className="max-h-[75vh] w-auto self-start rounded border" />
+        <img src={urlVista} alt={`Vista previa de ${d.nombre}`} title={`Vista previa de ${d.nombre}`} className="max-h-[75vh] w-auto self-start rounded-xl ring-1 ring-border" />
       ) : d.mime === "application/pdf" ? (
-        <iframe src={urlVista} title={`Vista previa de ${d.nombre}`} className="h-[75vh] w-full rounded border" />
+        <iframe src={urlVista} title={`Vista previa de ${d.nombre}`} className="h-[75vh] w-full rounded-xl ring-1 ring-border" />
       ) : (
         <Alert>
           <AlertDescription>Los documentos de Word no tienen vista previa: descárgalo para abrirlo. Su texto aparece abajo.</AlertDescription>

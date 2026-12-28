@@ -20,12 +20,12 @@ export default async function Importar() {
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h1 className="text-3xl leading-tight">Importar desde otro programa</h1>
+        <h1 className="text-[30px] leading-[1.15]">Importar desde otro programa</h1>
         <p className="text-sm text-muted-foreground">
           Sube la exportación de clientes y asuntos de tu programa anterior. La IA propone qué columna va a cada campo (ve las cabeceras y una
           muestra enmascarada), tú lo revisas, Toga normaliza y valida cada fila, detecta duplicados y te enseña un informe antes de importar.
           Se importa todo lo válido de una vez, o nada. ¿Quieres probar? Descarga el{" "}
-          <a href="/ejemplos/exportacion-otro-programa.csv" download className="underline">CSV de ejemplo</a>, que trae trampas a propósito.
+          <a href="/ejemplos/exportacion-otro-programa.csv" download className="text-naranja hover:underline">CSV de ejemplo</a>, que trae trampas a propósito.
         </p>
       </div>
       <FormularioSubida />
@@ -35,7 +35,7 @@ export default async function Importar() {
             <ul className="flex flex-col gap-1 text-sm">
               {(data ?? []).map((i) => (
                 <li key={i.id}>
-                  <Link href={`/importar/${i.id}`} className="underline">{i.nombre_archivo}</Link>{" "}
+                  <Link href={`/importar/${i.id}`} className="text-naranja hover:underline">{i.nombre_archivo}</Link>{" "}
                   <span className="text-muted-foreground">· {ESTADOS[i.estado as keyof typeof ESTADOS]} · {new Date(i.created_at).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}</span>
                 </li>
               ))}

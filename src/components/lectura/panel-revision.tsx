@@ -144,7 +144,7 @@ function Dato({
     });
 
   return (
-    <div className="t-resuelta flex flex-col gap-2 rounded-md border bg-card p-3" data-resuelta={resuelto || undefined} data-testid={`dato-${clave}`}>
+    <div className="t-resuelta flex flex-col gap-2 rounded-2xl bg-bloque p-4" data-resuelta={resuelto || undefined} data-testid={`dato-${clave}`}>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="font-medium">{titulo(clave, datos)}</span>
         {resuelto && <span role="status" className="t-aviso ml-auto text-muted-foreground">{resuelto === "aceptado" ? "Aceptado" : "Descartado"}</span>}
@@ -244,7 +244,7 @@ function Correccion({ clave, valor, setValor }: { clave: ClaveDato; valor: Recor
   const selector = (k: string, etiqueta: string, opciones: Record<string, string>) => (
     <label key={k} className="flex flex-col gap-1">
       <span className="text-muted-foreground">{etiqueta}</span>
-      <select className="h-9 rounded-md border bg-transparent px-2" value={valor[k]} onChange={(e) => setValor({ ...valor, [k]: e.target.value })}>
+      <select className="h-9 rounded-lg border border-input bg-background px-2" value={valor[k]} onChange={(e) => setValor({ ...valor, [k]: e.target.value })}>
         {Object.entries(opciones).map(([v, t]) => (
           <option key={v} value={v}>{t}</option>
         ))}

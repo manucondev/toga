@@ -9,7 +9,7 @@ export default async function NuevoExpediente({ searchParams }: PageProps<"/expe
   const responsable = opciones.responsables.some((r) => r.id === usuario.id) ? usuario.id : null;
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl leading-tight">Nuevo expediente</h1>
+      <h1 className="text-[30px] leading-[1.15]">Nuevo expediente</h1>
       <p className="text-sm text-muted-foreground">El número se asigna automáticamente al guardarlo.</p>
       <FormularioExpediente
         opciones={opciones}

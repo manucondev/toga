@@ -59,7 +59,7 @@ export function FormularioCliente({ inicial = VACIO }: { inicial?: ValoresClient
           id="tipo"
           name="tipo"
           defaultValue={valor("tipo")}
-          className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+          className="h-9 rounded-lg border border-input bg-background px-3 text-sm"
           {...aria("tipo")}
         >
           {Object.entries(TIPOS_CLIENTE).map(([valor, texto]) => (

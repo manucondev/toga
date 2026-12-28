@@ -12,7 +12,7 @@ import { calcularPlazo, type Jurisdiccion, type Unidad } from "@/lib/plazos/calc
 import { VARIANTES } from "@/lib/plazos/variantes";
 import { JURISDICCIONES } from "@/lib/vocabulario";
 
-const SELECT = "h-9 rounded-md border border-input bg-transparent px-3 text-sm";
+const SELECT = "h-9 rounded-lg border border-input bg-background px-3 text-sm";
 
 /**
  * Alta de un plazo (CA-3.1 a CA-3.3): el vencimiento y su explicación se ven mientras se escribe, con el mismo
@@ -46,7 +46,7 @@ export function FormularioPlazo({
   }, [jurisdiccion, variante, opcionVariante, fechaInicio, duracion, unidad, festivos]);
 
   return (
-    <form action={accion} className="flex flex-col gap-3 rounded-lg border border-dashed p-4" key={estado.ok ? "enviado" : "editando"}>
+    <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4" key={estado.ok ? "enviado" : "editando"}>
       <input type="hidden" name="expediente_id" value={expedienteId} />
       {propuesta && (
         <>

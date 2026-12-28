@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CAMPOS_IMPORTACION, type Mapeo } from "@/lib/ai/importacion/mapeo";
 
-const SELECT = "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
+const SELECT = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm";
 
 /** Paso 1 (CA-5.1): subir el CSV o el Excel. */
 export function FormularioSubida() {
   const [estado, accion, enviando] = useActionState(subirImportacion, {});
   return (
-    <form action={accion} className="flex flex-col gap-3 rounded-lg border border-dashed p-4">
+    <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">
       <label htmlFor="archivo-importacion" className="text-sm font-medium">Archivo exportado de otro programa (CSV o Excel .xlsx, hasta 900 KB)</label>
       <Input id="archivo-importacion" name="archivo" type="file" accept=".csv,.xlsx" required />
       {estado.error && (

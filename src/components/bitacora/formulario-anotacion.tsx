@@ -15,11 +15,11 @@ export function FormularioAnotacion({ expedienteId }: { expedienteId: string }) 
   const [estado, accion, enviando] = useActionState(anotar, { errores: {} } as EstadoFormulario);
   const err = (c: string) => estado.errores[c];
   return (
-    <form action={accion} className="flex flex-col gap-3 rounded-lg border border-dashed p-4">
+    <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">
       <input type="hidden" name="expediente_id" value={expedienteId} />
       <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
         <Campo id="tipo-anotacion" etiqueta="Tipo de anotación" error={err("tipo")}>
-          <select id="tipo-anotacion" name="tipo" defaultValue="nota" className="h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+          <select id="tipo-anotacion" name="tipo" defaultValue="nota" className="h-9 rounded-lg border border-input bg-background px-3 text-sm">
             {TIPOS.map(([v, t]) => (
               <option key={v} value={v}>{t}</option>
             ))}

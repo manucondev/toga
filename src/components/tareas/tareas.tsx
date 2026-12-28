@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NumeroExpediente } from "@/components/numero-expediente";
 import { useActionState, useState, useTransition } from "react";
 import { cambiarEstadoTarea, crearTarea } from "@/app/(app)/agenda/acciones";
 import { Campo } from "@/components/campo";
@@ -14,7 +15,7 @@ import { fechaLegible } from "@/lib/plazos/calcular";
 
 export const PRIORIDADES = { alta: "Alta", media: "Media", baja: "Baja" } as const;
 export const ESTADOS_TAREA = { pendiente: "Pendiente", en_curso: "En curso", hecha: "Hecha" } as const;
-const SELECT = "h-9 rounded-md border border-input bg-transparent px-3 text-sm";
+const SELECT = "h-9 rounded-lg border border-input bg-background px-3 text-sm";
 
 /** Alta de una tarea (CA-3.8). Cualquier rol crea tareas (spec §4). */
 export function FormularioTarea({
@@ -29,7 +30,7 @@ export function FormularioTarea({
   const [estado, accion, enviando] = useActionState(crearTarea, { errores: {} } as EstadoFormulario);
   const err = (c: string) => estado.errores[c];
   return (
-    <form action={accion} className="flex flex-col gap-3 rounded-lg border border-dashed p-4">
+    <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">
       {expedienteId && <input type="hidden" name="expediente_id" value={expedienteId} />}
       <div className="grid gap-3 sm:grid-cols-[1fr_12rem_8rem_10rem]">
         <Campo id="tarea-titulo" etiqueta="Tarea" error={err("titulo")}>
@@ -79,7 +80,7 @@ function FilaTarea({ tarea: t, conExpediente }: { tarea: Tarea; conExpediente: b
       <span className={t.estado === "hecha" ? "line-through text-muted-foreground" : "font-medium"}>{t.titulo}</span>
       {t.prioridad === "alta" && <Badge variant="destructive">Prioridad alta</Badge>}
       {conExpediente && t.expedientes && (
-        <Link href={`/expedientes/${t.expedientes.id}`} className="text-muted-foreground hover:underline">{t.expedientes.numero}</Link>
+        <Link href={`/expedientes/${t.expedientes.id}`} className="hover:text-naranja"><NumeroExpediente numero={t.expedientes.numero} /></Link>
       )}
       <span className="text-muted-foreground">{t.perfiles?.nombre}</span>
       <span className={vencida ? "ml-auto text-destructive" : "ml-auto text-muted-foreground"}>

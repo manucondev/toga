@@ -7,7 +7,7 @@ export function TextoConEnlaces({ texto }: { texto: string }) {
     <p className="whitespace-pre-line">
       {trozosConEnlaces(texto).map((t, i) =>
         t.tipo === "enlace" ? (
-          <Link key={i} href={t.href} className="underline">{t.texto}</Link>
+          <Link key={i} href={t.href} className="text-naranja hover:underline">{t.texto}</Link>
         ) : (
           <span key={i}>{t.texto.replace(/\*\*(.+?)\*\*/g, "$1")}</span>
         ),

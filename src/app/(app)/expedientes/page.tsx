@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Iniciales } from "@/components/iniciales";
+import { NumeroExpediente } from "@/components/numero-expediente";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -7,7 +9,7 @@ import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { leerFiltros } from "@/lib/expedientes/filtros";
 import { ESTADOS_EXPEDIENTE, JURISDICCIONES, puedeEditar } from "@/lib/vocabulario";
 
-const claseSelect = "h-9 rounded-md border border-input bg-transparent px-2 text-sm";
+const claseSelect = "h-9 rounded-lg border border-input bg-background px-2 text-sm";
 
 export default async function ListaExpedientes({ searchParams }: PageProps<"/expedientes">) {
   const filtros = leerFiltros(await searchParams);
@@ -17,7 +19,7 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl leading-tight">Expedientes</h1>
+        <h1 className="text-[30px] leading-[1.15]">Expedientes</h1>
         {puedeEditar(usuario.rol) && (
           <Button asChild className="ml-auto">
             <Link href="/expedientes/nuevo">Nuevo expediente</Link>
@@ -33,7 +35,7 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
         <Filtro id="responsable" etiqueta="Responsable" valor={filtros.responsable} opciones={opciones.responsables.map((r) => [r.id, r.nombre])} />
         <Button type="submit" variant="outline">Filtrar</Button>
         {hayFiltros && (
-          <Link href="/expedientes" className="py-2 underline">Quitar filtros</Link>
+          <Link href="/expedientes" className="py-2 text-sm font-medium text-naranja hover:underline">Quitar filtros</Link>
         )}
       </form>
 
@@ -55,14 +57,20 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
               return (
                 <TableRow key={e.id} data-testid="fila-expediente">
                   <TableCell>
-                    <Link href={`/expedientes/${e.id}`} className="font-medium hover:underline">
-                      {e.numero} · {e.titulo}
+                    <Link href={`/expedientes/${e.id}`} className="font-semibold hover:text-naranja">
+                      <NumeroExpediente numero={e.numero} className="mr-1" /> · {e.titulo}
                     </Link>
                     {e.confidencial && <Badge variant="outline" className="ml-2">Confidencial</Badge>}
                   </TableCell>
-                  <TableCell>{cliente ? <Link href={`/clientes/${cliente.id}`} className="hover:underline">{cliente.nombre}</Link> : "—"}</TableCell>
+                  <TableCell>{cliente ? <Link href={`/clientes/${cliente.id}`} className="hover:text-naranja">{cliente.nombre}</Link> : "Sin cliente"}</TableCell>
                   <TableCell className="hidden md:table-cell">{JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]}</TableCell>
-                  <TableCell className="hidden lg:table-cell">{responsable?.nombre ?? "Sin asignar"}</TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                    {responsable ? (
+                      <span className="flex items-center gap-2"><Iniciales nombre={responsable.nombre} className="size-6 text-[9.5px]" />{responsable.nombre}</span>
+                    ) : (
+                      <span className="text-muted-foreground">Sin asignar</span>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <Badge variant="secondary">{ESTADOS_EXPEDIENTE[e.estado as keyof typeof ESTADOS_EXPEDIENTE]}</Badge>
                   </TableCell>

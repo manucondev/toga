@@ -17,7 +17,7 @@ export function FormularioParte({ expedienteId }: { expedienteId: string }) {
   const aria = (c: string, id = c) => (err(c) ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {});
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-dashed p-4">
+    <div className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">
       <h3 className="text-sm font-medium">Añadir una parte</h3>
       {estado.conflictos && v && (
         <AvisoConflicto key={JSON.stringify(v)} persona={v.nombre ?? ""} coincidencias={estado.conflictos} valores={v} accion={accion} enviando={enviando} />
@@ -25,7 +25,7 @@ export function FormularioParte({ expedienteId }: { expedienteId: string }) {
       <form key={v ? JSON.stringify(v) : "vacio"} action={accion} noValidate className="grid gap-3 sm:grid-cols-[auto_1fr_auto]">
         <input type="hidden" name="expediente_id" value={expedienteId} />
         <Campo id="rol" etiqueta="Papel en el asunto" error={err("rol")}>
-          <select id="rol" name="rol" defaultValue={v?.rol ?? "contrario"} className="h-9 rounded-md border border-input bg-transparent px-3 text-sm" {...aria("rol")}>
+          <select id="rol" name="rol" defaultValue={v?.rol ?? "contrario"} className="h-9 rounded-lg border border-input bg-background px-3 text-sm" {...aria("rol")}>
             {Object.entries(ROLES_PARTE).map(([valor, texto]) => (
               <option key={valor} value={valor}>{texto}</option>
             ))}

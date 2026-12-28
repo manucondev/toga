@@ -25,7 +25,7 @@ export type ValoresExpediente = {
 
 type Opciones = { clientes: { id: string; nombre: string }[]; responsables: { id: string; nombre: string }[] };
 
-const claseSelect = "h-9 rounded-md border border-input bg-transparent px-3 text-sm";
+const claseSelect = "h-9 rounded-lg border border-input bg-background px-3 text-sm";
 
 export function FormularioExpediente({ inicial, opciones }: { inicial: ValoresExpediente; opciones: Opciones }) {
   const [estado, accion, enviando] = useActionState(guardarExpediente, { errores: {} } as EstadoFormulario);

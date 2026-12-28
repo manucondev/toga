@@ -45,7 +45,7 @@ export function TarjetaPropuesta({ propuesta: p }: { propuesta: Propuesta }) {
 
   return (
     <div
-      className="t-aparece t-resuelta flex flex-col gap-2 rounded-md border border-dashed border-lapiz/50 bg-card p-3 text-sm"
+      className="t-aparece t-resuelta flex flex-col gap-2 rounded-2xl bg-bloque p-4 text-sm"
       data-resuelta={p.estado !== "pendiente" || undefined}
       data-testid="propuesta"
     >
@@ -66,7 +66,7 @@ export function TarjetaPropuesta({ propuesta: p }: { propuesta: Propuesta }) {
             <Button size="sm" disabled={enviando} onClick={() => decidir("confirmar")}>Confirmar</Button>
             <Button size="sm" variant="outline" disabled={enviando} onClick={() => decidir("descartar")}>Descartar</Button>
           </div>
-          {enviando && <span className="t-aviso t-shimmer text-lapiz" data-text="Guardando…">Guardando…</span>}
+          {enviando && <span className="t-aviso t-shimmer text-muted-foreground" data-text="Guardando…">Guardando…</span>}
         </div>
       )}
       {(mensaje ?? p.resultado) && <p role="status" className="t-aviso text-muted-foreground">{mensaje ?? p.resultado}</p>}

@@ -6,7 +6,7 @@ export default async function EditarCliente({ params }: PageProps<"/clientes/[id
   const { cliente } = await obtenerFichaCliente(id);
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl leading-tight">Editar cliente</h1>
+      <h1 className="text-[30px] leading-[1.15]">Editar cliente</h1>
       <FormularioCliente inicial={cliente as ValoresCliente} />
     </section>
   );

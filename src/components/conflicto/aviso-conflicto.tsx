@@ -35,12 +35,12 @@ export function AvisoConflicto({
             <li key={`${c.origen}-${c.id}`}>
               {c.origen === "cliente" ? (
                 <>
-                  {describirCoincidencia(c)}: <Link href={`/clientes/${c.cliente_id}`} className="underline">{c.nombre}</Link>
+                  {describirCoincidencia(c)}: <Link href={`/clientes/${c.cliente_id}`} className="text-naranja hover:underline">{c.nombre}</Link>
                 </>
               ) : (
                 <>
                   {describirCoincidencia(c)}:{" "}
-                  <Link href={`/expedientes/${c.expediente_id}`} className="underline">
+                  <Link href={`/expedientes/${c.expediente_id}`} className="text-naranja hover:underline">
                     {c.expediente_numero} · {c.expediente_titulo}
                   </Link>{" "}
                   ({c.nombre})

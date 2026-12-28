@@ -48,7 +48,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
   return (
     <section className="grid gap-4 md:grid-cols-[14rem_1fr]">
       <aside className="flex flex-col gap-2 text-sm">
-        <Link href={expediente ? `/asistente?expediente=${expediente.id}` : "/asistente"} className="font-medium underline">Nueva conversación</Link>
+        <Link href={expediente ? `/asistente?expediente=${expediente.id}` : "/asistente"} className="font-medium text-naranja hover:underline">Nueva conversación</Link>
         <ul className="flex flex-col gap-1">
           {(lista ?? []).map((c) => (
             <li key={c.id}>
@@ -61,10 +61,10 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
       </aside>
       <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-3xl leading-tight">Asistente</h1>
+          <h1 className="text-[30px] leading-[1.15]">Asistente</h1>
           <p className="text-sm text-muted-foreground">
             {expediente ? (
-              <>Sobre el expediente <Link href={`/expedientes/${expediente.id}`} className="underline">{expediente.numero} · {expediente.titulo}</Link>. </>
+              <>Sobre el expediente <Link href={`/expedientes/${expediente.id}`} className="text-naranja hover:underline">{expediente.numero} · {expediente.titulo}</Link>. </>
             ) : null}
             Consulta clientes, expedientes, documentos, plazos y tareas. Lo que proponga no se guarda hasta que lo confirmes.
           </p>
@@ -76,7 +76,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
               e.tipo === "propuesta" ? (
                 porId.has(e.id) ? <TarjetaPropuesta key={e.id} propuesta={porId.get(e.id)!} /> : null
               ) : (
-                <div key={i} className={e.tipo === "usuario" ? "t-aparece self-end rounded-lg bg-primary/10 px-3 py-2 text-sm" : "t-aparece text-sm"} data-testid={`mensaje-${e.tipo}`}>
+                <div key={i} className={e.tipo === "usuario" ? "t-aparece max-w-[80%] self-end rounded-2xl rounded-br-md bg-bloque-hondo px-3.5 py-2 text-sm" : "t-aparece text-sm"} data-testid={`mensaje-${e.tipo}`}>
                   {e.tipo === "asistente" ? <TextoConEnlaces texto={e.texto} /> : <p className="whitespace-pre-line">{e.texto}</p>}
                 </div>
               ),

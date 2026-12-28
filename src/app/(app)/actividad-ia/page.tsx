@@ -25,7 +25,7 @@ export default async function ActividadIa() {
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h1 className="text-3xl leading-tight">Actividad de la IA</h1>
+        <h1 className="text-[30px] leading-[1.15]">Actividad de la IA</h1>
         <p className="text-sm text-muted-foreground">Últimas {filas.length} llamadas a modelos de IA del despacho · coste estimado {total.toFixed(4)} $.</p>
       </div>
       <Card>

@@ -9,7 +9,7 @@ export default async function MisTareas() {
   const [tareas, personas] = await Promise.all([misTareas(usuario.id), personasDelDespacho()]);
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl leading-tight">Mis tareas</h1>
+      <h1 className="text-[30px] leading-[1.15]">Mis tareas</h1>
       <FormularioTarea personas={personas} usuarioId={usuario.id} />
       <Card>
         <CardContent className="pt-6">

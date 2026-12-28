@@ -26,7 +26,7 @@ export default async function ListaClientes({ searchParams }: PageProps<"/client
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl leading-tight">Clientes</h1>
+        <h1 className="text-[30px] leading-[1.15]">Clientes</h1>
         {puedeEditar(usuario.rol) && (
           <Button asChild className="ml-auto">
             <Link href="/clientes/nuevo">Nuevo cliente</Link>
@@ -51,7 +51,7 @@ export default async function ListaClientes({ searchParams }: PageProps<"/client
             {clientes.map((c) => (
               <TableRow key={c.id}>
                 <TableCell>
-                  <Link href={`/clientes/${c.id}`} className="font-medium hover:underline">{c.nombre}</Link>
+                  <Link href={`/clientes/${c.id}`} className="font-semibold hover:text-naranja">{c.nombre}</Link>
                 </TableCell>
                 <TableCell>{c.documento_identidad ?? "—"}</TableCell>
                 <TableCell className="hidden sm:table-cell">{TIPOS_CLIENTE[c.tipo as keyof typeof TIPOS_CLIENTE]}</TableCell>

@@ -8,14 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { EstadoFormulario } from "@/lib/esquemas/formulario";
 
-const SELECT = "h-9 rounded-md border border-input bg-transparent px-3 text-sm";
+const SELECT = "h-9 rounded-lg border border-input bg-background px-3 text-sm";
 
 /** Alta de un señalamiento o una cita (CA-3.7). Socio y abogado (RLS). */
 export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
   const [estado, accion, enviando] = useActionState(crearEvento, { errores: {} } as EstadoFormulario);
   const err = (c: string) => estado.errores[c];
   return (
-    <form action={accion} className="flex flex-col gap-3 rounded-lg border border-dashed p-4">
+    <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">
       {expedienteId && <input type="hidden" name="expediente_id" value={expedienteId} />}
       <div className="grid gap-3 sm:grid-cols-[10rem_1fr_10rem_7rem]">
         <Campo id="evento-tipo" etiqueta="Tipo" error={err("tipo")}>

@@ -16,7 +16,7 @@ export default async function ConectaTuIa() {
   return (
     <section className="flex max-w-3xl flex-col gap-4">
       <div>
-        <h1 className="text-3xl leading-tight">Conecta tu IA</h1>
+        <h1 className="text-[30px] leading-[1.15]">Conecta tu IA</h1>
         <p className="text-sm text-muted-foreground">
           Usa Toga desde tu propio Claude: consulta clientes, expedientes, documentos, plazos y tareas, y deja propuestas que confirmas aquí. Funciona
           con tus permisos: tu IA no ve nada que tú no veas en Toga.
@@ -37,7 +37,7 @@ export default async function ConectaTuIa() {
                   <code className="text-xs text-muted-foreground">{t.prefijo}…</code>
                   <span className="text-muted-foreground">· creado {fecha(t.created_at)} · último uso {fecha(t.ultimo_uso)}</span>
                   {t.revocado_at ? <Badge variant="outline">Revocado</Badge> : <BotonRevocar id={t.id} />}
-                  <Link href={`/asistente?c=${t.conversacion_id}`} className="underline">Propuestas</Link>
+                  <Link href={`/asistente?c=${t.conversacion_id}`} className="text-naranja hover:underline">Propuestas</Link>
                 </li>
               ))}
             </ul>

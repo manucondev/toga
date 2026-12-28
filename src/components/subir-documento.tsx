@@ -27,7 +27,7 @@ export function SubirDocumento({ clienteId, expedienteId = null }: { clienteId: 
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-dashed border-lapiz/50 p-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-input p-4">
       <label htmlFor="archivo" className="text-sm font-medium">Subir documento</label>
       <input
         id="archivo"
@@ -51,7 +51,7 @@ export function SubirDocumento({ clienteId, expedienteId = null }: { clienteId: 
       {estado.tipo === "hecho" && (
         <Alert>
           <AlertDescription>
-            Documento subido: <Link href={`/documentos/${estado.id}`} className="underline">{estado.nombre}</Link>.
+            Documento subido: <Link href={`/documentos/${estado.id}`} className="text-naranja hover:underline">{estado.nombre}</Link>.
             {estado.aviso && <> {estado.aviso}</>}
           </AlertDescription>
         </Alert>
