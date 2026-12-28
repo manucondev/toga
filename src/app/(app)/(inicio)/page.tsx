@@ -101,7 +101,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {/* La tarjeta naranja: cómo viene la semana, lo primero que vence y quién lleva lo próximo. */}
         <div className="acento relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 sm:p-6">
-          <span className="w-fit rounded-full bg-white/14 px-2.5 py-1 text-[12px] font-medium text-white">
+          <span className="w-fit rounded-full bg-black/20 px-2.5 py-1 text-[12px] font-medium text-white">
             <span aria-hidden className="mr-1.5 inline-block size-1.5 rounded-full bg-white align-middle" />
             {enSemana} {enSemana === 1 ? "cosa" : "cosas"} en 7 días · {mios ? "tuyo" : "despacho"}
           </span>
@@ -132,8 +132,8 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
                 Abrir el plazo <ArrowUpRight aria-hidden className="size-3.5" />
               </Link>
             )}
-            <Link href="/tareas" className="inline-flex h-9 items-center rounded-full border border-white/35 px-4 text-[13px] font-medium text-white hover:bg-white/10">
-              Mis tareas
+            <Link href={`/agenda?ver=${alcance}`} className="inline-flex h-9 items-center rounded-full border border-white/45 px-4 text-[13px] font-medium text-white hover:bg-white/10">
+              Abrir la agenda
             </Link>
           </div>
         </div>
