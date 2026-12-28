@@ -7,9 +7,7 @@ import { avisar } from "@/components/avisos";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Propuesta } from "@/lib/ai/asistente/propuestas";
-import { cuerpoPropuesta, type ContextoPropuesta } from "@/lib/ai/asistente/texto-propuesta";
-
-const TITULO = { anotacion: "Anotación en la bitácora", plazo: "Plazo", tarea: "Tarea", borrador: "Borrador", memoria: "Nueva memoria del expediente" } as const;
+import { cuerpoPropuesta, tituloPropuesta, type ContextoPropuesta } from "@/lib/ai/asistente/texto-propuesta";
 
 /**
  * Propuesta del asistente (CA-4.3): se confirma o se descarta aquí; hasta entonces no cambia nada.
@@ -36,7 +34,7 @@ export function TarjetaPropuesta({ propuesta: p, contexto }: { propuesta: Propue
       data-testid="propuesta"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="font-medium">Propuesta: {TITULO[p.tipo]}</span>
+        <span className="font-medium">Propuesta: {tituloPropuesta(p)}</span>
         {/* A qué expediente va (B11): en una conversación general no se confirma a ciegas. */}
         {contexto?.expediente && (
           <span className="min-w-0 truncate text-muted-foreground" data-testid="propuesta-expediente">

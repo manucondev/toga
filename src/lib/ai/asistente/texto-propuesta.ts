@@ -1,3 +1,5 @@
+import { diaMadrid, horaMadrid, mayusculaInicial } from "@/lib/agenda/fechas";
+import { fechaHoraLegible } from "@/lib/ai/asistente/fechas-dictado";
 import type { Propuesta } from "@/lib/ai/asistente/propuestas";
 import { calcularPlazo, fechaLegible, type Jurisdiccion, type Unidad, type Variante } from "@/lib/plazos/calcular";
 import { TIPOS_ACTUACION } from "@/lib/vocabulario";
@@ -48,5 +50,22 @@ export function cuerpoPropuesta(p: Pick<Propuesta, "tipo" | "datos">, vencimient
       return `${d.clase === "correo" ? "Correo" : "Escrito"}: ${d.asunto}\n\n${d.texto}`;
     case "memoria":
       return String(d.memoria);
+    case "evento": {
+      const cuando = fechaHoraLegible(String(d.fecha), String(d.hora));
+      if (d.accion === "mover") {
+        const antes = typeof d.inicio_anterior === "string" ? fechaHoraLegible(diaMadrid(d.inicio_anterior), horaMadrid(d.inicio_anterior)) : "su fecha actual";
+        return `${d.titulo}\nDel ${antes} al ${cuando}`;
+      }
+      return `${d.tipo === "cita" ? "Cita" : "Señalamiento"}: ${d.titulo}\n${mayusculaInicial(cuando)}${d.lugar ? ` · ${d.lugar}` : ""}`;
+    }
   }
+}
+
+const TITULOS = { anotacion: "Anotación en la bitácora", plazo: "Plazo", tarea: "Tarea", borrador: "Borrador", memoria: "Nueva memoria del expediente" } as const;
+
+/** Cabecera de la tarjeta: en un evento, si es nuevo o se mueve. */
+export function tituloPropuesta(p: Pick<Propuesta, "tipo" | "datos">): string {
+  if (p.tipo !== "evento") return TITULOS[p.tipo];
+  if (p.datos.accion === "mover") return "Mover en la agenda";
+  return p.datos.tipo === "cita" ? "Cita nueva en la agenda" : "Señalamiento nuevo en la agenda";
 }

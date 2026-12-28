@@ -1,7 +1,7 @@
 -- Capa 4 · conversaciones_ia y propuestas_ia (CA-4.3, CA-0.1, CA-0.2).
 begin;
 \ir _ayudas.psql
-select plan(14);
+select plan(19);
 
 select pruebas.crear_despacho('Despacho A (ficticio)') as a \gset
 select pruebas.crear_despacho('Despacho B (ficticio)') as b \gset
@@ -52,6 +52,20 @@ insert into registro_ia (usuario_id, funcion, modelo, seudonimizado, resultado) 
 select is((select count(*)::int from registro_ia), 1, 'el becario solo ve sus llamadas de IA');
 select pruebas.como(:'ana');
 select is((select count(*)::int from registro_ia), 2, 'la socia ve las de todo el despacho');
+
+-- «Salgo del juzgado» (CA-6.38): se puede proponer un evento; lo propuesto no se reescribe; la becaria no lo
+-- confirma porque la RLS de eventos no la deja crear ni mover.
+select pruebas.como(:'ana');
+select lives_ok(format($$insert into propuestas_ia (conversacion_id, expediente_id, tipo, datos) values (%L, %L, 'evento', '{"accion": "crear"}')$$, :'conv', :'exp'),
+  'se puede proponer un evento');
+select throws_ok(format($$insert into propuestas_ia (conversacion_id, tipo, datos) values (%L, 'borrar', '{}')$$, :'conv'),
+  '23514', null, 'un tipo de propuesta que no existe no entra');
+select throws_ok(format($$update propuestas_ia set datos = '{"accion": "mover"}' where tipo = 'evento' and conversacion_id = %L$$, :'conv'),
+  '42501', null, 'el evento propuesto no se reescribe');
+insert into eventos (expediente_id, tipo, titulo, inicio) values (:'exp', 'senalamiento', 'Vista', '2027-01-20 10:00+01') returning id as ev \gset
+select pruebas.como(:'bea');
+select is_empty(format($$update eventos set inicio = '2027-02-15 10:00+01' where id = %L returning id$$, :'ev'), 'la becaria no mueve un señalamiento');
+select throws_ok($$insert into eventos (tipo, titulo, inicio) values ('senalamiento', 'x', '2027-02-15 10:00+01')$$, '42501', null, 'la becaria no crea un señalamiento');
 
 select * from finish();
 rollback;

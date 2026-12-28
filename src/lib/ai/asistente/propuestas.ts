@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { HERRAMIENTAS } from "@/lib/ai/asistente/herramientas";
+import { instanteMadrid } from "@/lib/agenda/fechas";
+import { fechaHoraLegible } from "@/lib/ai/asistente/fechas-dictado";
 import { guardarPlazo } from "@/lib/plazos/guardar";
 
 /**
@@ -12,7 +14,7 @@ export type Propuesta = {
   id: string;
   conversacion_id: string;
   expediente_id: string | null;
-  tipo: "anotacion" | "plazo" | "tarea" | "borrador" | "memoria";
+  tipo: "anotacion" | "plazo" | "tarea" | "borrador" | "memoria" | "evento";
   datos: Record<string, unknown>;
   estado: "pendiente" | "confirmada" | "descartada";
   resultado: string | null;
@@ -64,7 +66,40 @@ async function crearLoPropuesto(supabase: SupabaseClient, usuarioId: string, p: 
       const { data, error } = await supabase.from("expedientes").update({ memoria: datos.memoria }).eq("id", datos.expediente_id as string).select("id");
       return error || !data?.length ? { ok: false, motivo: SIN_PERMISO } : { ok: true, mensaje: "Memoria actualizada." };
     }
+    case "evento":
+      return crearOMoverEvento(supabase, datos);
   }
+}
+
+/**
+ * Señalamiento o cita propuesto por un dictado. Crear inserta; mover cambia la fecha (y el fin, con la misma
+ * duración) solo si el evento sigue donde estaba al proponerlo: si alguien lo ha cambiado entretanto, no se pisa.
+ * La RLS de eventos decide quién puede (socio y abogado; la becaria, no).
+ */
+async function crearOMoverEvento(supabase: SupabaseClient, datos: Record<string, unknown>): Promise<Resultado> {
+  const inicio = instanteMadrid(datos.fecha as string, datos.hora as string);
+  const cuando = fechaHoraLegible(datos.fecha as string, datos.hora as string);
+  if (new Date(inicio).getTime() <= Date.now()) return { ok: false, motivo: "Esa fecha ya ha pasado: descarta la propuesta y vuelve a dictarla." };
+  const nombre = datos.tipo === "cita" ? "Cita" : "Señalamiento";
+  if (datos.accion === "crear") {
+    const { error } = await supabase.from("eventos").insert({
+      expediente_id: datos.expediente_id ?? null,
+      tipo: datos.tipo,
+      titulo: datos.titulo,
+      inicio,
+      lugar: datos.lugar ?? null,
+    });
+    return error ? { ok: false, motivo: SIN_PERMISO } : { ok: true, mensaje: `${nombre} en la agenda: ${cuando}.` };
+  }
+  const { data: e } = await supabase.from("eventos").select("id, inicio, fin").eq("id", datos.evento_id as string).is("deleted_at", null).maybeSingle();
+  const actual = e as { id: string; inicio: string; fin: string | null } | null;
+  if (!actual) return { ok: false, motivo: "Ese evento ya no está en la agenda o no lo ves." };
+  if (new Date(actual.inicio).getTime() !== new Date(datos.inicio_anterior as string).getTime()) {
+    return { ok: false, motivo: "El evento ha cambiado desde que se propuso: revisa la agenda y descarta esta propuesta." };
+  }
+  const fin = actual.fin ? new Date(new Date(inicio).getTime() + (new Date(actual.fin).getTime() - new Date(actual.inicio).getTime())).toISOString() : null;
+  const { data, error } = await supabase.from("eventos").update({ inicio, fin, ...(datos.lugar ? { lugar: datos.lugar } : {}) }).eq("id", actual.id).select("id");
+  return error || !data?.length ? { ok: false, motivo: SIN_PERMISO } : { ok: true, mensaje: `${nombre} movido al ${cuando}.` };
 }
 
 export async function resolverPropuesta(supabase: SupabaseClient, usuarioId: string, id: string, decision: "confirmar" | "descartar"): Promise<Resultado> {

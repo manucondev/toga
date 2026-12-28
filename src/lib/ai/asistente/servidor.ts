@@ -40,7 +40,7 @@ export async function llamadasHoy(supabase: SupabaseClient, usuarioId: string, h
  */
 export function puertosSupabase(
   supabase: SupabaseClient,
-  o: { usuarioId: string; conversacionId: string; expedienteId: string | null; hoy: string; herramientas?: ReadonlyArray<Herramienta> },
+  o: { usuarioId: string; conversacionId: string; expedienteId: string | null; hoy: string; herramientas?: ReadonlyArray<Herramienta>; expedienteFijo?: string | null },
 ): Puertos {
   return {
     llamadasHoy: () => llamadasHoy(supabase, o.usuarioId, o.hoy),
@@ -49,7 +49,7 @@ export function puertosSupabase(
       return registrarLlamada(supabase, { ...f, usuarioId: o.usuarioId, funcion: "asistente", documentoId: null });
     },
     ejecutar(nombre, entrada) {
-      return ejecutarHerramienta(nombre, entrada, { supabase, usuarioId: o.usuarioId, conversacionId: o.conversacionId, expedienteId: o.expedienteId }, o.herramientas ?? HERRAMIENTAS);
+      return ejecutarHerramienta(nombre, entrada, { supabase, usuarioId: o.usuarioId, conversacionId: o.conversacionId, expedienteId: o.expedienteId, hoy: o.hoy, expedienteFijo: o.expedienteFijo ?? null }, o.herramientas ?? HERRAMIENTAS);
     },
   };
 }

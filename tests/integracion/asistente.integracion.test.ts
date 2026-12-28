@@ -153,3 +153,53 @@ describe("propuestas (CA-4.3)", () => {
     expect((await ctx.admin.from("actuaciones").select("id").eq("texto", "Nota descartada (asistente)")).data).toHaveLength(0);
   });
 });
+
+describe("Salgo del juzgado: eventos propuestos (CA-6.38, CA-6.39)", () => {
+  /** Fechas siempre futuras: el próximo año, para que el test no caduque. */
+  const anio = Number(HOY.slice(0, 4)) + 1;
+  const dia = (mes: string, d: string) => `${anio}-${mes}-${d}`;
+
+  it("crear_y_mover_solo_al_confirmar_y_una_sola_vez", async () => {
+    const conv = await conversacion(ctx.usuario, normal);
+    const puertos = puertosSupabase(ctx.usuario, { usuarioId: ctx.usuarioId, conversacionId: conv, expedienteId: normal, hoy: HOY, expedienteFijo: normal });
+    const titulo = `Vista dictada ${crypto.randomUUID().slice(0, 6)}`;
+    const r = await puertos.ejecutar("proponer_evento", { accion: "crear", tipo: "senalamiento", titulo, fecha: dia("02", "15"), hora: "10:00", fecha_dicha: `el 15 de febrero de ${anio} a las diez` });
+    expect(r.esError, r.contenido).toBe(false);
+    const { propuesta_id } = JSON.parse(r.contenido) as { propuesta_id: string };
+    // Hasta confirmar, la agenda no cambia.
+    expect((await ctx.admin.from("eventos").select("id").eq("titulo", titulo)).data).toHaveLength(0);
+    expect(await resolverPropuesta(ctx.usuario, ctx.usuarioId, propuesta_id, "confirmar")).toMatchObject({ ok: true });
+    expect(await resolverPropuesta(ctx.usuario, ctx.usuarioId, propuesta_id, "confirmar")).toMatchObject({ ok: false });
+    const { data: creados } = await ctx.admin.from("eventos").select("id, inicio, expediente_id").eq("titulo", titulo);
+    expect(creados).toHaveLength(1);
+    expect(creados![0].expediente_id).toBe(normal);
+    expect(new Date(creados![0].inicio).toISOString()).toBe(new Date(`${dia("02", "15")}T10:00:00+01:00`).toISOString());
+
+    // Mover: lo propone con el id que da listar_eventos y se mueve al confirmar.
+    const lista = JSON.parse((await puertos.ejecutar("listar_eventos", { expediente_id: normal })).contenido) as Array<{ id: string; titulo: string }>;
+    const ev = lista.find((e) => e.titulo === titulo)!;
+    const m = await puertos.ejecutar("proponer_evento", { accion: "mover", evento_id: ev.id, fecha: dia("03", "01"), hora: "09:30", fecha_dicha: `el 1 de marzo de ${anio} a las nueve y media` });
+    expect(m.esError, m.contenido).toBe(false);
+    const movida = (JSON.parse(m.contenido) as { propuesta_id: string }).propuesta_id;
+    expect(await resolverPropuesta(ctx.usuario, ctx.usuarioId, movida, "confirmar")).toMatchObject({ ok: true });
+    const { data: tras } = await ctx.admin.from("eventos").select("inicio").eq("id", ev.id).single();
+    expect(new Date(tras!.inicio).toISOString()).toBe(new Date(`${dia("03", "01")}T09:30:00+01:00`).toISOString());
+  });
+
+  it("con_el_expediente_fijado_no_propone_en_otro", async () => {
+    const conv = await conversacion(ctx.usuario, normal);
+    const puertos = puertosSupabase(ctx.usuario, { usuarioId: ctx.usuarioId, conversacionId: conv, expedienteId: normal, hoy: HOY, expedienteFijo: normal });
+    const r = await puertos.ejecutar("proponer_anotacion", { expediente_id: reservado, tipo: "nota", texto: "No debería" });
+    expect(r.esError).toBe(true);
+  });
+
+  it("la_becaria_no_lo_confirma_aunque_tenga_la_propuesta", async () => {
+    const conv = await conversacion(becaria, normal);
+    const puertos = puertosSupabase(becaria, { usuarioId: becariaId, conversacionId: conv, expedienteId: normal, hoy: HOY });
+    const titulo = `Vista de la becaria ${crypto.randomUUID().slice(0, 6)}`;
+    const r = await puertos.ejecutar("proponer_evento", { accion: "crear", expediente_id: normal, tipo: "senalamiento", titulo, fecha: dia("02", "15"), hora: "10:00", fecha_dicha: `el 15 de febrero de ${anio} a las diez` });
+    const { propuesta_id } = JSON.parse(r.contenido) as { propuesta_id: string };
+    expect(await resolverPropuesta(becaria, becariaId, propuesta_id, "confirmar")).toMatchObject({ ok: false });
+    expect((await ctx.admin.from("eventos").select("id").eq("titulo", titulo)).data).toHaveLength(0);
+  });
+});

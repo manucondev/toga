@@ -13,6 +13,13 @@ export type ContextoHerramienta = {
   usuarioId: string;
   conversacionId: string;
   expedienteId: string | null;
+  /** Día de hoy en Madrid (AAAA-MM-DD). Por defecto, el del reloj: se fija en los tests. */
+  hoy?: string;
+  /**
+   * Expediente fijado por un dictado hecho desde su ficha («Salgo del juzgado»): las propuestas solo pueden ir a
+   * ese expediente, aunque el texto mencione otro.
+   */
+  expedienteFijo?: string | null;
 };
 
 export type Herramienta<S extends z.ZodType = z.ZodType> = {

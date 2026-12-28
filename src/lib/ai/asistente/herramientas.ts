@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 import { ErrorHerramienta, type ContextoHerramienta, type Herramienta } from "@/lib/ai/asistente/ejecutar";
+import { hoyMadrid, horaMadrid, diaMadrid } from "@/lib/agenda/fechas";
+import { fechaHoraLegible, validarFechaDictada } from "@/lib/ai/asistente/fechas-dictado";
 import { festivosDelDespacho } from "@/lib/datos/agenda";
 import { calcularPlazo } from "@/lib/plazos/calcular";
 import { VARIANTES } from "@/lib/plazos/variantes";
@@ -21,6 +23,17 @@ function definir<S extends z.ZodType>(h: Herramienta<S>): Herramienta {
   return h as unknown as Herramienta;
 }
 
+/** Fecha de una propuesta: nunca pasada y, si viene lo que dijo el usuario, que cuadre con ello (fechas-dictado). */
+function comprobarFecha(o: { fecha: string; hora?: string; texto?: string; hoy?: string; exigirHora?: boolean }) {
+  const hoy = o.hoy ?? hoyMadrid();
+  if (!o.texto) {
+    if (o.fecha < hoy) throw new ErrorHerramienta(`Fecha no válida: ${o.fecha} ya ha pasado (hoy es ${hoy}). No se ha propuesto nada.`);
+    return;
+  }
+  const r = validarFechaDictada({ fecha: o.fecha, hora: o.hora, texto: o.texto, hoy, exigirHora: o.exigirHora });
+  if (!r.ok) throw new ErrorHerramienta(`Fecha no válida: ${r.motivo} No se ha propuesto nada.`);
+}
+
 async function unaFila<T>(consulta: PromiseLike<{ data: unknown; error: unknown }>, que: string): Promise<T> {
   const { data, error } = await consulta;
   if (error || !data) throw new ErrorHerramienta(`No existe ${que} o no tienes acceso.`);
@@ -28,6 +41,10 @@ async function unaFila<T>(consulta: PromiseLike<{ data: unknown; error: unknown 
 }
 
 async function proponer(ctx: ContextoHerramienta, tipo: string, expedienteId: string | null, datos: unknown, vista: unknown) {
+  // Dictado desde la ficha: el expediente está fijado y nada se propone en otro (ni sin expediente).
+  if (ctx.expedienteFijo && expedienteId !== ctx.expedienteFijo) {
+    throw new ErrorHerramienta("Este dictado se hizo desde un expediente concreto: propón solo en ese expediente (su id está en el contexto).");
+  }
   const { data, error } = await ctx.supabase
     .from("propuestas_ia")
     .insert({ conversacion_id: ctx.conversacionId, usuario_id: ctx.usuarioId, expediente_id: expedienteId, tipo, datos })
@@ -134,6 +151,22 @@ export const HERRAMIENTAS: ReadonlyArray<Herramienta> = [
     },
   }),
   definir({
+    nombre: "listar_eventos",
+    descripcion: "Señalamientos y citas de la agenda desde hoy, del expediente indicado o de todos los que ve el usuario, con su id (para moverlos con proponer_evento), en hora de Madrid.",
+    tipo: "lectura",
+    argumentos: z.object({ expediente_id: id("expediente_id").optional() }),
+    async ejecutar({ expediente_id }, ctx) {
+      const desde = ctx.hoy ?? hoyMadrid();
+      let q = ctx.supabase.from("eventos").select("id, tipo, titulo, inicio, lugar, expedientes(numero)").is("deleted_at", null).gte("inicio", `${desde}T00:00:00Z`).order("inicio").limit(30);
+      if (expediente_id) q = q.eq("expediente_id", expediente_id);
+      const { data, error } = await q;
+      if (error) throw new ErrorHerramienta("No se ha podido consultar Toga ahora mismo.");
+      return ((data ?? []) as Array<{ id: string; tipo: string; titulo: string; inicio: string; lugar: string | null; expedientes: unknown }>).map((e) => ({
+        id: e.id, tipo: e.tipo, titulo: e.titulo, fecha: diaMadrid(e.inicio), hora: horaMadrid(e.inicio), lugar: e.lugar, expediente: (e.expedientes as { numero: string } | null)?.numero ?? null,
+      }));
+    },
+  }),
+  definir({
     nombre: "leer_bitacora",
     descripcion: "Últimas anotaciones de la bitácora de un expediente (notas, llamadas, reuniones, escritos), de la más reciente a la más antigua.",
     tipo: "lectura",
@@ -187,10 +220,50 @@ export const HERRAMIENTAS: ReadonlyArray<Herramienta> = [
       responsable_id: id("responsable_id").optional(),
       prioridad: z.enum(["baja", "media", "alta"]).optional(),
       fecha_limite: fecha.optional(),
+      fecha_dicha: z.string().trim().min(2).max(200).optional().describe("Si la fecha límite sale de lo que dijo el usuario, sus palabras exactas («antes del día 5»): Toga comprueba que la fecha cuadra."),
     }),
     async ejecutar(a, ctx) {
-      const datos = { ...a, responsable_id: a.responsable_id ?? ctx.usuarioId, prioridad: a.prioridad ?? "media" };
-      return proponer(ctx, "tarea", a.expediente_id ?? null, datos, datos);
+      if (a.fecha_limite) comprobarFecha({ fecha: a.fecha_limite, texto: a.fecha_dicha, hoy: ctx.hoy });
+      const datos = { ...a, expediente_id: a.expediente_id ?? ctx.expedienteFijo ?? undefined, responsable_id: a.responsable_id ?? ctx.usuarioId, prioridad: a.prioridad ?? "media" };
+      return proponer(ctx, "tarea", datos.expediente_id ?? null, datos, datos);
+    },
+  }),
+  definir({
+    nombre: "proponer_evento",
+    descripcion:
+      "Propone un señalamiento o una cita en la agenda: crear uno nuevo (accion «crear») o mover uno que ya existe a otra fecha (accion «mover», con su evento_id de listar_eventos). Da la fecha (AAAA-MM-DD) y la hora (HH:MM) en hora de Madrid y, en fecha_dicha, las palabras exactas del usuario para esa fecha («el 15 de febrero a las diez»): Toga comprueba que cuadran y rechaza fechas pasadas o ambiguas.",
+    tipo: "propuesta",
+    argumentos: z
+      .object({
+        accion: z.enum(["crear", "mover"]),
+        evento_id: id("evento_id").optional(),
+        expediente_id: id("expediente_id").optional(),
+        tipo: z.enum(["senalamiento", "cita"]).optional(),
+        titulo: z.string().trim().min(1).max(200).optional(),
+        fecha,
+        hora: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "hora en formato HH:MM"),
+        fecha_dicha: z.string().trim().min(2).max(200),
+        lugar: z.string().trim().max(200).optional(),
+        /** Al mover: cuándo estaba (lo pone Toga al proponer, no el modelo). */
+        inicio_anterior: z.string().max(40).optional(),
+      })
+      .refine((a) => a.accion !== "mover" || !!a.evento_id, { message: "para mover hace falta evento_id (de listar_eventos)", path: ["evento_id"] })
+      .refine((a) => a.accion !== "crear" || (!!a.tipo && !!a.titulo), { message: "para crear hacen falta tipo y titulo", path: ["titulo"] }),
+    async ejecutar(a, ctx) {
+      comprobarFecha({ fecha: a.fecha, hora: a.hora, texto: a.fecha_dicha, hoy: ctx.hoy, exigirHora: true });
+      const cuando = fechaHoraLegible(a.fecha, a.hora);
+      if (a.accion === "crear") {
+        const datos = { ...a, expediente_id: a.expediente_id ?? ctx.expedienteFijo ?? undefined, inicio_anterior: undefined };
+        return proponer(ctx, "evento", datos.expediente_id ?? null, datos, { accion: "crear", tipo: a.tipo, titulo: a.titulo, cuando });
+      }
+      const e = await unaFila<{ id: string; tipo: "senalamiento" | "cita"; titulo: string; inicio: string; lugar: string | null; expediente_id: string | null }>(
+        ctx.supabase.from("eventos").select("id, tipo, titulo, inicio, lugar, expediente_id").eq("id", a.evento_id!).is("deleted_at", null).maybeSingle(),
+        "ese evento",
+      );
+      if (a.expediente_id && e.expediente_id !== a.expediente_id) throw new ErrorHerramienta("Ese evento no es de ese expediente.");
+      const datos = { ...a, tipo: e.tipo, titulo: e.titulo, expediente_id: e.expediente_id ?? undefined, lugar: a.lugar ?? e.lugar ?? undefined, inicio_anterior: e.inicio };
+      const antes = fechaHoraLegible(diaMadrid(e.inicio), horaMadrid(e.inicio));
+      return proponer(ctx, "evento", e.expediente_id, datos, { accion: "mover", titulo: e.titulo, antes, cuando });
     },
   }),
   definir({
@@ -204,7 +277,8 @@ export const HERRAMIENTAS: ReadonlyArray<Herramienta> = [
       texto: z.string().trim().min(1).max(20_000),
     }),
     async ejecutar(a, ctx) {
-      return proponer(ctx, "borrador", a.expediente_id ?? null, a, { clase: a.clase, asunto: a.asunto });
+      const datos = { ...a, expediente_id: a.expediente_id ?? ctx.expedienteFijo ?? undefined };
+      return proponer(ctx, "borrador", datos.expediente_id ?? null, datos, { clase: a.clase, asunto: a.asunto });
     },
   }),
   definir({
@@ -219,10 +293,10 @@ export const HERRAMIENTAS: ReadonlyArray<Herramienta> = [
 ];
 
 /**
- * Las herramientas que se ofrecen según el rol (B14): la becaria no puede crear plazos ni cambiar la memoria
+ * Las herramientas que se ofrecen según el rol (B14): la becaria no puede crear plazos ni eventos ni cambiar la memoria
  * (RLS), así que el asistente no se lo propone. La RLS sigue siendo la barrera; esto evita el callejón sin salida.
  */
-const SOLO_LETRADOS = new Set(["proponer_plazo", "proponer_memoria"]);
+const SOLO_LETRADOS = new Set(["proponer_plazo", "proponer_memoria", "proponer_evento"]);
 export function herramientasPara(rol: string): ReadonlyArray<Herramienta> {
   return rol === "becario" ? HERRAMIENTAS.filter((h) => !SOLO_LETRADOS.has(h.nombre)) : HERRAMIENTAS;
 }
