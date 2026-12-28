@@ -6,6 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { agendaEntre, festivosDelDespacho } from "@/lib/datos/agenda";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { diaLargo, diaMadrid, esFechaValida, horaMadrid, hoyMadrid, lunesDe, mayusculaInicial, primeroDeMes, sumarDias, ultimoDeMes } from "@/lib/agenda/fechas";
+import { SelectorAlcance } from "@/components/selector-alcance";
+import { alcanceDe, esMio } from "@/lib/hoy/alcance";
 import { puedeEditar } from "@/lib/vocabulario";
 
 type Entrada = { clave: string; hora?: string; texto: string; tipo: "plazo" | "senalamiento" | "cita" | "tarea"; href?: string };
@@ -21,7 +23,15 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const ref = typeof sp.fecha === "string" && esFechaValida(sp.fecha) ? sp.fecha : hoy;
   const desde = vista === "semana" ? lunesDe(ref) : lunesDe(primeroDeMes(ref));
   const hasta = vista === "semana" ? sumarDias(desde, 6) : sumarDias(lunesDe(ultimoDeMes(ref)), 6);
-  const [usuario, { plazos, eventos, tareas }, festivos] = await Promise.all([obtenerUsuarioActual(), agendaEntre(desde, hasta), festivosDelDespacho()]);
+  const [usuario, todo, festivos] = await Promise.all([obtenerUsuarioActual(), agendaEntre(desde, hasta), festivosDelDespacho()]);
+  // «Míos / Despacho» (B13), como en Hoy.
+  const alcance = alcanceDe(usuario.rol, sp.ver);
+  const mios = alcance === "mios";
+  const plazos = mios ? todo.plazos.filter((p) => esMio({ responsableId: p.responsable_id, expedienteResponsableId: p.expedientes?.responsable_id }, usuario.id)) : todo.plazos;
+  const eventos = mios ? todo.eventos.filter((e) => esMio({ expedienteResponsableId: e.expedientes?.responsable_id, creadoPor: e.created_by }, usuario.id)) : todo.eventos;
+  const tareas = mios ? todo.tareas.filter((t) => t.responsable_id === usuario.id) : todo.tareas;
+  const url = (q: { vista?: string; fecha?: string; ver?: string }) =>
+    `/agenda?${new URLSearchParams({ vista: q.vista ?? vista, ...(q.fecha ? { fecha: q.fecha } : {}), ver: q.ver ?? alcance })}`;
 
   const porDia = new Map<string, Entrada[]>();
   const poner = (dia: string, e: Entrada) => porDia.set(dia, [...(porDia.get(dia) ?? []), e]);
@@ -42,17 +52,18 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-[30px] leading-[1.15]">Agenda</h1>
-        <div className="ml-auto flex flex-wrap gap-2">
-          <Button asChild variant={vista === "semana" ? "default" : "outline"} size="sm" className={vista === "semana" ? "bg-tinta hover:bg-tinta/90" : undefined}><Link href={`/agenda?vista=semana&fecha=${ref}`}>Semana</Link></Button>
-          <Button asChild variant={vista === "mes" ? "default" : "outline"} size="sm" className={vista === "mes" ? "bg-tinta hover:bg-tinta/90" : undefined}><Link href={`/agenda?vista=mes&fecha=${ref}`}>Mes</Link></Button>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <SelectorAlcance alcance={alcance} href={(a) => url({ fecha: ref, ver: a })} />
+          <Button asChild variant={vista === "semana" ? "default" : "outline"} size="sm" className={vista === "semana" ? "bg-tinta hover:bg-tinta/90" : undefined}><Link href={url({ vista: "semana", fecha: ref })}>Semana</Link></Button>
+          <Button asChild variant={vista === "mes" ? "default" : "outline"} size="sm" className={vista === "mes" ? "bg-tinta hover:bg-tinta/90" : undefined}><Link href={url({ vista: "mes", fecha: ref })}>Mes</Link></Button>
           <Button asChild variant="outline" size="sm"><a href="/agenda/exportar" download>Exportar a calendario (.ics)</a></Button>
         </div>
       </div>
       <div className="flex items-center gap-2 text-sm">
-        <Button asChild variant="ghost" size="sm"><Link href={`/agenda?vista=${vista}&fecha=${anterior}`} aria-label="Anterior">←</Link></Button>
+        <Button asChild variant="ghost" size="sm"><Link href={url({ fecha: anterior })} aria-label="Anterior">←</Link></Button>
         <span className="font-medium" data-testid="titulo-agenda">{titulo}</span>
-        <Button asChild variant="ghost" size="sm"><Link href={`/agenda?vista=${vista}&fecha=${siguiente}`} aria-label="Siguiente">→</Link></Button>
-        {ref !== hoy && <Link href={`/agenda?vista=${vista}`} className="font-medium text-naranja hover:underline">Hoy</Link>}
+        <Button asChild variant="ghost" size="sm"><Link href={url({ fecha: siguiente })} aria-label="Siguiente">→</Link></Button>
+        {ref !== hoy && <Link href={url({})} className="font-medium text-naranja hover:underline">Hoy</Link>}
       </div>
 
       {vista === "semana" ? (

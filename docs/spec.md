@@ -408,6 +408,10 @@ entre paréntesis):
 - **CA-6.31** Al guardar un plazo, una tarea, una anotación, un señalamiento o una parte, y al copiar un token o
   un borrador, aparece un aviso abajo durante 4 s («Plazo guardado: vence el…», «Tarea añadida.», «Copiado»), que
   el lector de pantalla lee sin interrumpir. Los errores siguen junto al campo (B12).
+- **CA-6.32** «Hoy» y la Agenda tienen un interruptor «Míos / Despacho» que va en la URL (`?ver=`): por defecto,
+  «Míos» para abogado y becaria y «Despacho» para la socia. «Míos» es lo que tienes de responsable, lo de los
+  expedientes que llevas y las citas que creaste. Los recuentos dicen de quién son («Plazos tuyos esta semana»,
+  «Plazos del despacho esta semana») y el alcance se conserva al pasar de Hoy a la Agenda y al cambiar de semana (B13).
 
 ---
 

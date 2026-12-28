@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { diaMadrid, horaMadrid, hoyMadrid, sumarDias } from "@/lib/agenda/fechas";
 import { agendaEntre, documentosPorRevisar, misTareas } from "@/lib/datos/agenda";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
-import { agruparPorDia, destacado, etiquetaDia, fechaHoy, frase, primero, recuento, textoDias, type DiaHoy, type ElementoHoy } from "@/lib/hoy/agrupar";
+import { SelectorAlcance } from "@/components/selector-alcance";
+import { agruparPorDia, destacado, etiquetaDia, fechaHoy, primero, recuento, textoDias, type DiaHoy, type ElementoHoy } from "@/lib/hoy/agrupar";
+import { alcanceDe, esMio, etiquetas, fraseAlcance } from "@/lib/hoy/alcance";
 import { cn } from "@/lib/utils";
 
 const TIPO = { plazo: "Plazo", senalamiento: "Señalamiento", cita: "Cita", tarea: "Tarea" } as const;
@@ -18,8 +20,11 @@ const responsableDe = (x: unknown) => (x as ConResponsable)?.perfiles?.nombre ??
  * pasar y, en gris, lo que vence esta semana. Debajo, la lista por días con los plazos vencidos y los de las dos
  * próximas semanas, los señalamientos y citas, y las tareas de quien mira. A la derecha, lo que la IA ha leído.
  */
-export default async function Hoy() {
-  const usuario = await obtenerUsuarioActual();
+export default async function Hoy({ searchParams }: PageProps<"/">) {
+  const [usuario, sp] = await Promise.all([obtenerUsuarioActual(), searchParams]);
+  // «Míos» o «Despacho» (B13): por defecto, lo suyo para abogado y becaria y todo para la socia.
+  const alcance = alcanceDe(usuario.rol, sp.ver);
+  const mios = alcance === "mios";
   const hoy = hoyMadrid();
   const [agenda, tareas, porRevisar] = await Promise.all([
     agendaEntre(sumarDias(hoy, -60), sumarDias(hoy, 14)),
@@ -27,18 +32,24 @@ export default async function Hoy() {
     documentosPorRevisar(),
   ]);
 
+  const plazos = mios ? agenda.plazos.filter((p) => esMio({ responsableId: p.responsable_id, expedienteResponsableId: p.expedientes?.responsable_id }, usuario.id)) : agenda.plazos;
+  const eventos = mios ? agenda.eventos.filter((e) => esMio({ expedienteResponsableId: e.expedientes?.responsable_id, creadoPor: e.created_by }, usuario.id)) : agenda.eventos;
+  // Las tareas: con «Míos», las que tengo asignadas (también sin fecha); con «Despacho», las de todos con fecha.
+  const listaTareas = mios ? tareas : agenda.tareas;
+  const etq = etiquetas(alcance);
+
   const elementos: ElementoHoy[] = [
-    ...agenda.plazos.map((p): ElementoHoy => ({
+    ...plazos.map((p): ElementoHoy => ({
       id: `plazo-${p.id}`, tipo: "plazo", fecha: p.vencimiento, hora: null, titulo: p.descripcion, detalle: null,
       expediente: p.expedientes, responsable: responsableDe(p.expedientes), prioridad: null,
     })),
-    ...agenda.eventos
+    ...eventos
       .filter((e) => diaMadrid(e.inicio) >= hoy)
       .map((e): ElementoHoy => ({
         id: `evento-${e.id}`, tipo: e.tipo, fecha: diaMadrid(e.inicio), hora: horaMadrid(e.inicio), titulo: e.titulo,
         detalle: e.lugar, expediente: e.expedientes ?? null, responsable: responsableDe(e.expedientes), prioridad: null,
       })),
-    ...tareas
+    ...listaTareas
       .filter((t) => t.fecha_limite && t.fecha_limite <= sumarDias(hoy, 14))
       .map((t): ElementoHoy => ({
         id: `tarea-${t.id}`, tipo: "tarea", fecha: t.fecha_limite!, hora: null, titulo: t.titulo,
@@ -47,7 +58,7 @@ export default async function Hoy() {
       })),
   ];
   const dias = agruparPorDia(elementos, hoy);
-  const sinFecha = tareas.filter((t) => !t.fecha_limite);
+  const sinFecha = mios ? tareas.filter((x) => !x.fecha_limite) : [];
   const r = recuento(elementos, hoy);
   const negro = destacado(elementos, hoy);
   const plazo1 = primero(elementos, "plazo", hoy);
@@ -59,11 +70,14 @@ export default async function Hoy() {
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 leading-tight tracking-[-0.024em]">
         <h1 className="text-[30px]">Hoy</h1>
         <span className="text-[19px] font-medium text-[#a6a8ad] sm:text-[30px]">{fechaHoy(hoy)}</span>
+        <span className="ml-auto self-center">
+          <SelectorAlcance alcance={alcance} href={(a) => `/?ver=${a}`} />
+        </span>
       </div>
 
       {/* La frase completa, para lectores de pantalla; a la vista, las tarjetas. */}
       <div data-testid="recuento-hoy" className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-[minmax(0,1.55fr)_repeat(3,minmax(0,1fr))]">
-        <p className="sr-only">{frase(r)}</p>
+        <p className="sr-only">{fraseAlcance(r, alcance)}</p>
         {negro && (
           <Link
             href={negro.elemento.expediente ? `/expedientes/${negro.elemento.expediente.id}` : "/agenda"}
@@ -79,16 +93,16 @@ export default async function Hoy() {
             </span>
           </Link>
         )}
-        <Clave href="/agenda" etiqueta="Plazos esta semana" n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} />
-        <Clave href="/agenda" etiqueta="Señalamientos" n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} />
-        <Clave href="/tareas" etiqueta="Tareas tuyas" n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} />
+        <Clave href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} />
+        <Clave href={`/agenda?ver=${alcance}`} etiqueta={etq.senalamientos} n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} />
+        <Clave href="/tareas" etiqueta={etq.tareas} n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} />
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <div className="mb-1 flex items-baseline">
             <h2 className="text-[17px]">Próximas dos semanas</h2>
-            <Link href="/agenda" className="ml-auto text-[13px] font-medium text-naranja hover:underline">Ver la agenda ›</Link>
+            <Link href={`/agenda?ver=${alcance}`} className="ml-auto text-[13px] font-medium text-naranja hover:underline">Ver la agenda ›</Link>
           </div>
           <div data-testid="hoy">
             {dias.length === 0 && sinFecha.length === 0 ? (

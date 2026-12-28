@@ -82,3 +82,22 @@ test("el recorrido de 2 minutos se cierra y no vuelve (capa 6)", async ({ page }
   await expect(page.getByTestId("hoy")).toBeVisible();
   await expect(recorrido).toHaveCount(0);
 });
+
+test("Hoy y la Agenda: «Míos» por defecto para el abogado, «Despacho» para la socia (B13)", async ({ page }) => {
+  await entrarComo(page, "abogado");
+  const selector = page.getByTestId("selector-alcance");
+  await expect(selector.getByRole("link", { name: "Míos" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByTestId("recuento-hoy")).toContainText("Plazos tuyos esta semana");
+  await selector.getByRole("link", { name: "Despacho" }).click();
+  await expect(page).toHaveURL(/\?ver=despacho/);
+  await expect(page.getByTestId("recuento-hoy")).toContainText("Plazos del despacho esta semana");
+  // El alcance viaja a la agenda y se conserva al cambiar de semana.
+  await page.getByRole("link", { name: "Ver la agenda ›" }).click();
+  await expect(page.getByTestId("selector-alcance").getByRole("link", { name: "Despacho" })).toHaveAttribute("aria-current", "true");
+  await page.getByRole("link", { name: "Siguiente" }).click();
+  await expect(page).toHaveURL(/ver=despacho/);
+
+  await page.context().clearCookies();
+  await entrarComo(page, "socia");
+  await expect(page.getByTestId("selector-alcance").getByRole("link", { name: "Despacho" })).toHaveAttribute("aria-current", "true");
+});

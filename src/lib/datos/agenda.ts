@@ -33,6 +33,7 @@ export type Plazo = {
   explicacion: ResultadoPlazo;
   estado: "confirmado" | "cumplido";
   origen: string;
+  responsable_id?: string | null;
   expedientes?: { numero: string; titulo: string } | null;
 };
 
@@ -90,19 +91,20 @@ export type Evento = {
   inicio: string;
   fin: string | null;
   lugar: string | null;
-  expedientes?: { id: string; numero: string; titulo: string } | null;
+  created_by?: string | null;
+  expedientes?: { id: string; numero: string; titulo: string; responsable_id?: string | null } | null;
 };
 
 /** Todo lo que cae entre dos fechas (AAAA-MM-DD, ambas incluidas): vencimientos, señalamientos, citas y tareas. */
 export async function agendaEntre(desde: string, hasta: string) {
   const supabase = await crearClienteServidor();
   const [plazos, eventos, tareas] = await Promise.all([
-    supabase.from("plazos").select(`${CAMPOS_PLAZO}, expedientes(id, numero, titulo, perfiles!expedientes_responsable_id_fkey(nombre))`).neq("estado", "cumplido").gte("vencimiento", desde).lte("vencimiento", hasta).order("vencimiento"),
-    supabase.from("eventos").select("id, expediente_id, tipo, titulo, inicio, fin, lugar, expedientes(id, numero, titulo, perfiles!expedientes_responsable_id_fkey(nombre))").gte("inicio", instanteMadrid(desde, "00:00")).lt("inicio", instanteMadrid(sumarDias(hasta, 1), "00:00")).order("inicio"),
+    supabase.from("plazos").select(`${CAMPOS_PLAZO}, responsable_id, expedientes(id, numero, titulo, responsable_id, perfiles!expedientes_responsable_id_fkey(nombre))`).neq("estado", "cumplido").gte("vencimiento", desde).lte("vencimiento", hasta).order("vencimiento"),
+    supabase.from("eventos").select("id, expediente_id, tipo, titulo, inicio, fin, lugar, created_by, expedientes(id, numero, titulo, responsable_id, perfiles!expedientes_responsable_id_fkey(nombre))").gte("inicio", instanteMadrid(desde, "00:00")).lt("inicio", instanteMadrid(sumarDias(hasta, 1), "00:00")).order("inicio"),
     supabase.from("tareas").select(CAMPOS_TAREA).neq("estado", "hecha").gte("fecha_limite", desde).lte("fecha_limite", hasta).order("fecha_limite"),
   ]);
   return {
-    plazos: (plazos.data ?? []) as unknown as (Plazo & { expedientes: { id: string; numero: string; titulo: string } | null })[],
+    plazos: (plazos.data ?? []) as unknown as (Plazo & { expedientes: { id: string; numero: string; titulo: string; responsable_id: string | null } | null })[],
     eventos: (eventos.data ?? []) as unknown as Evento[],
     tareas: (tareas.data ?? []) as unknown as Tarea[],
   };
