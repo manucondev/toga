@@ -63,7 +63,7 @@ export function SubirDocumento({ clienteId, expedienteId = null }: { clienteId: 
           <span className="text-sm text-muted-foreground">Ningún archivo elegido</span>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">PDF, Word (DOCX), JPG, PNG o HEIC de hasta 20 MB.{expedienteId && " También puedes soltarlo en cualquier parte de la ficha."}</p>
+      <p className="text-xs text-muted-foreground">PDF, Word, JPG, PNG o HEIC · hasta 20 MB</p>
       {estado.tipo === "error" && (
         <Alert variant="destructive">
           <AlertDescription>{estado.mensaje}</AlertDescription>

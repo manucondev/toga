@@ -55,7 +55,7 @@ export function ZonaSoltar({ clienteId, expedienteId, numero, children }: { clie
           <div className="flex flex-col items-center gap-2 text-center">
             <FileUp className="size-8 text-naranja" aria-hidden />
             <p className="text-2xl font-semibold tracking-[-0.02em]">Suelta el archivo para subirlo a {numero}</p>
-            <p className="text-sm text-muted-foreground">PDF, Word, JPG, PNG o HEIC de hasta 20 MB. La IA lo leerá y te propondrá sus datos.</p>
+            <p className="text-sm text-muted-foreground">PDF, Word, JPG, PNG o HEIC · hasta 20 MB</p>
           </div>
         </div>
       )}

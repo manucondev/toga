@@ -72,8 +72,8 @@ export function FormularioCliente({ inicial = VACIO }: { inicial?: ValoresClient
       <Campo id="nombre" etiqueta="Nombre y apellidos o razón social" error={err("nombre")}>
         <Input id="nombre" name="nombre" defaultValue={valor("nombre")} {...aria("nombre")} />
       </Campo>
-      <Campo id="documento_identidad" etiqueta="DNI, NIE o CIF" error={err("documento_identidad")} ayuda="Puedes escribirlo con puntos, guiones o espacios.">
-        <Input id="documento_identidad" name="documento_identidad" defaultValue={valor("documento_identidad")} {...aria("documento_identidad")} />
+      <Campo id="documento_identidad" etiqueta="DNI, NIE o CIF" error={err("documento_identidad")}>
+        <Input id="documento_identidad" name="documento_identidad" placeholder="Ej.: 12345678Z" defaultValue={valor("documento_identidad")} {...aria("documento_identidad")} />
       </Campo>
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo id="email" etiqueta="Email" error={err("email")}>

@@ -99,10 +99,7 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
         <Card data-testid="plazo-detectado">
           <CardHeader>
             <CardTitle className="text-base">Plazo detectado: {plazoDetectado.descripcion}</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              La IA ha leído la duración; el vencimiento lo calcula Toga con las reglas procesales y los festivos del despacho.
-              {fechaNotificacion ? "Comprueba la fecha de notificación antes de confirmar." : "Escribe la fecha en que se notificó: el documento no la dice."}
-            </p>
+            {!fechaNotificacion && <p className="text-sm text-muted-foreground">El documento no dice la fecha de notificación.</p>}
           </CardHeader>
           <CardContent>
             {plazosDelDocumento.length > 0 ? (
@@ -118,7 +115,7 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
                 propuesta={{ documentoId: d.id, descripcion: plazoDetectado.descripcion, duracion: plazoDetectado.duracion, unidad: plazoDetectado.unidad, fechaInicio: fechaNotificacion }}
               />
             ) : (
-              <p className="text-sm text-muted-foreground">Un abogado o un socio puede confirmarlo y crear el plazo.</p>
+              <p className="text-sm text-muted-foreground">Lo confirma un abogado o un socio.</p>
             )}
           </CardContent>
         </Card>
@@ -148,7 +145,7 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
             <p className="max-h-96 overflow-y-auto whitespace-pre-line text-sm">{d.texto_extraido}</p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Este documento no tiene texto extraíble (es una imagen o un PDF escaneado). La IA lo lee a partir de la imagen, sin seudonimizar.
+              Sin texto extraíble: la IA lee la imagen sin seudonimizar.
             </p>
           )}
         </CardContent>

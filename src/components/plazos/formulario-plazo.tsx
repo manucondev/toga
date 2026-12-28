@@ -65,7 +65,7 @@ export function FormularioPlazo({
             {Object.entries(JURISDICCIONES).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </Campo>
-        <Campo id="plazo-inicio" etiqueta="Fecha de notificación" error={err("fecha_inicio")} ayuda={fechaInicio ? undefined : "El día en que llegó la notificación"}>
+        <Campo id="plazo-inicio" etiqueta="Fecha de notificación" error={err("fecha_inicio")}>
           <Input id="plazo-inicio" name="fecha_inicio" type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} />
         </Campo>
         <div className="grid grid-cols-[1fr_9rem] gap-2">

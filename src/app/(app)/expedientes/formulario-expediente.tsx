@@ -53,8 +53,8 @@ export function FormularioExpediente({ inicial, opciones }: { inicial: ValoresEx
           ))}
         </select>
       </Campo>
-      <Campo id="titulo" etiqueta="Título" error={err("titulo")} ayuda="Por ejemplo: Despido disciplinario o Reclamación a aseguradora.">
-        <Input id="titulo" name="titulo" defaultValue={inicial.titulo} {...aria("titulo")} />
+      <Campo id="titulo" etiqueta="Título" error={err("titulo")}>
+        <Input id="titulo" name="titulo" placeholder="Ej.: Despido disciplinario" defaultValue={inicial.titulo} {...aria("titulo")} />
       </Campo>
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo id="materia" etiqueta="Materia" error={err("materia")}>

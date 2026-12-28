@@ -49,7 +49,7 @@ export function FormularioTarea({
             {Object.entries(PRIORIDADES).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </Campo>
-        <Campo id="tarea-fecha" etiqueta="Fecha límite" error={err("fecha_limite")} ayuda="Opcional · toca para elegir el día">
+        <Campo id="tarea-fecha" etiqueta="Fecha límite" error={err("fecha_limite")} ayuda="Opcional">
           <Input id="tarea-fecha" name="fecha_limite" type="date" />
         </Campo>
       </div>

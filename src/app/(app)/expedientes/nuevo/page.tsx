@@ -10,7 +10,6 @@ export default async function NuevoExpediente({ searchParams }: PageProps<"/expe
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-[30px] leading-[1.15]">Nuevo expediente</h1>
-      <p className="text-sm text-muted-foreground">El número se asigna automáticamente al guardarlo.</p>
       <FormularioExpediente
         opciones={opciones}
         inicial={{ cliente_id: clienteId, titulo: "", materia: "", jurisdiccion: "", estado: "abierto", organo_judicial: null, numero_autos: null, responsable_id: responsable, confidencial: false }}

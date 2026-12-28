@@ -176,7 +176,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             {e.memoria ? (
               <p className="max-w-[70ch] text-sm whitespace-pre-line">{e.memoria}</p>
             ) : (
-              <p className="text-sm text-muted-foreground">Sin memoria todavía.{editor && " El asistente puede proponer una; solo se guarda si la confirmas."}</p>
+              <p className="text-sm text-muted-foreground">Sin memoria todavía.</p>
             )}
           </Bloque>
 
@@ -190,7 +190,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           >
             {(conversaciones.data ?? []).length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Aún no has preguntado al asistente por este expediente.{" "}
+                Sin conversaciones.{" "}
                 <Link href={`/asistente?expediente=${e.id}`} className="font-medium text-naranja hover:underline">Preguntar ›</Link>
               </p>
             ) : (
@@ -262,7 +262,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             <Bloque titulo="Señalamientos y citas">
               <div className="flex flex-col gap-4">
                 {eventos.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No hay señalamientos ni citas próximos en este expediente.</p>
+                  <p className="text-sm text-muted-foreground">Sin señalamientos ni citas próximos.</p>
                 ) : (
                   <ul className="divide-y text-sm" data-testid="eventos-expediente">
                     {eventos.map((ev) => (
