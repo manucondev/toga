@@ -162,9 +162,9 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
   );
 }
 
-function Clave({ href, etiqueta, n, pie }: { href: string; etiqueta: { que: string; de: string; semana: boolean; completa: string }; n: number; pie: string }) {
+function Clave({ href, etiqueta, n, pie }: { href: string; etiqueta: { que: string; de: string; semana: boolean; completa: string; uno: string }; n: number; pie: string }) {
   return (
-    <Link href={href} aria-label={`${n} ${etiqueta.completa}`} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-3 py-3 sm:px-4 sm:py-3.5 transition-colors duration-200 hover:bg-bloque-hondo">
+    <Link href={href} aria-label={`${n} ${n === 1 ? etiqueta.uno : etiqueta.completa}`} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-3 py-3 sm:px-4 sm:py-3.5 transition-colors duration-200 hover:bg-bloque-hondo">
       {/* En el móvil la tarjeta mide un tercio de la pantalla: un punto menos y, si aun así no cabe, la etiqueta se parte por su guion blando (nunca por una letra suelta ni con puntos suspensivos). */}
       <span className="hyphens-manual break-words text-[12px] leading-tight font-medium text-muted-foreground sm:truncate sm:text-[12.5px]">{etiqueta.que}</span>
       <span className="text-[11.5px] leading-tight text-muted-foreground sm:truncate">{etiqueta.de}{etiqueta.semana && <span className="hidden sm:inline"> · 7 días</span>}</span>
