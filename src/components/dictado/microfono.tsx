@@ -1,6 +1,7 @@
 "use client";
 
 import { Mic, Square } from "lucide-react";
+import { Detalles } from "@/components/detalles";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -60,8 +61,8 @@ export function TranscripcionEnVivo({ texto }: { texto: string }) {
 /** Lo que pasa con la voz, dicho junto al micro (CA-6.36). */
 export function AvisoVoz() {
   return (
-    <p className="text-xs leading-snug text-muted-foreground" data-testid="aviso-voz">
-      {"La voz la transcribe tu navegador, no Toga: Chrome puede enviar el audio a Google y Safari a Apple para pasarlo a texto. A Toga solo llega el texto, que revisas antes de enviar."}
-    </p>
+    <Detalles linea="Tu navegador pasa la voz a texto." data-testid="aviso-voz">
+      Chrome puede enviar el audio a Google y Safari a Apple para transcribirlo. A Toga solo llega el texto, que revisas antes de enviar.
+    </Detalles>
   );
 }

@@ -10,7 +10,7 @@ import { TextoEsperando } from "@/components/texto-esperando";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-const EJEMPLO = "Vista suspendida; nueva fecha el 15 de febrero a las diez. Hay que pedir el informe pericial antes del día 5 y avisar al cliente.";
+const EJEMPLO = "Vista suspendida; nueva fecha el 15 de febrero a las diez.";
 
 /**
  * «Salgo del juzgado» desde la ficha (CA-6.36, CA-6.37): el abogado dicta (o escribe, o pega) lo que ha pasado y
@@ -55,7 +55,7 @@ export function SalgoDelJuzgado({ expedienteId, numero }: { expedienteId: string
         <DialogHeader>
           <DialogTitle>Salgo del juzgado</DialogTitle>
           <DialogDescription>
-            Cuenta qué ha pasado en el <span className="cifras">{numero}</span>. Toga lo convierte en una anotación, la agenda, las tareas y un aviso para el cliente; nada se guarda hasta que lo confirmes.
+            <span className="cifras">{numero}</span> · nada se guarda hasta que lo confirmes.
           </DialogDescription>
         </DialogHeader>
 
@@ -75,7 +75,7 @@ export function SalgoDelJuzgado({ expedienteId, numero }: { expedienteId: string
                 value={texto}
                 disabled={enviando}
                 rows={5}
-                placeholder={voz.soportado ? `Pulsa el micro y habla, o escribe. Por ejemplo: «${EJEMPLO}»` : `Escribe o pega lo que ha pasado. Por ejemplo: «${EJEMPLO}»`}
+                placeholder={`Ej.: «${EJEMPLO}»`}
                 onChange={(e) => setTexto(e.target.value)}
                 className="min-h-28 w-full resize-y rounded-xl bg-bloque px-3.5 py-2.5 text-[15px] outline-none ring-1 ring-transparent placeholder:text-tercera focus:ring-input disabled:opacity-60"
               />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Chat } from "@/components/asistente/chat";
+import { Detalles } from "@/components/detalles";
 import { TarjetaPropuesta } from "@/components/asistente/tarjeta-propuesta";
 import { TextoConEnlaces } from "@/components/asistente/texto-con-enlaces";
 import { Hilo } from "@/components/asistente/hilo";
@@ -102,9 +103,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
             {vacia && (
               <div className="m-auto flex max-w-md flex-col items-center gap-2 py-10 text-center">
                 <p className="text-[26px] font-semibold tracking-[-0.024em]">¿En qué te ayudo?</p>
-                <p className="text-sm text-muted-foreground">
-                  Consulta clientes, expedientes, documentos, plazos y tareas. Lo que proponga no se guarda hasta que lo confirmes.
-                </p>
+                <p className="text-sm text-muted-foreground">Lo que proponga no se guarda hasta que lo confirmes.</p>
               </div>
             )}
             {vista.map((e, i) =>
@@ -133,18 +132,14 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
         <div className="mx-auto w-full max-w-3xl pt-3">
           <Chat conversacionId={conv?.id ?? null} expedienteId={conv ? null : (expediente?.id ?? null)} inicial={pregunta} sugerencias={vacia} />
           {/* Nota de privacidad en una línea y el detalle a un clic (B10, auditoría de UX). */}
-          <details className="group mt-2 text-xs leading-snug text-muted-foreground" data-testid="nota-privacidad">
-            <summary className="cursor-pointer list-none text-left md:text-center [&::-webkit-details-marker]:hidden">
-              Los nombres, DNI y teléfonos de tus clientes se ocultan antes de llegar a la IA.{" "}
-              <span className="font-medium text-naranja group-open:hidden">Más información</span>
-            </summary>
-            <ul className="mt-2 flex list-disc flex-col gap-1 rounded-xl bg-bloque py-3 pr-3 pl-7 text-left">
+          <Detalles className="mt-2 md:text-center" linea="Los datos de tus clientes se ocultan antes de llegar a la IA." data-testid="nota-privacidad">
+            <ul className="flex list-disc flex-col gap-1 pl-4">
               <li>Toga cambia por un código los nombres, DNI, correos, teléfonos y direcciones que tiene guardados. Los datos reales no salen del despacho.</li>
               <li>Un nombre que no está en Toga (por ejemplo, un testigo que nombras por primera vez) no se oculta.</li>
               <li>Las fotos y los PDF escaneados se envían tal cual.</li>
               <li>Puedes hacer {limiteDiario()} consultas al día.</li>
             </ul>
-          </details>
+          </Detalles>
         </div>
       </div>
     </section>

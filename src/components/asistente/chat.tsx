@@ -81,7 +81,7 @@ export function Chat({
           <TranscripcionEnVivo texto={voz.provisional} />
           {dictado && (
             <p className="text-[13px] text-muted-foreground">
-              Se enviará como dictado: el asistente lo convierte en propuestas que tú confirmas.{" "}
+              Se enviará como dictado.{" "}
               <button type="button" className="font-medium text-naranja hover:underline" onClick={() => setDictado(false)}>Enviar como pregunta</button>
             </p>
           )}
