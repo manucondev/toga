@@ -23,7 +23,7 @@ test("filtros_por_estado_materia_jurisdiccion_responsable", async ({ page }) => 
 test("ficha_muestra_partes_documentos_bitacora", async ({ page }) => {
   await entrarComo(page, "socia");
   await page.goto("/expedientes");
-  await page.getByRole("link", { name: /Despido disciplinario/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /Despido disciplinario/ }).click();
   await expect(page.getByRole("heading", { name: /Despido disciplinario/ })).toBeVisible();
   await expect(page.getByText("Juzgado de lo Social nº 1 de Sevilla")).toBeVisible();
 
@@ -58,7 +58,7 @@ test("crear_expediente_asigna_numero", async ({ page }) => {
 
   const anio = new Date().getFullYear();
   await expect(page.getByRole("heading", { name: new RegExp(`^${anio}/\\d{4} · Reclamación de daños por humedades$`) })).toBeVisible();
-  await expect(page.getByText("Isabel Fernández Romero")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Isabel Fernández Romero" })).toBeVisible();
 });
 
 test("la becaria no ve el expediente confidencial en la lista", async ({ page }) => {
@@ -71,7 +71,7 @@ test("la becaria no ve el expediente confidencial en la lista", async ({ page })
 test("la becaria no ve en la ficha lo que no puede hacer (capa 6)", async ({ page }) => {
   await entrarComo(page, "becaria");
   await page.goto("/expedientes");
-  await page.getByRole("link", { name: /Despido disciplinario/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /Despido disciplinario/ }).click();
   await expect(page.getByTestId("proximo-plazo")).toBeVisible();
   await expect(page.getByRole("link", { name: "Preguntar al asistente" })).toBeVisible();
   for (const nombre of ["Editar", "Actualizar con el asistente"]) await expect(page.getByRole("link", { name: nombre })).toHaveCount(0);

@@ -46,7 +46,7 @@ test("plazo_propuesto_por_la_ia (CA-3.6)", async ({ page }) => {
 test("becaria_crea_tarea_y_la_ve_en_el_panel (CA-3.8, CA-3.9)", async ({ page }) => {
   await entrarComo(page, "becaria");
   await expect(page.getByTestId("hoy")).toBeVisible();
-  await expect(page.getByTestId("ultimos-expedientes")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Expedientes recientes" })).toBeVisible();
   await page.getByRole("link", { name: "Mis tareas" }).click();
   const titulo = `Tarea e2e ${Date.now()}`;
   await page.getByLabel("Tarea", { exact: true }).fill(titulo);

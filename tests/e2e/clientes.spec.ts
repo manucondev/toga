@@ -38,7 +38,7 @@ test("la ficha del cliente muestra sus expedientes y documentos", async ({ page 
   await entrarComo(page, "socia");
   await page.goto("/clientes?q=Rafael");
   await page.getByRole("link", { name: "Rafael Jiménez Soto" }).click();
-  await expect(page.getByRole("link", { name: /Despido disciplinario/ })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: /Despido disciplinario/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Carta de despido disciplinario.pdf" })).toBeVisible();
 });
 
