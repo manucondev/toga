@@ -27,10 +27,10 @@ export default async function FichaCliente({ params }: PageProps<"/clientes/[id]
   return (
     <section className="flex flex-col gap-8">
       <header className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 sm:flex-1">
             <p className="text-sm text-muted-foreground">{TIPOS_CLIENTE[cliente.tipo as keyof typeof TIPOS_CLIENTE]}</p>
-            <h1 className="text-[30px] leading-[1.15]">{cliente.nombre}</h1>
+            <h1 className="text-[30px] leading-[1.15] text-balance">{cliente.nombre}</h1>
           </div>
           {editor && (
             <div className="flex gap-2">

@@ -31,7 +31,7 @@ export default async function Importar() {
       <FormularioSubida />
       {(data ?? []).length > 0 && (
         <Card>
-          <CardContent className="pt-6">
+          <CardContent>
             <ul className="flex flex-col gap-1 text-sm">
               {(data ?? []).map((i) => (
                 <li key={i.id}>

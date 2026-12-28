@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Tarea } from "@/lib/datos/agenda";
 import type { EstadoFormulario } from "@/lib/esquemas/formulario";
-import { fechaLegible } from "@/lib/plazos/calcular";
+import { diaCorto } from "@/lib/agenda/fechas";
 
 export const PRIORIDADES = { alta: "Alta", media: "Media", baja: "Baja" } as const;
 export const ESTADOS_TAREA = { pendiente: "Pendiente", en_curso: "En curso", hecha: "Hecha" } as const;
@@ -76,15 +76,21 @@ function FilaTarea({ tarea: t, conExpediente }: { tarea: Tarea; conExpediente: b
   const [aviso, setAviso] = useState<string | null>(null);
   const vencida = t.fecha_limite !== null && t.estado !== "hecha" && t.fecha_limite < new Date().toISOString().slice(0, 10);
   return (
-    <li className="flex flex-wrap items-center gap-2 py-2 text-sm" data-testid="tarea">
-      <span className={t.estado === "hecha" ? "line-through text-muted-foreground" : "font-medium"}>{t.titulo}</span>
-      {t.prioridad === "alta" && <Badge variant="destructive">Prioridad alta</Badge>}
-      {conExpediente && t.expedientes && (
-        <Link href={`/expedientes/${t.expedientes.id}`} className="hover:text-naranja"><NumeroExpediente numero={t.expedientes.numero} /></Link>
-      )}
-      <span className="text-muted-foreground">{t.perfiles?.nombre}</span>
-      <span className={vencida ? "ml-auto text-destructive" : "ml-auto text-muted-foreground"}>
-        {t.fecha_limite ? fechaLegible(t.fecha_limite) : "Sin fecha"}
+    // Rejilla fija (V-8): título y datos a la izquierda, fecha y estado en columnas propias; en el móvil, la fecha y
+    // el estado bajan juntos a una segunda línea. Ninguna fila se rompe distinta de la siguiente.
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_5.5rem_auto]" data-testid="tarea">
+      <div className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-1">
+        <span className={t.estado === "hecha" ? "line-through text-muted-foreground" : "font-medium"}>{t.titulo}</span>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+          {t.prioridad === "alta" && <Badge variant="destructive">Prioridad alta</Badge>}
+          {conExpediente && t.expedientes && (
+            <Link href={`/expedientes/${t.expedientes.id}`} className="hover:text-naranja"><NumeroExpediente numero={t.expedientes.numero} /></Link>
+          )}
+          <span>{t.perfiles?.nombre}</span>
+        </span>
+      </div>
+      <span className={vencida ? "cifras text-destructive sm:text-right" : "cifras text-muted-foreground sm:text-right"}>
+        {t.fecha_limite ? diaCorto(t.fecha_limite) : "Sin fecha"}
       </span>
       <select
         aria-label={`Estado de «${t.titulo}»`}
@@ -101,7 +107,7 @@ function FilaTarea({ tarea: t, conExpediente }: { tarea: Tarea; conExpediente: b
       >
         {Object.entries(ESTADOS_TAREA).map(([v, txt]) => <option key={v} value={v}>{txt}</option>)}
       </select>
-      {aviso && <p role="status" className="t-aviso w-full text-destructive">{aviso}</p>}
+      {aviso && <p role="status" className="t-aviso col-span-full text-destructive">{aviso}</p>}
     </li>
   );
 }

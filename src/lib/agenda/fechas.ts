@@ -63,3 +63,11 @@ export function mayusculaInicial(texto: string): string {
 export function diaLargo(dia: string): string {
   return mayusculaInicial(new Date(`${dia}T12:00:00Z`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }));
 }
+
+/** Fecha corta de las listas: «29 dic», con el año si no es el de `hoy` («4 mar 2027»). */
+export function diaCorto(dia: string, hoy = hoyMadrid()): string {
+  const conAnio = dia.slice(0, 4) !== hoy.slice(0, 4);
+  return new Date(`${dia}T12:00:00Z`)
+    .toLocaleDateString("es-ES", { day: "numeric", month: "short", ...(conAnio ? { year: "numeric" } : {}), timeZone: "UTC" })
+    .replace(".", "");
+}

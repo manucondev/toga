@@ -12,7 +12,7 @@ export default async function MisTareas() {
       <h1 className="text-[30px] leading-[1.15]">Mis tareas</h1>
       <FormularioTarea personas={personas} usuarioId={usuario.id} />
       <Card>
-        <CardContent className="pt-6">
+        <CardContent>
           <ListaTareas tareas={tareas} conExpediente />
         </CardContent>
       </Card>

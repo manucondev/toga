@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diaLargo, horaMadrid, instanteMadrid, lunesDe, mayusculaInicial } from "./fechas";
+import { diaCorto, diaLargo, horaMadrid, instanteMadrid, lunesDe, mayusculaInicial } from "./fechas";
 
 describe("fechas de Madrid", () => {
   it("cambio_de_hora_de_2026", () => {
@@ -25,5 +25,12 @@ describe("mayúsculas en las fechas (V-2)", () => {
   it("el encabezado del día no lleva mayúsculas inglesas", () => {
     expect(diaLargo("2026-12-28")).toBe("Lunes, 28 de diciembre");
     expect(diaLargo("2027-01-03")).toBe("Domingo, 3 de enero");
+  });
+});
+
+describe("fecha corta de las listas (V-8)", () => {
+  it("sin año si es el actual, con año si no", () => {
+    expect(diaCorto("2026-12-29", "2026-12-28")).toBe("29 dic");
+    expect(diaCorto("2027-03-04", "2026-12-28")).toBe("4 mar 2027");
   });
 });
