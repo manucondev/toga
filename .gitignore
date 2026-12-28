@@ -55,3 +55,8 @@ supabase/.temp
 .venv/
 __pycache__/
 .pytest_cache/
+
+# maquetas de diseño (impeccable)
+/.impeccable/mocks/
+/.impeccable/review/
+/.impeccable/build/

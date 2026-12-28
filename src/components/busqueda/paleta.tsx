@@ -82,10 +82,14 @@ export function PaletaBusqueda() {
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setAbierta(true)} className="gap-2 text-muted-foreground">
+      <Button
+        variant="outline"
+        onClick={() => setAbierta(true)}
+        className="ml-auto h-9 w-auto max-w-lg justify-start gap-2.5 bg-hoja px-3 font-normal text-muted-foreground md:ml-0 md:flex-1"
+      >
         <Search className="size-4" aria-hidden />
-        Buscar
-        <kbd className="hidden rounded border px-1 text-xs sm:inline">Ctrl K</kbd>
+        Buscar<span className="hidden md:inline"> cliente, DNI, expediente o documento</span>
+        <kbd className="ml-auto hidden rounded border px-1.5 font-mono text-[11px] sm:inline">Ctrl K</kbd>
       </Button>
       <Dialog open={abierta} onOpenChange={cambiarAbierta}>
         <DialogContent className="top-[20%] translate-y-0 gap-0 p-0 sm:max-w-xl" showCloseButton={false}>
