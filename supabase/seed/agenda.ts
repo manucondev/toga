@@ -23,11 +23,12 @@ function hoyMas(dias: number, base = new Date()): string {
 type PlazoDemo = {
   clave: string; expediente: string; descripcion: string; jurisdiccion: Jurisdiccion; variante?: Variante;
   /** días antes de hoy en que se notificó */ notificadoHaceDias: number; duracion: number; unidad: Unidad; responsable: keyof Usuarios;
+  /** la fase ya pasó en el expediente (p. ej. papeleta presentada, sentencia dictada) */ cumplido?: true;
 };
 
 const PLAZOS: PlazoDemo[] = [
-  { clave: "P01", expediente: "E01", descripcion: "Escrito de conclusiones", jurisdiccion: "civil", notificadoHaceDias: 12, duracion: 10, unidad: "dias", responsable: "socia" },
-  { clave: "P02", expediente: "E05", descripcion: "Papeleta de conciliación (despido)", jurisdiccion: "social", variante: "agosto_habil", notificadoHaceDias: 16, duracion: 20, unidad: "dias", responsable: "abogado" },
+  { clave: "P01", expediente: "E01", descripcion: "Escrito de conclusiones", jurisdiccion: "civil", notificadoHaceDias: 12, duracion: 10, unidad: "dias", responsable: "socia", cumplido: true },
+  { clave: "P02", expediente: "E05", descripcion: "Papeleta de conciliación (despido)", jurisdiccion: "social", variante: "agosto_habil", notificadoHaceDias: 16, duracion: 20, unidad: "dias", responsable: "abogado", cumplido: true },
   { clave: "P03", expediente: "E12", descripcion: "Recurso contencioso-administrativo contra la denegación", jurisdiccion: "contencioso", notificadoHaceDias: 40, duracion: 2, unidad: "meses", responsable: "abogado" },
   { clave: "P04", expediente: "E20", descripcion: "Oposición al desahucio: contestación del demandado", jurisdiccion: "civil", notificadoHaceDias: 3, duracion: 10, unidad: "dias", responsable: "abogado" },
   { clave: "P05", expediente: "E03", descripcion: "Alegaciones a la propuesta de sanción", jurisdiccion: "administrativo", notificadoHaceDias: 6, duracion: 10, unidad: "dias", responsable: "abogado" },
@@ -137,6 +138,7 @@ export async function sembrarAgenda(
       vencimiento: r.vencimiento,
       explicacion: r,
       responsable_id: usuarios[p.responsable],
+      estado: p.cumplido ? "cumplido" : "confirmado",
       created_by: usuarios[p.responsable],
     };
   });
