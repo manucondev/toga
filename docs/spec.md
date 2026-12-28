@@ -410,8 +410,8 @@ entre paréntesis):
   el lector de pantalla lee sin interrumpir. Los errores siguen junto al campo (B12).
 - **CA-6.32** «Hoy» y la Agenda tienen un interruptor «Míos / Despacho» que va en la URL (`?ver=`): por defecto,
   «Míos» para abogado y becaria y «Despacho» para la socia. «Míos» es lo que tienes de responsable, lo de los
-  expedientes que llevas y las citas que creaste. Los recuentos dicen de quién son («Plazos tuyos esta semana»,
-  «Plazos del despacho esta semana») y el alcance se conserva al pasar de Hoy a la Agenda y al cambiar de semana (B13).
+  expedientes que llevas y las citas que creaste. Los recuentos dicen de quién son («Plazos · tuyos · 7 días»,
+  «Plazos · del despacho · 7 días») y el alcance se conserva al pasar de Hoy a la Agenda y al cambiar de semana (B13).
 - **CA-6.33** La becaria no llega a callejones sin salida: no ve el cambio de estado de las tareas que no son suyas
   (solo el estado, en texto); si un cambio de estado falla, el desplegable vuelve al valor anterior; el asistente y
   el MCP no le ofrecen proponer plazos ni memorias, que no podría confirmar; en Hoy, los documentos leídos se

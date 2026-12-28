@@ -33,8 +33,15 @@ export function fraseAlcance(r: Recuento, alcance: Alcance): string {
   return `${partes.length ? `${partes.join(", ")} y ` : ""}${ultima}.`;
 }
 
+/**
+ * Las tarjetas de Hoy: qué se cuenta y, debajo, de quién. Van en dos líneas cortas porque en el móvil cada tarjeta
+ * mide un tercio de la pantalla y una sola línea larga («Plazos del despacho esta semana») se cortaba.
+ */
 export function etiquetas(alcance: Alcance) {
-  return alcance === "mios"
-    ? { plazos: "Plazos tuyos esta semana", senalamientos: "Señalamientos tuyos", tareas: "Tareas tuyas" }
-    : { plazos: "Plazos del despacho esta semana", senalamientos: "Señalamientos del despacho", tareas: "Tareas del despacho" };
+  const mios = alcance === "mios";
+  return {
+    plazos: { que: "Plazos", de: mios ? "tuyos · 7 días" : "del despacho · 7 días", completa: mios ? "plazos tuyos esta semana" : "plazos del despacho esta semana" },
+    senalamientos: { que: "Señalamientos", de: mios ? "tuyos · 7 días" : "del despacho · 7 días", completa: mios ? "señalamientos tuyos esta semana" : "señalamientos del despacho esta semana" },
+    tareas: { que: "Tareas", de: mios ? "tuyas" : "del despacho", completa: mios ? "tareas tuyas pendientes" : "tareas del despacho pendientes" },
+  };
 }

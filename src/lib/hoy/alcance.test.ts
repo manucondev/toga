@@ -28,7 +28,8 @@ describe("«Míos / Despacho» en Hoy y en la Agenda (B13)", () => {
     const r = { plazosVencidos: 1, plazosSemana: 3, senalamientosSemana: 1, tareas: 2 };
     expect(fraseAlcance(r, "mios")).toBe("1 plazo vencido, 3 plazos tuyos esta semana, 1 señalamiento tuyo y 2 tareas tuyas.");
     expect(fraseAlcance(r, "despacho")).toBe("1 plazo vencido, 3 plazos del despacho esta semana, 1 señalamiento del despacho y 2 tareas del despacho.");
-    expect(etiquetas("mios")).toEqual({ plazos: "Plazos tuyos esta semana", senalamientos: "Señalamientos tuyos", tareas: "Tareas tuyas" });
-    expect(etiquetas("despacho").plazos).toBe("Plazos del despacho esta semana");
+    expect(etiquetas("mios").plazos).toEqual({ que: "Plazos", de: "tuyos · 7 días", completa: "plazos tuyos esta semana" });
+    expect(etiquetas("mios").tareas.de).toBe("tuyas");
+    expect(etiquetas("despacho").senalamientos.completa).toBe("señalamientos del despacho esta semana");
   });
 });
