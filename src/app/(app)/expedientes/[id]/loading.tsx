@@ -1,44 +1,44 @@
 import { Cargando, Esqueleto } from "@/components/esqueleto";
 
-/** Ficha del expediente mientras llega: cabecera, bloque de datos, cuenta atrás en granate y las cuatro pestañas. */
+/** Ficha del expediente mientras llega: título y acciones, las cuatro cifras (la naranja, la cuenta atrás), los datos y las pestañas. */
 export default function CargandoExpediente() {
   return (
-    <Cargando>
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <Esqueleto className="h-3.5 w-52" />
-          <div className="ml-auto flex gap-2">
-            <Esqueleto className="h-9 w-36 rounded-full" />
-            <Esqueleto className="h-9 w-40 rounded-full" />
+    <Cargando className="gap-5">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-2">
+          <Esqueleto className="h-9 w-[24rem] max-w-full" />
+          <Esqueleto className="h-3.5 w-72 max-w-full" />
+        </div>
+        <div className="ml-auto flex gap-2">
+          <Esqueleto className="h-9 w-36 rounded-full" />
+          <Esqueleto className="h-9 w-44 rounded-full" />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className={i === 0 ? "acento col-span-2 flex h-[150px] flex-col rounded-[22px] p-4 sm:col-span-1" : "tarjeta flex h-[150px] flex-col rounded-[22px] bg-bloque p-4"}>
+            <span className={i === 0 ? "size-[34px] rounded-full bg-white/15" : "size-[34px] rounded-full bg-white/90"} />
+            <span className={i === 0 ? "t-esqueleto mt-3 h-9 w-24 rounded-md bg-white/20" : "t-esqueleto mt-3 h-9 w-12 rounded-md bg-[var(--esqueleto)]"} />
+            <span className={i === 0 ? "t-esqueleto mt-3 h-3 w-3/4 rounded-md bg-white/15" : "t-esqueleto mt-3 h-3 w-24 rounded-md bg-[var(--esqueleto)]"} />
           </div>
-        </div>
-        <Esqueleto className="mt-1 h-10 w-[28rem] max-w-full" />
-        <Esqueleto className="h-4 w-80 max-w-full" />
+        ))}
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 tarjeta rounded-[20px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))]">
-          {["Cliente", "Responsable", "Órgano judicial", "Nº de autos", "Jurisdicción", "Abierto el"].map((d, i) => (
-            <div key={d} className="flex flex-col gap-1.5">
-              <span className="text-[12.5px] text-muted-foreground">{d}</span>
-              <Esqueleto className={i % 3 === 2 ? "h-4 w-4/5" : "h-4 w-1/2"} />
-            </div>
-          ))}
-        </div>
-        <div className="flex min-h-[170px] flex-col rounded-[20px] bg-granate px-5 py-4">
-          <span className="text-[12.5px] font-medium text-[#ecd3d8]">Próximo plazo</span>
-          <span className="t-esqueleto mt-3 h-14 w-24 rounded-lg bg-white/15" />
-          <span className="t-esqueleto mt-3 h-3.5 w-3/4 rounded-md bg-white/20" />
-          <span className="t-esqueleto mt-2 h-3 w-1/2 rounded-md bg-white/15" />
-        </div>
+      <div className="tarjeta grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[22px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
+        {["Cliente", "Responsable", "Órgano judicial", "Nº de autos", "Jurisdicción", "Abierto el"].map((d, i) => (
+          <div key={d} className="flex flex-col gap-1.5">
+            <span className="text-[12.5px] text-muted-foreground">{d}</span>
+            <Esqueleto className={i % 3 === 2 ? "h-4 w-4/5" : "h-4 w-1/2"} />
+          </div>
+        ))}
       </div>
-      <div className="flex gap-4 border-b text-sm text-muted-foreground">
+      <div className="flex w-fit gap-0.5 rounded-full border border-white/70 bg-white/70 p-1 text-sm font-medium text-foreground/75">
         {["Resumen", "Documentos", "Plazos y tareas", "Bitácora"].map((p, i) => (
-          <span key={p} className={i === 0 ? "pb-2.5 font-medium text-foreground shadow-[inset_0_-2px_0_var(--naranja)]" : "pb-2.5"}>{p}</span>
+          <span key={p} className={i === 0 ? "rounded-full bg-tinta px-3.5 py-1.5 text-white" : "px-3.5 py-1.5"}>{p}</span>
         ))}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className="tarjeta flex flex-col rounded-[20px] bg-bloque px-5 pt-4 pb-3">
-          <h2 className="mb-2 text-[17px]">Últimas actuaciones</h2>
+        <div className="tarjeta flex flex-col rounded-[22px] bg-bloque px-5 pt-4 pb-3">
+          <h2 className="mb-2 text-[16px] font-semibold">Últimas actuaciones</h2>
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex flex-col gap-1.5 border-b py-2.5">
               <Esqueleto className="h-3 w-28" />
@@ -46,12 +46,12 @@ export default function CargandoExpediente() {
             </div>
           ))}
         </div>
-        <div className="tarjeta flex flex-col rounded-[20px] bg-bloque px-5 pt-4 pb-3">
-          <h2 className="mb-2 text-[17px]">Plazos pendientes</h2>
+        <div className="tarjeta flex flex-col rounded-[22px] bg-bloque px-5 pt-4 pb-3">
+          <h2 className="mb-2 text-[16px] font-semibold">Plazos pendientes</h2>
           {[0, 1].map((i) => (
             <div key={i} className="flex flex-col gap-2 border-b py-3">
               <Esqueleto className="h-3.5 w-4/5" />
-              <Esqueleto className="h-3 w-1/3" />
+              <Esqueleto className="h-[5px] w-full rounded-full" />
             </div>
           ))}
         </div>

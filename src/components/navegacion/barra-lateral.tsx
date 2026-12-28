@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  BookOpenText, CalendarDays, CircleCheck, FolderOpen, Import, Menu, MessageSquareText, PanelLeftClose,
-  PanelLeftOpen, PlugZap, ScrollText, Users, X, type LucideIcon,
+  BookOpenText, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, FolderOpen, Import, Menu, MessageSquareText,
+  PlugZap, ScrollText, Users, X, type LucideIcon,
 } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { LogoToga } from "@/components/logo-toga";
 import { cn } from "@/lib/utils";
 import type { UsuarioActual } from "@/lib/datos/usuario";
@@ -54,169 +54,99 @@ function activa(ruta: string, href: string) {
   return href === "/" ? ruta === "/" : ruta === href || ruta.startsWith(`${href}/`);
 }
 
-/** Las vistas de cada sección que muestra el árbol: solo filtros que la página ya entiende por la URL. */
-function vistasDe(href: string, usuarioId: string): { titulo?: string; enlaces: { href: string; texto: string }[] }[] {
-  if (href !== "/expedientes") return [];
-  return [
-    {
-      enlaces: [
-        { href: "/expedientes", texto: "Todos" },
-        { href: `/expedientes?responsable=${usuarioId}`, texto: "Míos" },
-        { href: "/expedientes?estado=abierto", texto: "Abiertos" },
-        { href: "/expedientes?estado=en_tramite", texto: "En trámite" },
-        { href: "/expedientes?estado=suspendido", texto: "Suspendidos" },
-        { href: "/expedientes?estado=cerrado", texto: "Cerrados" },
-      ],
-    },
-    {
-      titulo: "Por jurisdicción",
-      enlaces: [
-        { href: "/expedientes?jurisdiccion=civil", texto: "Civil" },
-        { href: "/expedientes?jurisdiccion=penal", texto: "Penal" },
-        { href: "/expedientes?jurisdiccion=social", texto: "Social" },
-        { href: "/expedientes?jurisdiccion=contencioso", texto: "Contencioso" },
-        { href: "/expedientes?jurisdiccion=administrativo", texto: "Administrativo" },
-      ],
-    },
-  ];
-}
-
 const COOKIE = "toga-lateral";
 
-/** El sello de Toga: el signo, sin fondo, en el color del texto. */
-function Sello({ className }: { className?: string }) {
+/** El sello de Toga en su cuadrado blanco (cajón del móvil). */
+function Sello() {
   return (
-    <Link href="/" aria-label="Toga, ir a Hoy" className={cn("grid size-10 shrink-0 place-items-center rounded-full text-tinta", className)}>
-      <LogoToga className="size-[26px]" />
+    <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-white text-tinta shadow-[0_1px_2px_rgb(60_30_25/0.12)]">
+      <LogoToga className="size-[21px]" />
     </Link>
   );
 }
 
 /**
- * Carril de iconos: la navegación principal en escritorio. Al pasar el ratón (o al llegar con el teclado) se
- * despliega por encima del árbol con el nombre de cada sección. El carril mide siempre 64 px: el fondo
- * desplegado y los nombres son capas encima, así que nada de alrededor se recoloca (globals.css, «.carril»).
+ * Menú lateral de escritorio (propuesta «cristal», copiado del reel): un panel de vidrio con la marca, las secciones
+ * con su nombre y título de grupo en versalitas, la activa en una píldora blanca, los expedientes recientes y la
+ * persona al pie. El botón redondo del borde lo pliega a iconos (el estado va en una cookie).
  */
-function Carril({ rol, pie, plegada, alternar }: { rol: Rol; pie: React.ReactNode; plegada: boolean; alternar: () => void }) {
-  const ruta = usePathname();
-  const icono =
-    "relative grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-bloque-hondo hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
-  return (
-    <nav aria-label="Principal" className="carril relative z-40 flex w-16 shrink-0 flex-col items-center gap-1.5 pt-4 pb-3">
-      <span aria-hidden className="carril-fondo" />
-      <div className="relative mb-4">
-        <Sello />
-        <span aria-hidden className="carril-etiqueta text-[15px] font-semibold tracking-[-0.01em] text-foreground">Toga</span>
-      </div>
-      {gruposPara(rol).map((g) => (
-        <div key={g.titulo} className={cn("flex flex-col items-center gap-1.5", g.abajo && "mt-auto")}>
-          {g.entradas.map((e) => {
-            const actual = activa(ruta, e.href);
-            return (
-              <Link
-                key={e.href}
-                href={e.href}
-                aria-label={e.texto}
-                aria-current={actual ? "page" : undefined}
-                className={cn(icono, actual && "bg-naranja text-white hover:bg-naranja hover:text-white")}
-              >
-                <e.icono aria-hidden className="size-[19px]" strokeWidth={1.6} />
-                <span aria-hidden className={cn("carril-etiqueta", actual ? "font-medium text-foreground" : "text-muted-foreground")}>{e.texto}</span>
-              </Link>
-            );
-          })}
-        </div>
-      ))}
-      <div className="mt-3 flex flex-col items-center gap-1.5">
-        {plegada && pie}
-        <button type="button" onClick={alternar} aria-label={plegada ? "Desplegar el menú" : "Plegar el menú"} aria-expanded={!plegada} className={icono}>
-          {plegada ? <PanelLeftOpen className="size-[18px]" aria-hidden /> : <PanelLeftClose className="size-[18px]" aria-hidden />}
-          <span aria-hidden className="carril-etiqueta text-muted-foreground">{plegada ? "Mostrar el árbol" : "Ocultar el árbol"}</span>
-        </button>
-      </div>
-    </nav>
-  );
-}
-
-const claseRama =
-  "block truncate rounded-lg px-2.5 py-1.5 text-[13.5px] text-muted-foreground transition-colors duration-200 hover:bg-bloque-hondo/70 hover:text-foreground";
-const claseRamaActual = "bg-background font-medium text-foreground shadow-[0_1px_2px_rgba(60,45,30,0.06)] hover:bg-background";
-
-function Vistas({ href, usuarioId }: { href: string; usuarioId: string }) {
-  const ruta = usePathname();
-  const parametros = useSearchParams().toString();
-  const aqui = parametros ? `${ruta}?${parametros}` : ruta;
-  return vistasDe(href, usuarioId).map((grupo, i) => (
-    <div key={i} className="flex flex-col gap-px">
-      {grupo.titulo && <h3 className="px-2.5 pt-3 pb-1 text-[12.5px] font-normal text-muted-foreground">{grupo.titulo}</h3>}
-      <div className={cn("flex flex-col gap-px", grupo.titulo && "ml-3.5 border-l border-input pl-1.5")}>
-        {grupo.enlaces.map((e) => (
-          <Link key={e.href} href={e.href} aria-current={aqui === e.href ? "page" : undefined} className={cn(claseRama, aqui === e.href && claseRamaActual)}>
-            {e.texto}
-          </Link>
-        ))}
-      </div>
-    </div>
-  ));
-}
-
-/** Árbol de la sección: sus vistas y los expedientes tocados hace poco. Se pliega y deja solo el carril. */
-function Arbol({ usuario, recientes, pie }: { usuario: UsuarioActual; recientes: Reciente[]; pie: React.ReactNode }) {
-  const ruta = usePathname();
-  const seccion = gruposPara(usuario.rol).flatMap((g) => g.entradas).find((e) => activa(ruta, e.href));
-  return (
-    <div className="t-pestana flex h-full w-[212px] shrink-0 flex-col py-4 pr-3.5 pl-1">
-      <p className="truncate px-2.5 text-[12.5px] text-muted-foreground">{usuario.despacho}</p>
-      <p className="truncate px-2.5 pb-3 text-[15px] font-semibold">{seccion?.texto ?? "Toga"}</p>
-      <div className="-mr-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-2 [scrollbar-width:thin]">
-      <Suspense>
-        <Vistas href={seccion?.href ?? ""} usuarioId={usuario.id} />
-      </Suspense>
-      {recientes.length > 0 && (
-        <nav aria-label="Expedientes recientes" className="flex flex-col gap-px">
-          <h3 className="px-2.5 pt-3 pb-1 text-[12.5px] font-normal text-muted-foreground">Recientes</h3>
-          <div className="ml-3.5 flex flex-col gap-px border-l border-input pl-1.5">
-            {recientes.map((r) => {
-              const actual = ruta === `/expedientes/${r.id}`;
-              return (
-                <Link
-                  key={r.id}
-                  href={`/expedientes/${r.id}`}
-                  aria-current={actual ? "page" : undefined}
-                  title={`${r.numero} ${r.titulo}`}
-                  className={cn(claseRama, actual && claseRamaActual)}
-                >
-                  {r.titulo}
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      )}
-      </div>
-      <div className="pt-4">{pie}</div>
-    </div>
-  );
-}
-
-/** En escritorio: carril de iconos y, al lado, el árbol de la sección (plegable; el estado va en una cookie). */
 export function BarraLateral({
   usuario, plegadaInicial, pie, recientes,
 }: { usuario: UsuarioActual; plegadaInicial: boolean; pie: React.ReactNode; recientes: Reciente[] }) {
   const [plegada, setPlegada] = useState(plegadaInicial);
+  const ruta = usePathname();
   function alternar() {
     const nueva = !plegada;
     setPlegada(nueva);
     document.cookie = `${COOKIE}=${nueva ? "plegada" : "abierta"}; path=/; max-age=31536000; samesite=lax`;
   }
+  const entrada =
+    "flex h-9 items-center gap-3 rounded-xl px-2.5 text-[13.5px] font-medium text-tinta/80 transition-colors duration-200 hover:bg-white/45 hover:text-tinta focus-visible:outline-2 focus-visible:outline-ring group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0";
+  const actual = "bg-white text-tinta shadow-[0_1px_2px_rgb(60_30_25/0.1),0_6px_16px_-8px_rgb(60_30_25/0.3)] hover:bg-white";
   return (
-    <>
-      <aside data-plegada={plegada || undefined} className="group/lateral vidrio sticky top-3 my-3 mr-3 ml-3 hidden h-[calc(100dvh-1.5rem)] shrink-0 rounded-[24px] md:flex">
-        <Carril rol={usuario.rol} pie={pie} plegada={plegada} alternar={alternar} />
-        {/* Sin animar el ancho (recalcula el layout en cada fotograma): el árbol aparece con opacidad. */}
-        {!plegada && <Arbol usuario={usuario} recientes={recientes} pie={pie} />}
-      </aside>
-    </>
+    <aside
+      data-plegada={plegada || undefined}
+      className="group/lateral vidrio vidrio-menu sticky top-3 z-40 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] w-[236px] shrink-0 flex-col rounded-[26px] px-3 pt-4 pb-3 data-[plegada]:w-[72px] md:flex"
+    >
+      <div className="flex items-center gap-2.5 px-1 pb-4 group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0">
+        <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-white text-tinta shadow-[0_1px_2px_rgb(60_30_25/0.12)]">
+          <LogoToga className="size-[21px]" />
+        </Link>
+        <span className="min-w-0 leading-tight group-data-[plegada]/lateral:hidden">
+          <span className="block text-[14.5px] font-semibold tracking-[-0.01em]">Toga</span>
+          <span className="block truncate text-[12px] text-muted-foreground">{usuario.despacho}</span>
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={alternar}
+        aria-label={plegada ? "Desplegar el menú" : "Plegar el menú"}
+        aria-expanded={!plegada}
+        className="absolute top-6 -right-3 z-10 grid size-6 place-items-center rounded-full bg-white text-tinta shadow-[0_1px_3px_rgb(60_30_25/0.25)] transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        {plegada ? <ChevronRight className="size-3.5" aria-hidden /> : <ChevronLeft className="size-3.5" aria-hidden />}
+      </button>
+
+      <div className="-mr-2 flex min-h-0 flex-1 flex-col overflow-y-auto pr-2 [scrollbar-width:none]">
+        <nav aria-label="Principal" className="flex flex-col gap-3">
+          {gruposPara(usuario.rol).map((g) => (
+            <div key={g.titulo} className="flex flex-col gap-0.5">
+              <h3 className="px-2.5 pb-1 text-[10.5px] font-semibold tracking-[0.08em] text-muted-foreground uppercase group-data-[plegada]/lateral:sr-only">{g.titulo}</h3>
+              {g.entradas.map((e) => {
+                const esta = activa(ruta, e.href);
+                return (
+                  <Link key={e.href} href={e.href} aria-current={esta ? "page" : undefined} title={plegada ? e.texto : undefined} className={cn(entrada, esta && actual)}>
+                    <e.icono aria-hidden className="size-[17px] shrink-0" strokeWidth={1.8} />
+                    <span className="truncate group-data-[plegada]/lateral:sr-only">{e.texto}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+        {!plegada && recientes.length > 0 && (
+          <nav aria-label="Expedientes recientes" className="mt-3 flex flex-col gap-0.5">
+            <h3 className="px-2.5 pb-1 text-[10.5px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">Recientes</h3>
+            {recientes.slice(0, 5).map((r) => {
+              const esta = ruta === `/expedientes/${r.id}`;
+              return (
+                <Link
+                  key={r.id}
+                  href={`/expedientes/${r.id}`}
+                  aria-current={esta ? "page" : undefined}
+                  title={`${r.numero} ${r.titulo}`}
+                  className={cn("flex h-8 items-center gap-2.5 rounded-xl px-2.5 text-[13px] text-tinta/75 transition-colors duration-200 hover:bg-white/45 hover:text-tinta", esta && actual)}
+                >
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-acento/70" />
+                  <span className="truncate">{r.titulo}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        )}
+      </div>
+      <div className="mt-2 rounded-2xl bg-white/40 p-2 group-data-[plegada]/lateral:bg-transparent group-data-[plegada]/lateral:p-0">{pie}</div>
+    </aside>
   );
 }
 
@@ -233,7 +163,7 @@ export function CajonMovil({ usuario, pie }: { usuario: UsuarioActual; pie: Reac
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-tinta/30 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
-        <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-5 overflow-y-auto bg-marco px-3 py-4 duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left motion-reduce:animate-none">
+        <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-5 overflow-y-auto rounded-r-[26px] bg-[#f3e9e5] px-3 py-4 duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left motion-reduce:animate-none">
           <DialogPrimitive.Title className="sr-only">Menú</DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">Secciones de Toga</DialogPrimitive.Description>
           <div className="flex items-center gap-3 px-1">
@@ -245,7 +175,8 @@ export function CajonMovil({ usuario, pie }: { usuario: UsuarioActual; pie: Reac
           </div>
           <nav aria-label="Principal" className="flex flex-1 flex-col gap-4">
             {gruposPara(usuario.rol).map((g) => (
-              <div key={g.titulo} className={cn("flex flex-col gap-0.5", g.abajo && "mt-auto")}>
+              <div key={g.titulo} className="flex flex-col gap-0.5">
+                <h3 className="px-3 pb-1 text-[10.5px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">{g.titulo}</h3>
                 {g.entradas.map((e) => {
                   const actual = activa(ruta, e.href);
                   return (
@@ -254,7 +185,7 @@ export function CajonMovil({ usuario, pie }: { usuario: UsuarioActual; pie: Reac
                       href={e.href}
                       onClick={() => setAbierto(false)}
                       aria-current={actual ? "page" : undefined}
-                      className={cn("flex h-10 items-center gap-3 rounded-full px-3 text-[15px] hover:bg-bloque-hondo", actual && "bg-naranja font-medium text-white hover:bg-naranja")}
+                      className={cn("flex h-10 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-tinta/80 hover:bg-white/50", actual && "bg-white text-tinta shadow-[0_1px_2px_rgb(60_30_25/0.1)] hover:bg-white")}
                     >
                       <e.icono aria-hidden className="size-[18px] shrink-0" strokeWidth={1.6} />
                       {e.texto}

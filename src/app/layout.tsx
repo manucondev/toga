@@ -12,10 +12,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Serifa de titulares y cifras grandes (propuesta «cristal»). Variable, con tamaño óptico: fina en grande.
+// Serifa cursiva para la palabra destacada de un titular (propuesta «cristal»). Variable, con tamaño óptico.
 const newsreader = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
+  style: ["italic"],
   axes: ["opsz"],
 });
 

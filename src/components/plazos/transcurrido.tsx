@@ -30,8 +30,8 @@ export function AnilloTranscurrido({ fraccion, className }: { fraccion: number; 
 export function BarraTranscurrido({ fraccion, urgente }: { fraccion: number; urgente: boolean }) {
   return (
     <span className="flex items-center gap-2.5 text-[12px] text-muted-foreground">
-      <span aria-hidden className="h-[5px] flex-1 overflow-hidden rounded-full bg-granate/10">
-        <span className={cn("block h-full rounded-full", urgente ? "bg-rojo" : "bg-granate")} style={{ width: `${porcentaje(fraccion)}%` }} />
+      <span aria-hidden className="h-[5px] flex-1 overflow-hidden rounded-full bg-acento/10">
+        <span className={cn("block h-full rounded-full", urgente ? "bg-rojo" : "bg-acento")} style={{ width: `${porcentaje(fraccion)}%` }} />
       </span>
       <span className="cifras w-[9.5ch] shrink-0 text-right">{porcentaje(fraccion)} % consumido</span>
     </span>

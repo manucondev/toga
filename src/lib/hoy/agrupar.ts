@@ -137,3 +137,14 @@ const FECHA_HOY = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "nume
 export function fechaHoy(hoy: string): string {
   return FECHA_HOY.format(new Date(`${hoy}T12:00:00Z`));
 }
+
+/** Cómo viene la semana, para el titular de Hoy: según cuánto vence o se celebra en los próximos 7 días. */
+export function ritmo(n: number): "tranquila" | "con ritmo" | "intensa" {
+  return n <= 2 ? "tranquila" : n <= 5 ? "con ritmo" : "intensa";
+}
+
+/** Los siete días (de lunes a domingo) de la semana que contiene `dia`. */
+export function semanaDe(dia: string): string[] {
+  const dow = (new Date(`${dia}T12:00:00Z`).getUTCDay() + 6) % 7;
+  return Array.from({ length: 7 }, (_, i) => sumarDias(dia, i - dow));
+}

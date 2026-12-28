@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparPorDia, destacado, etiquetaDia, fechaHoy, frase, primero, recuento, textoDias, urgencia, transcurrido, type ElementoHoy } from "./agrupar";
+import { agruparPorDia, destacado, etiquetaDia, fechaHoy, frase, primero, recuento, textoDias, urgencia, transcurrido, ritmo, semanaDe, type ElementoHoy } from "./agrupar";
 
 const HOY = "2026-12-28";
 const exp = { id: "e1", numero: "2026/0001", titulo: "Reclamación" };
@@ -134,5 +134,18 @@ describe("transcurrido", () => {
   });
   it("un plazo que empieza y vence el mismo día está consumido el día que vence", () => {
     expect(transcurrido("2026-12-21", "2026-12-21", "2026-12-21")).toBe(1);
+  });
+});
+
+describe("ritmo y semana (tarjeta naranja y calendario de Hoy)", () => {
+  it("el ritmo de la semana según lo que vence o se celebra en 7 días", () => {
+    expect(ritmo(0)).toBe("tranquila");
+    expect(ritmo(2)).toBe("tranquila");
+    expect(ritmo(3)).toBe("con ritmo");
+    expect(ritmo(6)).toBe("intensa");
+  });
+  it("la semana de lunes a domingo que contiene el día", () => {
+    expect(semanaDe("2026-12-28")).toEqual(["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"]);
+    expect(semanaDe("2027-01-03")[0]).toBe("2026-12-28");
   });
 });

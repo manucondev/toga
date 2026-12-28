@@ -21,7 +21,8 @@ import { eventosDeExpediente, festivosDelDespacho, personasDelDespacho, plazosDe
 import { obtenerFichaExpediente } from "@/lib/datos/expedientes";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { TIPOS_ESCRITO } from "@/lib/escritos/plantillas";
-import { diasHasta, transcurrido } from "@/lib/hoy/agrupar";
+import { diasHasta, textoDias, transcurrido } from "@/lib/hoy/agrupar";
+import { CalendarDays, FileText, ListChecks, Scale, type LucideIcon } from "lucide-react";
 import { AnilloTranscurrido } from "@/components/plazos/transcurrido";
 import type { Jurisdiccion } from "@/lib/plazos/calcular";
 import { fechaLegible } from "@/lib/plazos/calcular";
@@ -64,97 +65,90 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
   const contrarios = partes.filter((p) => p.rol === "contrario").map((p) => p.nombre);
   const estado = ESTADOS_EXPEDIENTE[e.estado as keyof typeof ESTADOS_EXPEDIENTE];
 
+  const abierto = diasHasta(hoy, e.created_at.slice(0, 10));
+  const tareasPendientes = tareas.filter((t) => t.estado !== "hecha").length;
+  const ultimoDocumento = documentos.reduce<string | null>((m, d) => (!m || d.created_at > m ? d.created_at : m), null);
+
   const ficha = (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-5">
       <header className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p className="text-sm text-muted-foreground">
-              Expediente <NumeroExpediente numero={e.numero} />, {estado.toLowerCase()}
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <div className="min-w-0">
+            {/* El número va también en el título, oculto, para que el encabezado identifique el expediente. */}
+            <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] sm:text-[34px]">
+              <span className="sr-only">{e.numero} · </span>
+              {e.titulo}
+            </h1>
+            <p className="mt-0.5 text-[13.5px] text-muted-foreground">
+              Expediente <NumeroExpediente numero={e.numero} />, {estado.toLowerCase()} · {cliente?.nombre ?? "Sin cliente"}
+              {contrarios.length > 0 && ` contra ${contrarios.join(", ")}`}
               {e.confidencial && <EtiquetaConfidencial className="ml-2 align-[1px]" />}
             </p>
-            <div className="ml-auto flex flex-wrap gap-2">
-              {editor && <MenuEscritos expedienteId={e.id} tipos={TIPOS_ESCRITO} />}
-              {editor && (
-                <Button asChild variant="outline">
-                  <Link href={`/expedientes/${e.id}/editar`}>Editar</Link>
-                </Button>
-              )}
-              <SalgoDelJuzgado expedienteId={e.id} numero={e.numero} />
-              <Button asChild>
-                <Link href={`/asistente?expediente=${e.id}`}>Preguntar al asistente</Link>
-              </Button>
-            </div>
           </div>
-          {/* El número va también en el título, oculto, para que el encabezado identifique el expediente. */}
-          <h1 className="text-[34px] leading-[1.1] sm:text-[40px]">
-            <span className="sr-only">{e.numero} · </span>
-            {e.titulo}
-          </h1>
-          <p className="text-[17px] font-medium tracking-[-0.012em] text-tercera">
-            {cliente?.nombre ?? "Sin cliente"}
-            {contrarios.length > 0 && ` contra ${contrarios.join(", ")}`}
-          </p>
+          <div className="ml-auto flex flex-wrap gap-2">
+            {editor && <MenuEscritos expedienteId={e.id} tipos={TIPOS_ESCRITO} />}
+            {editor && (
+              <Button asChild variant="outline">
+                <Link href={`/expedientes/${e.id}/editar`}>Editar</Link>
+              </Button>
+            )}
+            <SalgoDelJuzgado expedienteId={e.id} numero={e.numero} />
+            <Button asChild>
+              <Link href={`/asistente?expediente=${e.id}`}>Preguntar al asistente</Link>
+            </Button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
-          <dl className="tarjeta grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[20px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))]">
-            <Dato etiqueta="Cliente">
-              {cliente ? <Link href={`/clientes/${cliente.id}`} className="underline decoration-input underline-offset-4 hover:decoration-foreground">{cliente.nombre}</Link> : "Sin cliente"}
-            </Dato>
-            <Dato etiqueta="Responsable">
-              {responsable ? (
-                <span className="flex items-center gap-2"><Iniciales nombre={responsable.nombre} className="size-[22px] text-[9.5px]" />{responsable.nombre}</span>
-              ) : (
-                "Sin asignar"
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. */}
+          <div data-testid="proximo-plazo" className={cn("col-span-2 flex min-w-0 flex-col rounded-[22px] p-4 sm:col-span-1", proximo ? "acento" : "tarjeta bg-bloque")}>
+            <span className="flex items-start justify-between gap-2">
+              <span aria-hidden className="icono-circulo"><Scale className="size-4" /></span>
+              {proximo && dias !== null && dias < 7 && (
+                <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-acento-hondo">{dias <= 0 ? textoDias(dias) : "Esta semana"}</span>
               )}
-            </Dato>
-            <Dato etiqueta="Órgano judicial">{e.organo_judicial || "Sin indicar"}</Dato>
-            <Dato etiqueta="Nº de autos"><span className="cifras">{e.numero_autos || "Sin indicar"}</span></Dato>
-            <Dato etiqueta="Jurisdicción">{JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]}{e.materia && `, ${e.materia.toLowerCase()}`}</Dato>
-            <Dato etiqueta="Abierto el">{fechaCorta(e.created_at)}</Dato>
-          </dl>
-
-          {/* La cuenta atrás: lo único en granate de la ficha. Ámbar claro a menos de una semana; si vence hoy o venció,
-              lo dice el texto. El anillo es la parte del plazo ya consumida. */}
-          <div
-            data-testid="proximo-plazo"
-            className={cn(
-              "flex min-w-0 flex-col rounded-[20px] px-5 py-4",
-              proximo ? "bg-granate text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_22px_44px_-22px_rgb(86_21_36/0.6)]" : "tarjeta bg-bloque",
-            )}
-          >
-            <span className={cn("text-[12.5px] font-medium", proximo ? "text-[#ecd3d8]" : "text-muted-foreground")}>Próximo plazo</span>
+            </span>
             {proximo && dias !== null ? (
-              <>
-                <span className="mt-2 flex items-center justify-between gap-3">
-                  <span className={cn("flex items-baseline gap-1.5", dias > 0 && dias < 7 ? "text-[#ffd08a]" : "text-white")}>
-                    {dias > 0 ? (
-                      <>
-                        <span className="cifra-grande text-[72px]">{dias}</span>
-                        <span className="font-serif text-[20px] italic">{dias === 1 ? "día" : "días"}</span>
-                      </>
-                    ) : (
-                      <span className="cifra-grande text-[44px]">{dias === 0 ? "Vence hoy" : `Vencido hace ${-dias} ${dias === -1 ? "día" : "días"}`}</span>
-                    )}
-                  </span>
-                  <AnilloTranscurrido fraccion={transcurrido(proximo.fecha_inicio, proximo.vencimiento, hoy)} className="text-white" />
+              <span className="mt-3 flex items-end justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="cifra-grande block text-[38px]">{dias > 0 ? <>{dias} <span className="text-[20px]">{dias === 1 ? "día" : "días"}</span></> : dias === 0 ? "Hoy" : `−${-dias} d`}</span>
+                  <span className="mt-1.5 block truncate text-[13px] font-semibold">Próximo plazo <span className="font-normal text-white">· {proximo.descripcion}</span></span>
+                  <span className="mt-0.5 block truncate text-[12px] text-white first-letter:uppercase">{fechaLegible(proximo.vencimiento)}</span>
                 </span>
-                <span className="mt-2 truncate font-semibold">{proximo.descripcion}</span>
-                <span className="mt-0.5 text-[13px] text-[#ecd3d8] first-letter:uppercase">{fechaLegible(proximo.vencimiento)}</span>
-              </>
+                <AnilloTranscurrido fraccion={transcurrido(proximo.fecha_inicio, proximo.vencimiento, hoy)} className="text-white" />
+              </span>
             ) : (
               <>
-                <span className="mt-2 text-[15px] font-semibold">Ninguno pendiente</span>
-                <span className="mt-1 text-[13px] text-muted-foreground">Los plazos se calculan en «Plazos y tareas».</span>
+                <span className="mt-4 text-[15px] font-semibold">Próximo plazo: ninguno</span>
+                <span className="mt-1 text-[12px] text-muted-foreground">Los plazos se calculan en «Plazos y tareas».</span>
               </>
             )}
           </div>
+          <Cifra icono={ListChecks} n={pendientes.length + tareasPendientes} etiqueta="Pendientes" pie={`${pendientes.length} ${pendientes.length === 1 ? "plazo" : "plazos"} · ${tareasPendientes} ${tareasPendientes === 1 ? "tarea" : "tareas"}`} />
+          <Cifra icono={FileText} n={documentos.length} etiqueta="Documentos" pie={ultimoDocumento ? `El último, ${fechaCorta(ultimoDocumento)}` : "Ninguno todavía"} />
+          <Cifra icono={CalendarDays} n={abierto} etiqueta="Días abierto" pie={`Desde el ${fechaCorta(e.created_at)}`} />
         </div>
+
+        <dl className="tarjeta grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[22px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
+          <Dato etiqueta="Cliente">
+            {cliente ? <Link href={`/clientes/${cliente.id}`} className="underline decoration-input underline-offset-4 hover:decoration-foreground">{cliente.nombre}</Link> : "Sin cliente"}
+          </Dato>
+          <Dato etiqueta="Responsable">
+            {responsable ? (
+              <span className="flex items-center gap-2"><Iniciales nombre={responsable.nombre} className="size-[22px] text-[9.5px]" />{responsable.nombre}</span>
+            ) : (
+              "Sin asignar"
+            )}
+          </Dato>
+          <Dato etiqueta="Órgano judicial">{e.organo_judicial || "Sin indicar"}</Dato>
+          <Dato etiqueta="Nº de autos"><span className="cifras">{e.numero_autos || "Sin indicar"}</span></Dato>
+          <Dato etiqueta="Jurisdicción">{JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]}{e.materia && `, ${e.materia.toLowerCase()}`}</Dato>
+          <Dato etiqueta="Abierto el">{fechaCorta(e.created_at)}</Dato>
+        </dl>
       </header>
 
       <PestanasFicha inicial={pestana}>
-        <TabsList>
+        <TabsList variant="pildora">
           <TabsTrigger value="resumen">Resumen</TabsTrigger>
           <TabsTrigger value="documentos">Documentos <Cuenta n={documentos.length} /></TabsTrigger>
           <TabsTrigger value="plazos">Plazos y tareas <Cuenta n={pendientes.length + tareas.filter((t) => t.estado !== "hecha").length} /></TabsTrigger>
@@ -175,7 +169,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             tarjeta
             titulo="Memoria"
             accion={
-              editor && <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-[13px] font-medium text-naranja hover:underline">
+              editor && <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-[13px] font-medium text-acento-hondo hover:underline">
                 Actualizar con el asistente ›
               </Link>
             }
@@ -192,20 +186,20 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             titulo={`Conversaciones sobre este expediente${conversaciones.count ? ` (${conversaciones.count})` : ""}`}
             accion={
               (conversaciones.count ?? 0) > 0 && (
-                <Link href={`/asistente?expediente=${e.id}`} className="text-[13px] font-medium text-naranja hover:underline">Ver todas ›</Link>
+                <Link href={`/asistente?expediente=${e.id}`} className="text-[13px] font-medium text-acento-hondo hover:underline">Ver todas ›</Link>
               )
             }
           >
             {(conversaciones.data ?? []).length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Sin conversaciones.{" "}
-                <Link href={`/asistente?expediente=${e.id}`} className="font-medium text-naranja hover:underline">Preguntar ›</Link>
+                <Link href={`/asistente?expediente=${e.id}`} className="font-medium text-acento-hondo hover:underline">Preguntar ›</Link>
               </p>
             ) : (
               <ul className="flex flex-col divide-y text-sm" data-testid="conversaciones-expediente">
                 {(conversaciones.data ?? []).map((c) => (
                   <li key={c.id} className="flex items-baseline gap-3 py-2">
-                    <Link href={`/asistente?c=${c.id}`} className="min-w-0 truncate font-medium hover:text-naranja">{c.titulo}</Link>
+                    <Link href={`/asistente?c=${c.id}`} className="min-w-0 truncate font-medium hover:text-acento-hondo">{c.titulo}</Link>
                     <span className="cifras ml-auto shrink-0 text-muted-foreground">{fechaRelativa(c.updated_at)}</span>
                   </li>
                 ))}
@@ -240,7 +234,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           {documentos.length === 0 ? (
             <p className="text-sm text-muted-foreground">No hay documentos en este expediente.</p>
           ) : (
-            <ul className="tarjeta divide-y rounded-[20px] bg-denso px-1 text-sm">
+            <ul className="tarjeta divide-y rounded-[22px] bg-denso px-1 text-sm">
               {documentos.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5">
                   <Link href={`/documentos/${d.id}`} className="font-medium hover:underline">{d.nombre}</Link>
@@ -291,7 +285,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
 
         <TabsContent value="bitacora" className="flex flex-col gap-4 pt-4">
           <FormularioAnotacion expedienteId={e.id} />
-          <div className="tarjeta rounded-[20px] bg-denso px-5">
+          <div className="tarjeta rounded-[22px] bg-denso px-5">
             <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} />
           </div>
         </TabsContent>
@@ -312,13 +306,24 @@ function Cuenta({ n }: { n: number }) {
 
 function Bloque({ titulo, accion, tarjeta = false, children }: { titulo: string; accion?: React.ReactNode; tarjeta?: boolean; children: React.ReactNode }) {
   return (
-    <section aria-label={titulo} className={cn("flex min-w-0 flex-col gap-3", tarjeta && "tarjeta rounded-[20px] bg-bloque px-5 pt-4 pb-3")}>
+    <section aria-label={titulo} className={cn("flex min-w-0 flex-col gap-3", tarjeta && "tarjeta rounded-[22px] bg-bloque px-5 pt-4 pb-3")}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[17px]">{titulo}</h2>
+        <h2 className="text-[16px] font-semibold">{titulo}</h2>
         {accion}
       </div>
       {children}
     </section>
+  );
+}
+
+function Cifra({ icono: Icono, n, etiqueta, pie }: { icono: LucideIcon; n: number; etiqueta: string; pie: string }) {
+  return (
+    <div className="tarjeta flex min-w-0 flex-col rounded-[22px] bg-bloque p-4">
+      <span aria-hidden className="icono-circulo"><Icono className="size-4" /></span>
+      <span className="cifra-grande mt-3 text-[38px]">{n}</span>
+      <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta}</span>
+      <span className="mt-0.5 truncate text-[12px] text-muted-foreground">{pie}</span>
+    </div>
   );
 }
 

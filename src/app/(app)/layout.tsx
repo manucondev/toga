@@ -20,8 +20,8 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
 
   // Usuario, rol y salida, al pie del menú. Con el menú plegado quedan solo las iniciales y el botón de salir.
   const pie = (
-    <div className="flex items-center gap-2.5 px-1 group-data-[plegada]/lateral:flex-col group-data-[plegada]/lateral:px-0">
-      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-pizarra text-[11.5px] font-semibold text-white">
+    <div className="flex items-center gap-2.5 group-data-[plegada]/lateral:flex-col">
+      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-acento text-[11.5px] font-semibold text-white">
         {iniciales(usuario.nombre)}
       </span>
       <span data-testid="usuario-actual" className="min-w-0 flex-1 leading-tight group-data-[plegada]/lateral:sr-only">
@@ -29,7 +29,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
         <span className="block text-xs text-muted-foreground">{ROLES[usuario.rol]}</span>
       </span>
       <form action={cerrarSesion}>
-        <button type="submit" className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:bg-bloque-hondo hover:text-foreground">
+        <button type="submit" className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:bg-white/70 hover:text-foreground">
           <LogOut className="size-3.5" aria-hidden />
           <span className="group-data-[plegada]/lateral:sr-only">Salir</span>
         </button>
@@ -38,11 +38,11 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
   );
 
   return (
-    // Propuesta «cristal»: el menú y el panel de contenido son vidrio esmerilado sobre la estancia (globals.css).
+    // Propuesta «cristal»: el menú y el panel de contenido son vidrio esmerilado sobre un fondo liso (globals.css).
     // En móvil el panel ocupa toda la pantalla, sin desenfoque.
     <div className="cristal flex min-h-full flex-1">
       <BarraLateral usuario={usuario} plegadaInicial={plegada} pie={pie} recientes={recientes} />
-      <div className="vidrio relative flex min-w-0 flex-1 flex-col md:my-3 md:mr-3 md:rounded-[24px]">
+      <div className="relative flex min-w-0 flex-1 flex-col md:my-3 md:mr-3 md:ml-2">
         <Cabecera>
           <CajonMovil usuario={usuario} pie={pie} />
           <Link href="/" className="text-lg font-semibold tracking-[-0.02em] md:hidden">Toga</Link>
