@@ -2,7 +2,7 @@ import { LogOut } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { BarraLateral, CajonMovil } from "@/components/navegacion/barra-lateral";
-import { PaletaBusqueda } from "@/components/busqueda/paleta";
+import { Cabecera } from "@/components/navegacion/cabecera";
 import { ultimosExpedientes } from "@/lib/datos/agenda";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { cerrarSesion } from "../(auth)/login/acciones";
@@ -41,11 +41,10 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
     <div className="flex min-h-full flex-1 bg-marco">
       <BarraLateral usuario={usuario} plegadaInicial={plegada} pie={pie} recientes={recientes} />
       <div className="flex min-w-0 flex-1 flex-col bg-background md:my-3 md:mr-3 md:rounded-[22px] md:shadow-[0_1px_3px_rgba(60,45,30,0.05)]">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 bg-background/90 px-4 backdrop-blur-md md:h-16 md:rounded-t-[22px] md:px-8">
+        <Cabecera>
           <CajonMovil usuario={usuario} pie={pie} />
           <Link href="/" className="text-lg font-semibold tracking-[-0.02em] md:hidden">Toga</Link>
-          <PaletaBusqueda />
-        </header>
+        </Cabecera>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-8 md:px-8 md:pb-10">{children}</main>
       </div>
     </div>
