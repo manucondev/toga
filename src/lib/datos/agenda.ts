@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ResultadoPlazo } from "@/lib/plazos/calcular";
-import { instanteMadrid, sumarDias } from "@/lib/agenda/fechas";
+import { hoyMadrid, instanteMadrid, sumarDias } from "@/lib/agenda/fechas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /** Capa 3 · Lecturas de plazos, eventos, tareas y festivos, con la sesión del usuario (RLS). */
@@ -58,6 +58,19 @@ export type Tarea = {
 };
 
 const CAMPOS_TAREA = "id, expediente_id, titulo, responsable_id, prioridad, fecha_limite, estado, perfiles(nombre), expedientes(id, numero, titulo)";
+
+/** Señalamientos y citas de un expediente desde hoy (B16): la vista que se prepara, en su ficha. */
+export async function eventosDeExpediente(expedienteId: string): Promise<Evento[]> {
+  const supabase = await crearClienteServidor();
+  const { data } = await supabase
+    .from("eventos")
+    .select("id, expediente_id, tipo, titulo, inicio, fin, lugar")
+    .eq("expediente_id", expedienteId)
+    .is("deleted_at", null)
+    .gte("inicio", instanteMadrid(hoyMadrid(), "00:00"))
+    .order("inicio");
+  return (data ?? []) as Evento[];
+}
 
 export async function tareasDeExpediente(expedienteId: string): Promise<Tarea[]> {
   const supabase = await crearClienteServidor();

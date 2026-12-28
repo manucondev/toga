@@ -420,6 +420,9 @@ entre paréntesis):
 - **CA-6.34** La pestaña de la ficha del expediente va en la URL (`?tab=documentos`, `plazos`, `bitacora`): se puede
   enlazar y, al volver atrás desde otra pantalla, la ficha abre en la pestaña en la que estabas. Cambiar de pestaña
   no añade entradas al historial (B15).
+- **CA-6.35** En la pestaña «Plazos y tareas» de la ficha se ven los señalamientos y citas próximos del expediente
+  y, quien puede editar, añade uno ya asociado a él (B16). Editar y borrar plazos, tareas y anotaciones queda fuera
+  de esta entrega.
 
 ---
 

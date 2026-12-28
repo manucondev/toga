@@ -91,3 +91,17 @@ test("la pestaña de la ficha va en la URL y se conserva al volver atrás (B15)"
   await page.goBack();
   await expect(page.getByRole("tab", { name: /Plazos y tareas/ })).toHaveAttribute("aria-selected", "true");
 });
+
+test("un señalamiento se añade desde la ficha y se ve en ella (B16)", async ({ page }) => {
+  await entrarComo(page, "abogado");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  await page.getByRole("tab", { name: /Plazos y tareas/ }).click();
+  const titulo = `Vista e2e ${Date.now()}`;
+  await page.getByLabel("Título", { exact: true }).fill(titulo);
+  await page.getByLabel("Día", { exact: true }).fill("2027-06-15");
+  await page.getByRole("button", { name: "Añadir a la agenda" }).click();
+  await expect(page.getByTestId("avisos")).toContainText("Añadido a la agenda.");
+  await expect(page.getByTestId("eventos-expediente")).toContainText(titulo);
+  await expect(page.getByTestId("eventos-expediente")).toContainText("Martes, 15 de junio");
+});

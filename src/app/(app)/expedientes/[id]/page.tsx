@@ -14,8 +14,9 @@ import { ZonaSoltar } from "./zona-soltar";
 import { FormularioTarea, ListaTareas } from "@/components/tareas/tareas";
 import { Button } from "@/components/ui/button";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { hoyMadrid } from "@/lib/agenda/fechas";
-import { festivosDelDespacho, personasDelDespacho, plazosDeExpediente, tareasDeExpediente } from "@/lib/datos/agenda";
+import { diaLargo, diaMadrid, horaMadrid, hoyMadrid } from "@/lib/agenda/fechas";
+import { FormularioEvento } from "@/components/agenda/formulario-evento";
+import { eventosDeExpediente, festivosDelDespacho, personasDelDespacho, plazosDeExpediente, tareasDeExpediente } from "@/lib/datos/agenda";
 import { obtenerFichaExpediente } from "@/lib/datos/expedientes";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { TIPOS_ESCRITO } from "@/lib/escritos/plantillas";
@@ -39,7 +40,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const pestana = PESTANAS.find((x) => x === sp.tab) ?? "resumen";
   const supabase = await crearClienteServidor();
-  const [{ expediente: e, partes, documentos, actuaciones, cambios, nombres }, usuario, plazos, tareas, festivos, personas, conversaciones] = await Promise.all([
+  const [{ expediente: e, partes, documentos, actuaciones, cambios, nombres }, usuario, plazos, tareas, festivos, personas, conversaciones, eventos] = await Promise.all([
     obtenerFichaExpediente(id),
     obtenerUsuarioActual(),
     plazosDeExpediente(id),
@@ -48,6 +49,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
     personasDelDespacho(),
     // Las conversaciones del asistente sobre este expediente (solo las tuyas, por la RLS) (B10).
     supabase.from("conversaciones_ia").select("id, titulo, updated_at", { count: "exact" }).eq("expediente_id", id).order("updated_at", { ascending: false }).limit(2),
+    eventosDeExpediente(id),
   ]);
   const cliente = e.clientes as unknown as { id: string; nombre: string } | null;
   const responsable = e.perfiles as unknown as { nombre: string } | null;
@@ -253,6 +255,28 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
               <ListaTareas tareas={tareas} usuario={{ id: usuario.id, rol: usuario.rol }} />
             </div>
           </Bloque>
+          {/* Los señalamientos y citas del expediente (B16): la vista que se prepara está en su ficha. */}
+          <div className="lg:col-span-2">
+            <Bloque titulo="Señalamientos y citas">
+              <div className="flex flex-col gap-4">
+                {eventos.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No hay señalamientos ni citas próximos en este expediente.</p>
+                ) : (
+                  <ul className="divide-y text-sm" data-testid="eventos-expediente">
+                    {eventos.map((ev) => (
+                      <li key={ev.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2">
+                        <span className="cifras w-12 shrink-0 font-medium">{horaMadrid(ev.inicio)}</span>
+                        <span className="font-medium">{ev.titulo}</span>
+                        <span className="text-muted-foreground">{ev.tipo === "senalamiento" ? "Señalamiento" : "Cita"}{ev.lugar ? ` · ${ev.lugar}` : ""}</span>
+                        <span className="ml-auto text-muted-foreground">{diaLargo(diaMadrid(ev.inicio))}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {editor && <FormularioEvento expedienteId={e.id} />}
+              </div>
+            </Bloque>
+          </div>
         </TabsContent>
 
         <TabsContent value="bitacora" className="flex flex-col gap-4 pt-4">
