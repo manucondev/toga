@@ -1,7 +1,7 @@
 -- Capa 5 · Importación (CA-5.3, CA-5.4) y tokens MCP (CA-5.8). Datos ficticios.
 begin;
 \ir _ayudas.psql
-select plan(22);
+select plan(26);
 
 select pruebas.crear_despacho('Despacho A (ficticio)') as a \gset
 select pruebas.crear_despacho('Despacho B (ficticio)') as b \gset
@@ -85,6 +85,16 @@ select mcp_guardar_fichas(:'tok2', '{"fichas": {"[CLIENTE_0001]": "Rocío Marín
 select mcp_guardar_fichas(:'tok2', '{"fichas": {"[DNI_0002]": "12345678Z"}, "codigos": {"DNI:12345678Z": "0002"}}');
 select is((select mapa->'fichas' from tokens_mcp where id = :'tok2'), '{"[CLIENTE_0001]": "Rocío Marín Soto", "[DNI_0002]": "12345678Z"}'::jsonb,
   'las fichas de dos llamadas se fusionan');
+
+-- Los tokens caducan a los 90 días (M-4).
+select is((select caduca_at from tokens_mcp where id = :'tok2'), now() + interval '90 days', 'un token nuevo caduca a los 90 días');
+insert into tokens_mcp (nombre, hash, prefijo, conversacion_id, caduca_at) values ('Viejo', repeat('c', 64), 'toga_ccc', :'conv', now() - interval '1 day');
+select pruebas.como_anonimo();
+select is((select count(*)::int from mcp_identificar(repeat('c', 64))), 0, 'un token caducado no sirve');
+select pruebas.como(:'ana');
+select throws_ok($insert into tokens_mcp (nombre, hash, prefijo, conversacion_id, caduca_at) values ('Eterno', repeat('d', 64), 'toga_ddd', (select id from conversaciones_ia limit 1), now() + interval '1 year')$,
+  '42501', null, 'nadie crea un token de más de 90 días');
+select throws_ok(format($update tokens_mcp set caduca_at = now() + interval '1 year' where id = %L$, :'tok2'), '42501', null, 'la caducidad no se alarga');
 
 -- Quien deja el despacho deja de poder usar sus tokens (CA-5.8).
 select pruebas.como_admin();

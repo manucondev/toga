@@ -391,6 +391,9 @@ entre paréntesis):
 - **CA-6.26** La lectura de documentos con IA pasa por los mismos límites por minuto y por día que el asistente:
   sin cupo, el documento queda en error con el motivo y sin llamar al modelo, y «Reintentar» la lanza de nuevo
   (M-1). Test: `lectura_respeta_el_limite_diario`.
+- **CA-6.27** Los tokens del MCP caducan a los 90 días: un token caducado no identifica a nadie, nadie crea uno
+  más largo y la caducidad no se alarga. «Conecta tu IA» muestra la fecha (y los días que quedan en las dos
+  últimas semanas) y «Caducado» cuando pasa (M-4, migración 21). Test pgTAP: `un token caducado no sirve`.
 
 ---
 

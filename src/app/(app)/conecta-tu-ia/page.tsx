@@ -2,14 +2,17 @@ import Link from "next/link";
 import { BotonRevocar, FormularioToken } from "@/components/mcp/tokens";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DIAS_VIGENCIA_TOKEN, estadoToken } from "@/lib/mcp/token";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
+const dia = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" });
 const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "short", timeStyle: "short" }) : "nunca");
 
 /** «Conecta tu IA» (CA-5.8, CA-5.9): tokens personales y pasos para añadir Toga como conector en Claude. */
 export default async function ConectaTuIa() {
   const supabase = await crearClienteServidor();
-  const { data: tokens } = await supabase.from("tokens_mcp").select("id, nombre, prefijo, created_at, ultimo_uso, revocado_at, conversacion_id").order("created_at", { ascending: false });
+  // «*»: así la página funciona antes y después de la migración 21 (caduca_at, M-4).
+  const { data: tokens } = await supabase.from("tokens_mcp").select("*").order("created_at", { ascending: false });
   const dominio = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "toga-seven.vercel.app";
   const url = `https://${dominio}/api/mcp`;
 
@@ -29,17 +32,26 @@ export default async function ConectaTuIa() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <FormularioToken />
+          <p className="text-xs text-muted-foreground">Cada token caduca a los {DIAS_VIGENCIA_TOKEN} días; entonces genera otro y cámbialo en tu IA.</p>
           {(tokens ?? []).length > 0 && (
             <ul className="flex flex-col gap-2 text-sm" data-testid="tokens">
-              {(tokens ?? []).map((t) => (
+              {(tokens ?? []).map((t) => {
+                const e = estadoToken(t);
+                return (
                 <li key={t.id} className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{t.nombre}</span>
                   <code className="text-xs text-muted-foreground">{t.prefijo}…</code>
-                  <span className="text-muted-foreground">creado {fecha(t.created_at)}, último uso {fecha(t.ultimo_uso)}</span>
-                  {t.revocado_at ? <Badge variant="outline">Revocado</Badge> : <BotonRevocar id={t.id} />}
+                  <span className="text-muted-foreground">
+                    creado {fecha(t.created_at)}, último uso {fecha(t.ultimo_uso)}
+                    {e.estado === "activo" && t.caduca_at && <>, caduca el {dia(t.caduca_at)}{e.dias !== null && e.dias <= 14 && ` (en ${e.dias} día${e.dias === 1 ? "" : "s"})`}</>}
+                  </span>
+                  {e.estado === "revocado" && <Badge variant="outline">Revocado</Badge>}
+                  {e.estado === "caducado" && <Badge variant="outline">Caducado</Badge>}
+                  {e.estado === "activo" && <BotonRevocar id={t.id} />}
                   <Link href={`/asistente?c=${t.conversacion_id}`} className="text-naranja hover:underline">Propuestas</Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </CardContent>

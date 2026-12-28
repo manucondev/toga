@@ -32,3 +32,20 @@ export function firmarJwtSupabase(usuarioId: string, secreto: string, ahora = Ma
   const datos = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: usuarioId, role: "authenticated", aud: "authenticated", iat: ahora, exp: ahora + 300 })}`;
   return `${datos}.${createHmac("sha256", secreto).update(datos).digest("base64url")}`;
 }
+
+/** Los tokens caducan a los 90 días (M-4, migración 21). */
+export const DIAS_VIGENCIA_TOKEN = 90;
+
+export type EstadoToken = { estado: "revocado" } | { estado: "caducado" } | { estado: "activo"; dias: number | null };
+
+/**
+ * Cómo está un token para «Conecta tu IA». `caduca_at` puede faltar mientras la migración 21 no esté aplicada:
+ * entonces el token sigue activo y no se muestra fecha.
+ */
+export function estadoToken(t: { revocado_at: string | null; caduca_at?: string | null }, ahora = new Date()): EstadoToken {
+  if (t.revocado_at) return { estado: "revocado" };
+  if (!t.caduca_at) return { estado: "activo", dias: null };
+  const ms = new Date(t.caduca_at).getTime() - ahora.getTime();
+  if (ms <= 0) return { estado: "caducado" };
+  return { estado: "activo", dias: Math.ceil(ms / 86_400_000) };
+}
