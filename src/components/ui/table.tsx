@@ -56,7 +56,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors duration-150 hover:bg-bloque/70 has-aria-expanded:bg-bloque data-[state=selected]:bg-bloque",
+        "border-b transition-colors duration-200 hover:bg-bloque/70 has-aria-expanded:bg-bloque data-[state=selected]:bg-bloque",
         className
       )}
       {...props}

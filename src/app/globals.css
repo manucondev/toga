@@ -181,11 +181,12 @@
  */
 :root {
   --duration-stagger: 40ms;
-  --duration-quick: 150ms;
-  --duration-fast: 250ms;
+  --duration-quick: 200ms;
+  --duration-fast: 280ms;
+  --duration-pagina: 380ms;
+  /* Curva de salida larga (ease-out-quint): arranca con decisión y se posa despacio, sin frenazo al final. */
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --distance-base: 8px;
-  --blur-small: 2px;
+  --distance-base: 6px;
 }
 
 /*
@@ -195,15 +196,25 @@
  */
 .t-pagina {
   transition:
-    opacity var(--duration-fast) var(--ease-smooth-out),
-    transform var(--duration-fast) var(--ease-smooth-out),
-    filter var(--duration-fast) var(--ease-smooth-out);
+    opacity var(--duration-pagina) var(--ease-smooth-out),
+    transform var(--duration-pagina) var(--ease-smooth-out);
 }
 @starting-style {
   .t-pagina {
     opacity: 0;
     transform: translateY(var(--distance-base));
-    filter: blur(var(--blur-small));
+  }
+}
+/*
+ * Cuando la página llega después de su esqueleto, el contenido real (la <section> de cada página) entra con un
+ * fundido en vez de sustituir al esqueleto de golpe.
+ */
+.t-pagina > section {
+  transition: opacity var(--duration-fast) var(--ease-smooth-out);
+}
+@starting-style {
+  .t-pagina > section {
+    opacity: 0;
   }
 }
 
@@ -214,15 +225,13 @@
 .t-aparece {
   transition:
     opacity var(--duration-fast) var(--ease-smooth-out),
-    transform var(--duration-fast) var(--ease-smooth-out),
-    filter var(--duration-fast) var(--ease-smooth-out);
+    transform var(--duration-fast) var(--ease-smooth-out);
   transition-delay: calc(var(--i, 0) * var(--duration-stagger));
 }
 @starting-style {
   .t-aparece {
     opacity: 0;
     transform: translateY(var(--distance-base));
-    filter: blur(var(--blur-small));
   }
 }
 
@@ -330,7 +339,65 @@
   to { opacity: 0.55; }
 }
 
+/*
+ * Carril de iconos desplegable (barra-lateral.tsx). El carril mide 64 px; al pasar el ratón o llegar con el
+ * teclado se descubre un fondo de 224 px (clip-path, sin recolocar nada) y los nombres aparecen junto a cada
+ * icono. Recogido, el fondo y los nombres no reciben el ratón: no tapan el árbol. Al abrir espera 120 ms, para
+ * que cruzar el carril camino del árbol no lo despliegue; al cerrar no espera.
+ */
+.carril-fondo {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: 224px;
+  background: var(--marco);
+  clip-path: inset(0 160px 0 0);
+  transition:
+    clip-path 280ms var(--ease-smooth-out),
+    box-shadow 280ms var(--ease-smooth-out);
+}
+.carril:hover .carril-fondo,
+.carril:has(:focus-visible) .carril-fondo {
+  clip-path: inset(0 -40px 0 0);
+  box-shadow: 14px 0 32px -14px rgb(60 45 30 / 0.22);
+  transition-delay: 120ms;
+}
+.carril-etiqueta {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 52px;
+  display: flex;
+  align-items: center;
+  width: 148px;
+  font-size: 14px;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 180ms var(--ease-smooth-out),
+    transform 180ms var(--ease-smooth-out),
+    visibility 0s linear 180ms;
+}
+.carril:hover .carril-etiqueta,
+.carril:has(:focus-visible) .carril-etiqueta {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
+  transition-delay: 170ms;
+}
+a:hover > .carril-etiqueta,
+button:hover > .carril-etiqueta {
+  color: var(--foreground);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .carril-fondo,
+  .carril-etiqueta,
+  .t-pagina > section,
   .t-pagina,
   .t-aparece,
   .t-pestana,

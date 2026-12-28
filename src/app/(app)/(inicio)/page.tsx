@@ -67,7 +67,7 @@ export default async function Hoy() {
         {negro && (
           <Link
             href={negro.elemento.expediente ? `/expedientes/${negro.elemento.expediente.id}` : "/agenda"}
-            className="col-span-3 flex min-w-0 flex-col rounded-2xl bg-tinta px-4 py-3.5 text-white transition-transform duration-150 active:scale-[0.99] lg:col-span-1"
+            className="col-span-3 flex min-w-0 flex-col rounded-2xl bg-tinta px-4 py-3.5 text-white transition-transform duration-200 active:scale-[0.99] lg:col-span-1"
           >
             <span className={cn("text-[12.5px] font-medium", negro.dias <= 0 ? "text-[#ff8a80]" : "text-[#a9adb3]")}>
               {negro.dias > 1 ? `Próximo plazo, en ${negro.dias} días` : textoDias(negro.dias)}
@@ -148,7 +148,7 @@ export default async function Hoy() {
 
 function Clave({ href, etiqueta, n, pie }: { href: string; etiqueta: string; n: number; pie: string }) {
   return (
-    <Link href={href} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-3 py-3 sm:px-4 sm:py-3.5 transition-colors duration-150 hover:bg-bloque-hondo">
+    <Link href={href} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-3 py-3 sm:px-4 sm:py-3.5 transition-colors duration-200 hover:bg-bloque-hondo">
       <span className="truncate text-[12.5px] font-medium text-muted-foreground">{etiqueta}</span>
       <span className="cifra-grande mt-2 text-[34px] sm:text-[40px]">{n}</span>
       <span className="mt-1 hidden truncate text-[12.5px] text-muted-foreground sm:block">{pie}</span>
@@ -201,7 +201,7 @@ function Asiento(p: {
     <li>
       <Link
         href={p.href}
-        className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto_28px] items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-150 hover:bg-bloque focus-visible:outline-2 focus-visible:outline-ring"
+        className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto_28px] items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-200 hover:bg-bloque focus-visible:outline-2 focus-visible:outline-ring"
       >
         <span className="min-w-0">
           <span className="block truncate font-semibold">{p.titulo}</span>
