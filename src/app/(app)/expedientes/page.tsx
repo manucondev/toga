@@ -1,7 +1,7 @@
+import { EstadoExpediente, EtiquetaConfidencial } from "@/components/estado-expediente";
 import Link from "next/link";
 import { Iniciales } from "@/components/iniciales";
 import { NumeroExpediente } from "@/components/numero-expediente";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listarExpedientes, opcionesExpedientes } from "@/lib/datos/expedientes";
@@ -60,7 +60,7 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
                     <Link href={`/expedientes/${e.id}`} className="font-semibold hover:text-naranja">
                       <NumeroExpediente numero={e.numero} className="mr-1" /> · {e.titulo}
                     </Link>
-                    {e.confidencial && <Badge variant="outline" className="ml-2">Confidencial</Badge>}
+                    {e.confidencial && <EtiquetaConfidencial className="ml-2" />}
                   </TableCell>
                   <TableCell className="whitespace-normal">{cliente ? <Link href={`/clientes/${cliente.id}`} className="hover:text-naranja">{cliente.nombre}</Link> : "Sin cliente"}</TableCell>
                   <TableCell className="hidden whitespace-normal md:table-cell">{JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]}</TableCell>
@@ -72,7 +72,7 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
                     )}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{ESTADOS_EXPEDIENTE[e.estado as keyof typeof ESTADOS_EXPEDIENTE]}</Badge>
+                    <EstadoExpediente estado={e.estado} />
                   </TableCell>
                 </TableRow>
               );

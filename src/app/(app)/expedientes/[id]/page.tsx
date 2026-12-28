@@ -1,3 +1,4 @@
+import { EtiquetaConfidencial } from "@/components/estado-expediente";
 import Link from "next/link";
 import { FormularioAnotacion } from "@/components/bitacora/formulario-anotacion";
 import { LineaTiempo } from "@/components/bitacora/linea-tiempo";
@@ -9,7 +10,6 @@ import { Iniciales } from "@/components/iniciales";
 import { NumeroExpediente } from "@/components/numero-expediente";
 import { ZonaSoltar } from "./zona-soltar";
 import { FormularioTarea, ListaTareas } from "@/components/tareas/tareas";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { hoyMadrid } from "@/lib/agenda/fechas";
@@ -59,7 +59,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <p className="text-sm text-muted-foreground">
               Expediente <NumeroExpediente numero={e.numero} />, {estado.toLowerCase()}
-              {e.confidencial && <Badge variant="destructive" className="ml-2 align-[1px]">Confidencial</Badge>}
+              {e.confidencial && <EtiquetaConfidencial className="ml-2 align-[1px]" />}
             </p>
             <div className="ml-auto flex flex-wrap gap-2">
               {editor && <MenuEscritos expedienteId={e.id} tipos={TIPOS_ESCRITO} />}

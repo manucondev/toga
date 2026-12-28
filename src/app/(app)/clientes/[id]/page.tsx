@@ -1,8 +1,8 @@
+import { EstadoExpediente } from "@/components/estado-expediente";
 import Link from "next/link";
 import { EtiquetaLectura } from "@/components/lectura/etiqueta-lectura";
 import { NumeroExpediente } from "@/components/numero-expediente";
 import { SubirDocumento } from "@/components/subir-documento";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { hoyMadrid } from "@/lib/agenda/fechas";
 import { obtenerFichaCliente } from "@/lib/datos/clientes";
@@ -10,7 +10,7 @@ import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { diasHasta, textoDias } from "@/lib/hoy/agrupar";
 import { fechaLegible } from "@/lib/plazos/calcular";
 import { cn } from "@/lib/utils";
-import { ESTADOS_EXPEDIENTE, TIPOS_ACTUACION, TIPOS_CLIENTE, fechaCorta, puedeEditar } from "@/lib/vocabulario";
+import { TIPOS_ACTUACION, TIPOS_CLIENTE, fechaCorta, puedeEditar } from "@/lib/vocabulario";
 
 /**
  * Ficha del cliente (CA-1.1; capa 6): arriba lo que importa cuando llama (expedientes abiertos, próximo plazo y
@@ -93,7 +93,7 @@ export default async function FichaCliente({ params }: PageProps<"/clientes/[id]
                 <Link href={`/expedientes/${e.id}`} className="font-semibold hover:text-naranja">
                   <NumeroExpediente numero={e.numero} className="mr-1" /> · {e.titulo}
                 </Link>
-                <Badge variant="secondary" className="ml-auto">{ESTADOS_EXPEDIENTE[e.estado as keyof typeof ESTADOS_EXPEDIENTE]}</Badge>
+                <EstadoExpediente estado={e.estado} className="ml-auto" />
               </li>
             ))}
           </ul>
