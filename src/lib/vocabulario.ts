@@ -55,3 +55,8 @@ export const TIPOS_DOCUMENTALES = {
   dni: "DNI",
   otro: "Otro",
 } as const;
+
+/** Quién cambia el estado de una tarea (RLS de tareas): su responsable, un abogado o un socio (B14). */
+export function puedeCambiarTarea(rol: string, usuarioId: string, responsableId: string | null): boolean {
+  return puedeEditar(rol) || responsableId === usuarioId;
+}

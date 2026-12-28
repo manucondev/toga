@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Tarea } from "@/lib/datos/agenda";
 import type { EstadoFormulario } from "@/lib/esquemas/formulario";
+import { puedeCambiarTarea } from "@/lib/vocabulario";
 import { diaCorto } from "@/lib/agenda/fechas";
 
 export const PRIORIDADES = { alta: "Alta", media: "Media", baja: "Baja" } as const;
@@ -64,18 +65,26 @@ export function FormularioTarea({
   );
 }
 
-export function ListaTareas({ tareas, conExpediente = false }: { tareas: Tarea[]; conExpediente?: boolean }) {
+/**
+ * `usuario`: quién mira, para no ofrecer el cambio de estado a quien no puede hacerlo (la becaria en tareas
+ * ajenas, B14). Sin él, se ofrece a todos y la RLS decide.
+ */
+export function ListaTareas({ tareas, conExpediente = false, usuario }: { tareas: Tarea[]; conExpediente?: boolean; usuario?: { id: string; rol: string } }) {
   if (tareas.length === 0) return <p className="text-sm text-muted-foreground">No hay tareas.</p>;
   return (
     <ul className="divide-y">
-      {tareas.map((t) => <FilaTarea key={t.id} tarea={t} conExpediente={conExpediente} />)}
+      {tareas.map((t) => (
+        <FilaTarea key={t.id} tarea={t} conExpediente={conExpediente} puedeCambiar={!usuario || puedeCambiarTarea(usuario.rol, usuario.id, t.responsable_id)} />
+      ))}
     </ul>
   );
 }
 
-function FilaTarea({ tarea: t, conExpediente }: { tarea: Tarea; conExpediente: boolean }) {
+function FilaTarea({ tarea: t, conExpediente, puedeCambiar }: { tarea: Tarea; conExpediente: boolean; puedeCambiar: boolean }) {
   const [enviando, iniciar] = useTransition();
   const [aviso, setAviso] = useState<string | null>(null);
+  // Controlado: si el cambio falla, vuelve al estado que había (B14), no se queda mostrando uno que no se guardó.
+  const [estado, setEstado] = useState(t.estado);
   const vencida = t.fecha_limite !== null && t.estado !== "hecha" && t.fecha_limite < new Date().toISOString().slice(0, 10);
   return (
     // Rejilla fija (V-8): título y datos a la izquierda, fecha y estado en columnas propias; en el móvil, la fecha y
@@ -94,21 +103,28 @@ function FilaTarea({ tarea: t, conExpediente }: { tarea: Tarea; conExpediente: b
       <span className={vencida ? "cifras text-destructive sm:text-right" : "cifras text-muted-foreground sm:text-right"}>
         {t.fecha_limite ? diaCorto(t.fecha_limite) : "Sin fecha"}
       </span>
-      <select
-        aria-label={`Estado de «${t.titulo}»`}
-        className={SELECT}
-        defaultValue={t.estado}
-        disabled={enviando}
-        onChange={(e) => {
-          const nuevo = e.target.value;
-          iniciar(async () => {
-            const r = await cambiarEstadoTarea(t.id, nuevo);
-            setAviso(r.ok ? null : (r.motivo ?? "No se ha podido cambiar."));
-          });
-        }}
-      >
-        {Object.entries(ESTADOS_TAREA).map(([v, txt]) => <option key={v} value={v}>{txt}</option>)}
-      </select>
+      {puedeCambiar ? (
+        <select
+          aria-label={`Estado de «${t.titulo}»`}
+          className={SELECT}
+          value={estado}
+          disabled={enviando}
+          onChange={(e) => {
+            const anterior = estado;
+            const nuevo = e.target.value as Tarea["estado"];
+            setEstado(nuevo);
+            iniciar(async () => {
+              const r = await cambiarEstadoTarea(t.id, nuevo);
+              if (!r.ok) setEstado(anterior);
+              setAviso(r.ok ? null : (r.motivo ?? "No se ha podido cambiar."));
+            });
+          }}
+        >
+          {Object.entries(ESTADOS_TAREA).map(([v, txt]) => <option key={v} value={v}>{txt}</option>)}
+        </select>
+      ) : (
+        <span className="text-muted-foreground" title="Solo su responsable, un abogado o un socio pueden cambiarla">{ESTADOS_TAREA[t.estado as keyof typeof ESTADOS_TAREA]}</span>
+      )}
       {aviso && <p role="status" className="t-aviso col-span-full text-destructive">{aviso}</p>}
     </li>
   );

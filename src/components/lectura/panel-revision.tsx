@@ -56,7 +56,9 @@ export function PanelRevision({ documentoId, datos, revision, pendientes, actual
       <CardHeader>
         <CardTitle className="text-base">Propuesta de la IA</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Revisa cada dato: nada se guarda en las fichas hasta que lo aceptes. La IA puede equivocarse.
+          {puedeEditar
+            ? "Revisa cada dato: nada se guarda en las fichas hasta que lo aceptes. La IA puede equivocarse."
+            : "Lo revisa un abogado o un socio: hasta entonces, nada de esto se guarda en las fichas. La IA puede equivocarse."}
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-5 text-sm">

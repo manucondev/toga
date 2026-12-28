@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import type { ResultadoHerramienta } from "@/lib/ai/asistente/ejecutar";
 import { HERRAMIENTAS } from "@/lib/ai/asistente/herramientas";
+import type { Herramienta } from "@/lib/ai/asistente/ejecutar";
 import { promptAsistente } from "@/lib/ai/asistente/prompt";
 import { ErrorProveedor, type BloqueResultado, type DefinicionHerramienta, type MensajeChat, type Proveedor } from "@/lib/ai/proveedor";
 import type { FilaRegistroIa } from "@/lib/ai/registro";
@@ -47,8 +48,8 @@ export type Turno = {
   aviso?: string;
 };
 
-export function definiciones(): DefinicionHerramienta[] {
-  return HERRAMIENTAS.map((h) => {
+export function definiciones(registro: ReadonlyArray<Herramienta> = HERRAMIENTAS): DefinicionHerramienta[] {
+  return registro.map((h) => {
     const esquema = z.toJSONSchema(h.argumentos, { io: "input" }) as Record<string, unknown>;
     delete esquema.$schema;
     return { nombre: h.nombre, descripcion: h.descripcion, esquema };
@@ -65,6 +66,8 @@ export async function responder(o: {
   hoy: string;
   /** Por defecto, LIMITE_DIARIO. */
   limite?: number;
+  /** Las herramientas que se ofrecen al modelo (por rol, B14). Por defecto, todas. */
+  herramientas?: ReadonlyArray<Herramienta>;
 }): Promise<Turno> {
   const limite = o.limite ?? LIMITE_DIARIO;
   const { proveedor, puertos } = o;
@@ -75,7 +78,7 @@ export async function responder(o: {
   const mensajes: MensajeChat[] = [...o.conversacion.mensajes, { rol: "usuario", bloques: [{ tipo: "texto", texto: seud(o.texto) }] }];
   const ctx = o.conversacion.contexto;
   const sistema = promptAsistente({ hoy: o.hoy, expediente: ctx && { id: ctx.expedienteId, numero: ctx.numero, titulo: seud(ctx.titulo), memoria: seud(ctx.memoria) } });
-  const herramientas = definiciones();
+  const herramientas = definiciones(o.herramientas);
   let usadas = await puertos.llamadasHoy();
 
   for (let paso = 0; paso < MAX_PASOS; paso++) {

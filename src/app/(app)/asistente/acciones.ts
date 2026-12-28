@@ -5,6 +5,7 @@ import { z } from "zod";
 import { hoyMadrid } from "@/lib/agenda/fechas";
 import { limiteDiario, responder, type ContextoExpediente } from "@/lib/ai/asistente/conversar";
 import { resolverPropuesta } from "@/lib/ai/asistente/propuestas";
+import { herramientasPara } from "@/lib/ai/asistente/herramientas";
 import { limitePorMinuto, llamadasUltimoMinuto, puertosSupabase } from "@/lib/ai/asistente/servidor";
 import { elegirProveedor, type MensajeChat } from "@/lib/ai/proveedor";
 import { mapaVacio, type Mapa } from "@/lib/ai/seudonimizar";
@@ -54,13 +55,16 @@ export async function enviarMensaje(entrada: { conversacionId: string | null; ex
   const exp = conv.expedientes as unknown as { numero: string; titulo: string; memoria: string } | null;
   const contexto: ContextoExpediente = conv.expediente_id && exp ? { expedienteId: conv.expediente_id, numero: exp.numero, titulo: exp.titulo, memoria: exp.memoria } : null;
   const hoy = hoyMadrid();
+  // La becaria no recibe herramientas que no podría confirmar (B14).
+  const herramientas = herramientasPara(usuario.rol);
   const turno = await responder({
     proveedor: elegirProveedor(),
-    puertos: puertosSupabase(supabase, { usuarioId: usuario.id, conversacionId, expedienteId: conv.expediente_id, hoy }),
+    puertos: puertosSupabase(supabase, { usuarioId: usuario.id, conversacionId, expedienteId: conv.expediente_id, hoy, herramientas }),
     conversacion: { mensajes: conv.mensajes as MensajeChat[], mapa: (conv.mapa as Mapa) ?? mapaVacio(), contexto },
     texto: v.data.texto,
     hoy,
     limite: limiteDiario(),
+    herramientas,
   });
   const { error } = await supabase.from("conversaciones_ia").update({ mensajes: turno.mensajes, mapa: turno.mapa }).eq("id", conversacionId);
   if (error) return { ok: false, motivo: "No se ha podido guardar la conversación." };

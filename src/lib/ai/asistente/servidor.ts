@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { instanteMadrid } from "@/lib/agenda/fechas";
 import type { Puertos } from "@/lib/ai/asistente/conversar";
-import { ejecutarHerramienta } from "@/lib/ai/asistente/ejecutar";
+import { ejecutarHerramienta, type Herramienta } from "@/lib/ai/asistente/ejecutar";
 import { HERRAMIENTAS } from "@/lib/ai/asistente/herramientas";
 import { registrarLlamada } from "@/lib/ai/registro";
 import type { Entidad } from "@/lib/ai/seudonimizar";
@@ -38,7 +38,10 @@ export async function llamadasHoy(supabase: SupabaseClient, usuarioId: string, h
  * Puertos reales del asistente, siempre con la sesión del usuario que chatea (nunca service_role): lo que la
  * RLS no le deja ver no llega al modelo (CA-4.6), y el registro y el límite son los suyos (CA-4.10, CA-4.11).
  */
-export function puertosSupabase(supabase: SupabaseClient, o: { usuarioId: string; conversacionId: string; expedienteId: string | null; hoy: string }): Puertos {
+export function puertosSupabase(
+  supabase: SupabaseClient,
+  o: { usuarioId: string; conversacionId: string; expedienteId: string | null; hoy: string; herramientas?: ReadonlyArray<Herramienta> },
+): Puertos {
   return {
     llamadasHoy: () => llamadasHoy(supabase, o.usuarioId, o.hoy),
     entidades: () => entidadesConocidas(supabase),
@@ -46,7 +49,7 @@ export function puertosSupabase(supabase: SupabaseClient, o: { usuarioId: string
       return registrarLlamada(supabase, { ...f, usuarioId: o.usuarioId, funcion: "asistente", documentoId: null });
     },
     ejecutar(nombre, entrada) {
-      return ejecutarHerramienta(nombre, entrada, { supabase, usuarioId: o.usuarioId, conversacionId: o.conversacionId, expedienteId: o.expedienteId }, HERRAMIENTAS);
+      return ejecutarHerramienta(nombre, entrada, { supabase, usuarioId: o.usuarioId, conversacionId: o.conversacionId, expedienteId: o.expedienteId }, o.herramientas ?? HERRAMIENTAS);
     },
   };
 }

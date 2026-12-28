@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod/v4";
-import { HERRAMIENTAS, type Herramienta } from "@/lib/ai/asistente/herramientas";
+import { HERRAMIENTAS, herramientasPara, type Herramienta } from "@/lib/ai/asistente/herramientas";
 import { ejecutarHerramienta, type ContextoHerramienta } from "@/lib/ai/asistente/ejecutar";
 
 const CONTEXTO = { supabase: {} as never, usuarioId: "u1", conversacionId: "c1", expedienteId: null } satisfies ContextoHerramienta;
@@ -80,5 +80,19 @@ describe("ejecutarHerramienta (CA-4.5)", () => {
     const r = await ejecutarHerramienta("rota", { id: "0b9c0d6e-2a3b-4c5d-8e9f-0a1b2c3d4e5f", n: 1 }, CONTEXTO, [rota]);
     expect(r.esError).toBe(true);
     expect(r.contenido).not.toMatch(/secreta/);
+  });
+});
+
+describe("herramientas según el rol (B14)", () => {
+  it("a la becaria no se le ofrece proponer plazos ni memorias, que no podría confirmar", () => {
+    const nombres = herramientasPara("becario").map((h) => h.nombre);
+    expect(nombres).not.toContain("proponer_plazo");
+    expect(nombres).not.toContain("proponer_memoria");
+    expect(nombres).toContain("proponer_tarea");
+    expect(nombres).toContain("proponer_anotacion");
+  });
+  it("abogado y socio tienen todas", () => {
+    expect(herramientasPara("abogado")).toHaveLength(HERRAMIENTAS.length);
+    expect(herramientasPara("socio")).toHaveLength(HERRAMIENTAS.length);
   });
 });

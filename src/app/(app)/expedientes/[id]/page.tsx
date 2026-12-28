@@ -247,7 +247,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           <Bloque titulo="Tareas">
             <div className="flex flex-col gap-4">
               <FormularioTarea expedienteId={e.id} personas={personas} usuarioId={usuario.id} />
-              <ListaTareas tareas={tareas} />
+              <ListaTareas tareas={tareas} usuario={{ id: usuario.id, rol: usuario.rol }} />
             </div>
           </Bloque>
         </TabsContent>

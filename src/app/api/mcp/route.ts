@@ -2,7 +2,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { ejecutarHerramienta } from "@/lib/ai/asistente/ejecutar";
-import { HERRAMIENTAS } from "@/lib/ai/asistente/herramientas";
+import { herramientasPara } from "@/lib/ai/asistente/herramientas";
 import { entidadesConocidas, limitePorMinuto, llamadasUltimoMinuto } from "@/lib/ai/asistente/servidor";
 import { registrarLlamada } from "@/lib/ai/registro";
 import { mapaVacio, type Mapa } from "@/lib/ai/seudonimizar";
@@ -41,7 +41,12 @@ async function atender(request: Request): Promise<Response> {
 
   const jwt = firmarJwtSupabase(dueno.usuario_id, process.env.SUPABASE_JWT_SECRET ?? "");
   const supabase = createClient(url, clave, { ...opciones, global: { headers: { Authorization: `Bearer ${jwt}` } } });
-  const { data: fila } = await supabase.from("tokens_mcp").select("mapa").eq("id", dueno.token_id).single();
+  const [{ data: fila }, { data: perfil }] = await Promise.all([
+    supabase.from("tokens_mcp").select("mapa").eq("id", dueno.token_id).single(),
+    supabase.from("perfiles").select("rol").eq("id", dueno.usuario_id).single(),
+  ]);
+  // Las herramientas según el rol (B14): a la becaria no se le ofrece lo que no podría confirmar.
+  const registro = herramientasPara(perfil?.rol ?? "becario");
   const leido = esquemaMapa.safeParse(fila?.mapa);
   const mapa: Mapa = leido.success ? leido.data : mapaVacio();
   const fichasAntes = JSON.stringify(mapa);
@@ -50,12 +55,13 @@ async function atender(request: Request): Promise<Response> {
     {
       entidades: () => entidadesConocidas(supabase),
       ejecutar: (nombre, entrada) =>
-        ejecutarHerramienta(nombre, entrada, { supabase, usuarioId: dueno.usuario_id, conversacionId: dueno.conversacion_id, expedienteId: null }, HERRAMIENTAS),
+        ejecutarHerramienta(nombre, entrada, { supabase, usuarioId: dueno.usuario_id, conversacionId: dueno.conversacion_id, expedienteId: null }, registro),
       registrar: (herramienta, resultado) =>
         registrarLlamada(supabase, { usuarioId: dueno.usuario_id, expedienteId: null, documentoId: null, funcion: "mcp", modelo: "cliente-mcp", tokensEntrada: 0, tokensSalida: 0, seudonimizado: true, resultado, detalle: herramienta }),
       dentroDelLimite: async () => (await llamadasUltimoMinuto(supabase, dueno.usuario_id)) < limitePorMinuto(),
     },
     mapa,
+    registro,
   );
   const transporte = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await servidor.connect(transporte);

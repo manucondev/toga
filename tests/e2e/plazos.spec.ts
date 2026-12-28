@@ -101,3 +101,25 @@ test("Hoy y la Agenda: «Míos» por defecto para el abogado, «Despacho» para 
   await entrarComo(page, "socia");
   await expect(page.getByTestId("selector-alcance").getByRole("link", { name: "Despacho" })).toHaveAttribute("aria-current", "true");
 });
+
+test("la becaria no ve el cambio de estado de una tarea ajena ni «Revisar el primero» (B14)", async ({ page }) => {
+  await entrarComo(page, "abogado");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  const ficha = page.url();
+  await page.getByRole("tab", { name: "Plazos" }).click();
+  const titulo = `Tarea de Javier e2e ${Date.now()}`;
+  await page.getByLabel("Tarea", { exact: true }).fill(titulo);
+  await page.getByRole("button", { name: "Añadir tarea" }).click();
+  await expect(page.getByTestId("tarea").filter({ hasText: titulo })).toBeVisible();
+
+  await page.context().clearCookies();
+  await entrarComo(page, "becaria");
+  await expect(page.getByRole("link", { name: "Revisar el primero" })).toHaveCount(0);
+  await page.goto(`${ficha}?tab=plazos`);
+  await page.getByRole("tab", { name: "Plazos" }).click();
+  const fila = page.getByTestId("tarea").filter({ hasText: titulo });
+  await expect(fila).toBeVisible();
+  await expect(fila.getByRole("combobox")).toHaveCount(0);
+  await expect(fila).toContainText("Pendiente");
+});

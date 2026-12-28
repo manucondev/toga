@@ -10,6 +10,7 @@ import { SelectorAlcance } from "@/components/selector-alcance";
 import { agruparPorDia, destacado, etiquetaDia, fechaHoy, primero, recuento, textoDias, type DiaHoy, type ElementoHoy } from "@/lib/hoy/agrupar";
 import { alcanceDe, esMio, etiquetas, fraseAlcance } from "@/lib/hoy/alcance";
 import { cn } from "@/lib/utils";
+import { puedeEditar } from "@/lib/vocabulario";
 
 const TIPO = { plazo: "Plazo", senalamiento: "Señalamiento", cita: "Cita", tarea: "Tarea" } as const;
 type ConResponsable = { perfiles?: { nombre: string } | null } | null;
@@ -131,7 +132,8 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
 
         <div className="flex min-w-0 flex-col gap-3">
           <div data-testid="por-revisar" className="rounded-2xl bg-bloque px-[18px] py-4">
-            <h2 className="mb-1.5 text-[17px]">Leídos por la IA</h2>
+            {/* La becaria no revisa: para ella es lo que espera a un abogado (B14). */}
+            <h2 className="mb-1.5 text-[17px]">{puedeEditar(usuario.rol) ? "Leídos por la IA" : "Pendientes de revisar por un abogado"}</h2>
             {porRevisar.length === 0 ? (
               <p className="py-1 text-sm text-muted-foreground">Nada pendiente de revisar.</p>
             ) : (
@@ -147,9 +149,11 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
                   ))}
                 </ul>
                 {porRevisar.length > 4 && <p className="pt-1 text-[12.5px] text-muted-foreground">Y {porRevisar.length - 4} más.</p>}
-                <Button asChild size="sm" className="mt-2.5">
-                  <Link href={`/documentos/${porRevisar[0].id}`}>Revisar el primero</Link>
-                </Button>
+                {puedeEditar(usuario.rol) && (
+                  <Button asChild size="sm" className="mt-2.5">
+                    <Link href={`/documentos/${porRevisar[0].id}`}>Revisar el primero</Link>
+                  </Button>
+                )}
               </>
             )}
           </div>

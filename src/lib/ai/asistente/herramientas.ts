@@ -217,3 +217,12 @@ export const HERRAMIENTAS: ReadonlyArray<Herramienta> = [
     },
   }),
 ];
+
+/**
+ * Las herramientas que se ofrecen según el rol (B14): la becaria no puede crear plazos ni cambiar la memoria
+ * (RLS), así que el asistente no se lo propone. La RLS sigue siendo la barrera; esto evita el callejón sin salida.
+ */
+const SOLO_LETRADOS = new Set(["proponer_plazo", "proponer_memoria"]);
+export function herramientasPara(rol: string): ReadonlyArray<Herramienta> {
+  return rol === "becario" ? HERRAMIENTAS.filter((h) => !SOLO_LETRADOS.has(h.nombre)) : HERRAMIENTAS;
+}
