@@ -27,8 +27,10 @@ test("ficha_muestra_partes_documentos_bitacora", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Despido disciplinario/ })).toBeVisible();
   await expect(page.getByText("Juzgado de lo Social nº 1 de Sevilla")).toBeVisible();
 
-  await page.getByRole("tab", { name: "Partes" }).click();
+  // Capa 6: partes y memoria viven en «Resumen», la pestaña inicial.
+  await expect(page.getByTestId("proximo-plazo")).toBeVisible();
   await expect(page.getByText("Hostelería Giralda Grupo, S.A.")).toBeVisible();
+  await expect(page.getByRole("tabpanel")).toContainText("improcedencia");
   await page.getByRole("tab", { name: "Documentos" }).click();
   await expect(page.getByRole("link", { name: "Carta de despido disciplinario.pdf" })).toBeVisible();
   await page.getByRole("tab", { name: "Bitácora" }).click();
@@ -37,8 +39,7 @@ test("ficha_muestra_partes_documentos_bitacora", async ({ page }) => {
   await expect(page.getByRole("tabpanel")).toContainText("Papeleta de conciliación (despido)");
   await page.getByRole("tab", { name: "Tareas" }).click();
   await expect(page.getByRole("tabpanel")).toContainText("Añadir tarea");
-  await page.getByRole("tab", { name: "Memoria" }).click();
-  await expect(page.getByRole("tabpanel")).toContainText("improcedencia");
+  await expect(page.getByRole("tab")).toHaveCount(4);
 });
 
 test("crear_expediente_asigna_numero", async ({ page }) => {

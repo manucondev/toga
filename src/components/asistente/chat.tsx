@@ -8,9 +8,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
-export function Chat({ conversacionId, expedienteId }: { conversacionId: string | null; expedienteId: string | null }) {
+export function Chat({ conversacionId, expedienteId, inicial = "" }: { conversacionId: string | null; expedienteId: string | null; inicial?: string }) {
   const router = useRouter();
-  const [texto, setTexto] = useState("");
+  const [texto, setTexto] = useState(inicial);
   const [aviso, setAviso] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
 

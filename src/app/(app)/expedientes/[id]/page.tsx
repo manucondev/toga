@@ -1,23 +1,34 @@
+import { MessageSquareText, Pencil } from "lucide-react";
 import Link from "next/link";
-import { EtiquetaLectura } from "@/components/lectura/etiqueta-lectura";
 import { FormularioAnotacion } from "@/components/bitacora/formulario-anotacion";
 import { LineaTiempo } from "@/components/bitacora/linea-tiempo";
-import { FormularioParte } from "./formulario-parte";
+import { EtiquetaLectura } from "@/components/lectura/etiqueta-lectura";
 import { FormularioPlazo } from "@/components/plazos/formulario-plazo";
 import { ListaPlazos } from "@/components/plazos/lista-plazos";
-import { FormularioTarea, ListaTareas } from "@/components/tareas/tareas";
-import { festivosDelDespacho, personasDelDespacho, plazosDeExpediente, tareasDeExpediente } from "@/lib/datos/agenda";
-import type { Jurisdiccion } from "@/lib/plazos/calcular";
 import { SubirDocumento } from "@/components/subir-documento";
+import { FormularioTarea, ListaTareas } from "@/components/tareas/tareas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { hoyMadrid } from "@/lib/agenda/fechas";
+import { festivosDelDespacho, personasDelDespacho, plazosDeExpediente, tareasDeExpediente } from "@/lib/datos/agenda";
 import { obtenerFichaExpediente } from "@/lib/datos/expedientes";
-import { TIPOS_ESCRITO } from "@/lib/escritos/plantillas";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
+import { TIPOS_ESCRITO } from "@/lib/escritos/plantillas";
+import { urgencia } from "@/lib/hoy/agrupar";
+import type { Jurisdiccion } from "@/lib/plazos/calcular";
+import { fechaLegible } from "@/lib/plazos/calcular";
+import { cn } from "@/lib/utils";
 import { ESTADOS_EXPEDIENTE, JURISDICCIONES, ROLES_PARTE, fechaCorta, puedeEditar } from "@/lib/vocabulario";
+import { FormularioParte } from "./formulario-parte";
+import { MenuEscritos } from "./menu-escritos";
 
+const PIDE_MEMORIA = "Actualiza la memoria de este expediente con lo último de la bitácora y los documentos.";
+
+/**
+ * Ficha del expediente (capa 6): cabecera con lo esencial y el próximo plazo, y cuatro pestañas (Resumen,
+ * Documentos, Plazos y tareas, Bitácora). Los escritos son un menú y la memoria se actualiza con el asistente.
+ */
 export default async function FichaExpediente({ params }: PageProps<"/expedientes/[id]">) {
   const { id } = await params;
   const [{ expediente: e, partes, documentos, actuaciones, cambios, nombres }, usuario, plazos, tareas, festivos, personas] = await Promise.all([
@@ -30,161 +41,206 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
   ]);
   const cliente = e.clientes as unknown as { id: string; nombre: string } | null;
   const responsable = e.perfiles as unknown as { nombre: string } | null;
+  const editor = puedeEditar(usuario.rol);
+  const hoy = hoyMadrid();
+  const pendientes = plazos.filter((p) => p.estado !== "cumplido");
+  const proximo = pendientes[0] ?? null;
+  const urgenciaProximo = proximo ? urgencia(proximo.vencimiento, hoy) : null;
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{e.numero} · {e.titulo}</h1>
-          <p className="text-sm text-muted-foreground">
-            Cliente: {cliente ? <Link href={`/clientes/${cliente.id}`} className="underline">{cliente.nombre}</Link> : "—"}
-          </p>
-          <div className="flex gap-2">
-            <Badge variant="secondary">{ESTADOS_EXPEDIENTE[e.estado as keyof typeof ESTADOS_EXPEDIENTE]}</Badge>
-            {e.confidencial && <Badge variant="outline">Confidencial</Badge>}
+      <header className="flex flex-col gap-5 border-b pb-6">
+        <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <h1 className="text-3xl leading-tight">
+              <span className="cifras align-middle font-mono text-base text-lapiz">{e.numero}</span>
+              <span className="text-lapiz"> · </span>
+              {e.titulo}
+            </h1>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="secondary">{ESTADOS_EXPEDIENTE[e.estado as keyof typeof ESTADOS_EXPEDIENTE]}</Badge>
+              {e.confidencial && <Badge variant="outline" className="border-burdeos text-burdeos">Confidencial</Badge>}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href={`/asistente?expediente=${e.id}`}>
+                <MessageSquareText aria-hidden />
+                Preguntar al asistente
+              </Link>
+            </Button>
+            {editor && <MenuEscritos expedienteId={e.id} tipos={TIPOS_ESCRITO} />}
+            {editor && (
+              <Button asChild variant="outline">
+                <Link href={`/expedientes/${e.id}/editar`}>
+                  <Pencil aria-hidden />
+                  Editar
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
-        <div className="ml-auto flex gap-2">
-          <Button asChild variant="outline">
-            <Link href={`/asistente?expediente=${e.id}`}>Preguntar al asistente</Link>
-          </Button>
-          {puedeEditar(usuario.rol) && (
-            <Button asChild variant="outline">
-              <Link href={`/expedientes/${e.id}/editar`}>Editar</Link>
-            </Button>
-          )}
-        </div>
-      </div>
 
-      <Tabs defaultValue="datos">
+        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_1fr_minmax(15rem,1.2fr)]">
+          <Dato etiqueta="Cliente">
+            {cliente ? <Link href={`/clientes/${cliente.id}`} className="underline decoration-linea underline-offset-4 hover:decoration-foreground">{cliente.nombre}</Link> : "Sin cliente"}
+          </Dato>
+          <Dato etiqueta="Órgano judicial">{e.organo_judicial || "Sin indicar"}</Dato>
+          <Dato etiqueta="Nº de autos"><span className="cifras">{e.numero_autos || "Sin indicar"}</span></Dato>
+          <div
+            data-testid="proximo-plazo"
+            className={cn(
+              "rounded-md border px-3 py-2",
+              urgenciaProximo === "vencido" && "border-burdeos bg-burdeos-suave",
+              urgenciaProximo === "hoy" && "border-burdeos",
+              urgenciaProximo === "semana" && "border-ambar/60 bg-ambar-suave",
+            )}
+          >
+            <dt className="text-xs text-lapiz">Próximo plazo</dt>
+            <dd>
+              {proximo ? (
+                <>
+                  <span className={cn("font-medium", (urgenciaProximo === "vencido" || urgenciaProximo === "hoy") && "text-burdeos", urgenciaProximo === "semana" && "text-ambar")}>
+                    {urgenciaProximo === "vencido" ? "Vencido el " : urgenciaProximo === "hoy" ? "Vence hoy, " : "Vence el "}
+                    {fechaLegible(proximo.vencimiento)}
+                  </span>
+                  <span className="block truncate text-lapiz">{proximo.descripcion}</span>
+                </>
+              ) : (
+                <span className="text-lapiz">Ninguno pendiente</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </header>
+
+      <Tabs defaultValue="resumen">
         <TabsList className="flex-wrap">
-          <TabsTrigger value="datos">Datos</TabsTrigger>
-          <TabsTrigger value="partes">Partes</TabsTrigger>
-          <TabsTrigger value="documentos">Documentos</TabsTrigger>
-          <TabsTrigger value="escritos">Escritos</TabsTrigger>
+          <TabsTrigger value="resumen">Resumen</TabsTrigger>
+          <TabsTrigger value="documentos">Documentos <Cuenta n={documentos.length} /></TabsTrigger>
+          <TabsTrigger value="plazos">Plazos y tareas <Cuenta n={pendientes.length + tareas.filter((t) => t.estado !== "hecha").length} /></TabsTrigger>
           <TabsTrigger value="bitacora">Bitácora</TabsTrigger>
-          <TabsTrigger value="plazos">Plazos</TabsTrigger>
-          <TabsTrigger value="tareas">Tareas</TabsTrigger>
-          <TabsTrigger value="memoria">Memoria</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="datos">
-          <Card>
-            <CardContent className="grid gap-3 pt-6 text-sm sm:grid-cols-2">
-              <Dato etiqueta="Materia" valor={e.materia} />
-              <Dato etiqueta="Jurisdicción" valor={JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]} />
-              <Dato etiqueta="Órgano judicial" valor={e.organo_judicial} />
-              <Dato etiqueta="Nº de autos" valor={e.numero_autos} />
-              <Dato etiqueta="Responsable" valor={responsable?.nombre ?? "Sin asignar"} />
-              <Dato etiqueta="Abierto el" valor={fechaCorta(e.created_at)} />
-            </CardContent>
-          </Card>
+        <TabsContent value="resumen" className="flex flex-col gap-8 pt-4">
+          <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+            <Bloque titulo="Últimas actuaciones">
+              <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} limite={5} />
+            </Bloque>
+            <Bloque titulo="Plazos pendientes">
+              <ListaPlazos plazos={pendientes.slice(0, 4)} puedeEditar={editor} />
+            </Bloque>
+          </div>
+
+          <Bloque
+            titulo="Memoria"
+            accion={
+              <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-sm text-lapiz underline decoration-linea underline-offset-4 hover:text-foreground">
+                Actualizar con el asistente
+              </Link>
+            }
+          >
+            {e.memoria ? (
+              <p className="max-w-[70ch] text-sm whitespace-pre-line">{e.memoria}</p>
+            ) : (
+              <p className="text-sm text-lapiz">Sin memoria todavía. El asistente puede proponer una; solo se guarda si la confirmas.</p>
+            )}
+          </Bloque>
+
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+            <Bloque titulo="Datos">
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <Dato etiqueta="Materia">{e.materia || "Sin indicar"}</Dato>
+                <Dato etiqueta="Jurisdicción">{JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]}</Dato>
+                <Dato etiqueta="Responsable">{responsable?.nombre ?? "Sin asignar"}</Dato>
+                <Dato etiqueta="Abierto el">{fechaCorta(e.created_at)}</Dato>
+              </dl>
+            </Bloque>
+            <Bloque titulo="Partes">
+              <div className="flex flex-col gap-4">
+                {partes.length === 0 ? (
+                  <p className="text-sm text-lapiz">No hay partes registradas.</p>
+                ) : (
+                  <ul className="divide-y border-y text-sm">
+                    {partes.map((p) => (
+                      <li key={p.id} className="flex flex-wrap items-baseline gap-x-3 py-2">
+                        <span className="font-medium">{p.nombre}</span>
+                        <span className="text-lapiz">{ROLES_PARTE[p.rol as keyof typeof ROLES_PARTE]}</span>
+                        {p.documento_identidad && <span className="cifras ml-auto font-mono text-xs text-lapiz">{p.documento_identidad}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {editor && <FormularioParte expedienteId={e.id} />}
+              </div>
+            </Bloque>
+          </div>
         </TabsContent>
 
-        <TabsContent value="partes" className="flex flex-col gap-4">
-          {puedeEditar(usuario.rol) && <FormularioParte expedienteId={e.id} />}
-          <Card>
-            <CardContent className="pt-6">
-              {partes.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No hay partes registradas.</p>
-              ) : (
-                <ul className="divide-y text-sm">
-                  {partes.map((p) => (
-                    <li key={p.id} className="flex flex-wrap gap-2 py-2">
-                      <span className="font-medium">{p.nombre}</span>
-                      <span className="text-muted-foreground">{ROLES_PARTE[p.rol as keyof typeof ROLES_PARTE]}</span>
-                      {p.documento_identidad && <span className="ml-auto text-muted-foreground">{p.documento_identidad}</span>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+        <TabsContent value="documentos" className="flex flex-col gap-4 pt-4">
+          {editor && cliente && <SubirDocumento clienteId={cliente.id} expedienteId={e.id} />}
+          {documentos.length === 0 ? (
+            <p className="text-sm text-lapiz">No hay documentos en este expediente.</p>
+          ) : (
+            <ul className="divide-y rounded-md border bg-card text-sm">
+              {documentos.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5">
+                  <Link href={`/documentos/${d.id}`} className="font-medium hover:underline">{d.nombre}</Link>
+                  <EtiquetaLectura estado={d.estado_lectura} />
+                  <span className="cifras ml-auto text-lapiz">{fechaCorta(d.created_at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </TabsContent>
 
-        <TabsContent value="documentos" className="flex flex-col gap-4">
-          {puedeEditar(usuario.rol) && cliente && <SubirDocumento clienteId={cliente.id} expedienteId={e.id} />}
-          <Card>
-            <CardContent className="pt-6">
-              {documentos.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No hay documentos en este expediente.</p>
-              ) : (
-                <ul className="divide-y text-sm">
-                  {documentos.map((d) => (
-                    <li key={d.id} className="flex flex-wrap gap-2 py-2">
-                      <Link href={`/documentos/${d.id}`} className="font-medium hover:underline">{d.nombre}</Link>
-                      <EtiquetaLectura estado={d.estado_lectura} />
-                      <span className="ml-auto text-muted-foreground">{fechaCorta(d.created_at)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="escritos">
-          <Card>
-            <CardContent className="flex flex-col gap-3 pt-6 text-sm">
-              <p className="text-muted-foreground">
-                Borradores en Word con los datos de este expediente. Lo que falta sale entre corchetes y resaltado para que lo completes.
-              </p>
-              <ul className="flex flex-wrap gap-2">
-                {Object.entries(TIPOS_ESCRITO).map(([tipo, nombre]) => (
-                  <li key={tipo}>
-                    <Button asChild variant="outline">
-                      <a href={`/expedientes/${e.id}/escritos/${tipo}`} download>{nombre} (.docx)</a>
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="bitacora" className="flex flex-col gap-4">
-          <FormularioAnotacion expedienteId={e.id} />
-          <Card>
-            <CardContent className="pt-6">
-              <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} />
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="plazos" className="flex flex-col gap-4">
-          {puedeEditar(usuario.rol) && <FormularioPlazo expedienteId={e.id} jurisdiccion={e.jurisdiccion as Jurisdiccion} festivos={festivos} />}
-          <Card>
-            <CardContent className="pt-6">
-              <ListaPlazos plazos={plazos} puedeEditar={puedeEditar(usuario.rol)} />
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="tareas" className="flex flex-col gap-4">
-          <FormularioTarea expedienteId={e.id} personas={personas} usuarioId={usuario.id} />
-          <Card>
-            <CardContent className="pt-6">
+        <TabsContent value="plazos" className="grid gap-8 pt-4 lg:grid-cols-2">
+          <Bloque titulo="Plazos">
+            <div className="flex flex-col gap-4">
+              {editor && <FormularioPlazo expedienteId={e.id} jurisdiccion={e.jurisdiccion as Jurisdiccion} festivos={festivos} />}
+              <ListaPlazos plazos={plazos} puedeEditar={editor} />
+            </div>
+          </Bloque>
+          <Bloque titulo="Tareas">
+            <div className="flex flex-col gap-4">
+              <FormularioTarea expedienteId={e.id} personas={personas} usuarioId={usuario.id} />
               <ListaTareas tareas={tareas} />
-            </CardContent>
-          </Card>
+            </div>
+          </Bloque>
         </TabsContent>
-        <TabsContent value="memoria">
-          <Card>
-            <CardContent className="flex flex-col gap-2 pt-6 text-sm">
-              {e.memoria ? <p className="whitespace-pre-line">{e.memoria}</p> : <p className="text-muted-foreground">Sin memoria todavía.</p>}
-              <p className="text-xs text-muted-foreground">El asistente puede proponerte una memoria nueva; solo se guarda si la confirmas.</p>
-            </CardContent>
-          </Card>
+
+        <TabsContent value="bitacora" className="flex flex-col gap-4 pt-4">
+          <FormularioAnotacion expedienteId={e.id} />
+          <div className="rounded-md border bg-card px-4">
+            <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} />
+          </div>
         </TabsContent>
       </Tabs>
     </section>
   );
 }
 
-function Dato({ etiqueta, valor }: { etiqueta: string; valor: string | null }) {
+function Cuenta({ n }: { n: number }) {
+  return n > 0 ? <span className="cifras ml-1 text-xs text-lapiz">{n}</span> : null;
+}
+
+function Bloque({ titulo, accion, children }: { titulo: string; accion?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div>
-      <p className="text-muted-foreground">{etiqueta}</p>
-      <p>{valor || "—"}</p>
+    <section className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-xl">{titulo}</h2>
+        {accion}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-lapiz">{etiqueta}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { entrarComo } from "./ayudas";
 async function abrirExpediente(page: Page, titulo: string) {
   await page.goto("/expedientes");
   await page.getByRole("link", { name: new RegExp(`· ${titulo}$`) }).click();
-  await page.getByRole("tab", { name: "Partes" }).click();
+  await page.getByRole("tab", { name: "Resumen" }).click();
 }
 
 async function proponerParte(page: Page, nombre: string, documento: string) {

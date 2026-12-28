@@ -10,7 +10,7 @@ const fechaHora = (iso: string) =>
   new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" }).format(new Date(iso));
 
 /** Bitácora: anotaciones y cambios relevantes, del más reciente al más antiguo (CA-1.15). */
-export function LineaTiempo({ actuaciones, cambios, nombres }: { actuaciones: Actuacion[]; cambios: Registro[]; nombres: Record<string, string> }) {
+export function LineaTiempo({ actuaciones, cambios, nombres, limite }: { actuaciones: Actuacion[]; cambios: Registro[]; nombres: Record<string, string>; limite?: number }) {
   const entradas: Entrada[] = [
     ...actuaciones.map((a) => ({
       id: `a-${a.id}`,
@@ -24,7 +24,9 @@ export function LineaTiempo({ actuaciones, cambios, nombres }: { actuaciones: Ac
       const texto = formatearCambio(c, nombres);
       return texto ? [{ id: `c-${c.id}`, fecha: c.created_at, etiqueta: "Cambio", autor: null, texto, esCambio: true }] : [];
     }),
-  ].sort((x, y) => y.fecha.localeCompare(x.fecha));
+  ]
+    .sort((x, y) => y.fecha.localeCompare(x.fecha))
+    .slice(0, limite);
 
   if (entradas.length === 0) return <p className="text-sm text-muted-foreground">La bitácora está vacía.</p>;
   return (
