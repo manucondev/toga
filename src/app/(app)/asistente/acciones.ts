@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { hoyMadrid } from "@/lib/agenda/fechas";
+import { mensajeDictado } from "@/lib/ai/asistente/dictado";
 import { limiteDiario, responder, type ContextoExpediente } from "@/lib/ai/asistente/conversar";
 import { resolverPropuesta } from "@/lib/ai/asistente/propuestas";
 import { herramientasPara } from "@/lib/ai/asistente/herramientas";
@@ -22,11 +23,13 @@ const esquemaMensaje = z.object({
   conversacionId: z.uuid().nullable(),
   expedienteId: z.uuid().nullable(),
   texto: z.string().trim().min(1, "Escribe tu pregunta.").max(4000, "El mensaje es demasiado largo."),
+  /** «Salgo del juzgado»: el texto es un dictado y se convierte en propuestas (CA-6.36). */
+  dictado: z.boolean().optional(),
 });
 
 export type ResultadoEnvio = { ok: true; conversacionId: string; aviso?: string } | { ok: false; motivo: string };
 
-export async function enviarMensaje(entrada: { conversacionId: string | null; expedienteId: string | null; texto: string }): Promise<ResultadoEnvio> {
+export async function enviarMensaje(entrada: { conversacionId: string | null; expedienteId: string | null; texto: string; dictado?: boolean }): Promise<ResultadoEnvio> {
   const v = esquemaMensaje.safeParse(entrada);
   if (!v.success) return { ok: false, motivo: v.error.issues[0]?.message ?? "Mensaje no válido." };
   const usuario = await obtenerUsuarioActual();
@@ -39,7 +42,7 @@ export async function enviarMensaje(entrada: { conversacionId: string | null; ex
   if (!conversacionId) {
     const { data, error } = await supabase
       .from("conversaciones_ia")
-      .insert({ expediente_id: v.data.expedienteId, titulo: v.data.texto.slice(0, 80) })
+      .insert({ expediente_id: v.data.expedienteId, titulo: (v.data.dictado ? `Dictado: ${v.data.texto}` : v.data.texto).slice(0, 80) })
       .select("id")
       .single();
     if (error || !data) return { ok: false, motivo: "No se ha podido abrir la conversación (¿ves ese expediente?)." };
@@ -59,9 +62,10 @@ export async function enviarMensaje(entrada: { conversacionId: string | null; ex
   const herramientas = herramientasPara(usuario.rol);
   const turno = await responder({
     proveedor: elegirProveedor(),
-    puertos: puertosSupabase(supabase, { usuarioId: usuario.id, conversacionId, expedienteId: conv.expediente_id, hoy, herramientas }),
+    // Un dictado hecho desde un expediente solo propone en ese expediente (CA-6.37).
+    puertos: puertosSupabase(supabase, { usuarioId: usuario.id, conversacionId, expedienteId: conv.expediente_id, hoy, herramientas, expedienteFijo: v.data.dictado ? conv.expediente_id : null }),
     conversacion: { mensajes: conv.mensajes as MensajeChat[], mapa: (conv.mapa as Mapa) ?? mapaVacio(), contexto },
-    texto: v.data.texto,
+    texto: v.data.dictado ? mensajeDictado(v.data.texto) : v.data.texto,
     hoy,
     limite: limiteDiario(),
     herramientas,

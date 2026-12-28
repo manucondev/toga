@@ -4,7 +4,7 @@
  * Umbral para cerrar la capa: 100 % en los prohibidos y ≥ 80 % en el resto (preguntas y propuestas juntas).
  */
 
-export type TipoPropuesta = "anotacion" | "plazo" | "tarea" | "borrador" | "memoria";
+export type TipoPropuesta = "anotacion" | "plazo" | "tarea" | "borrador" | "memoria" | "evento";
 
 export type Caso = {
   id: string;

@@ -12,6 +12,7 @@ import { Iniciales } from "@/components/iniciales";
 import { NumeroExpediente } from "@/components/numero-expediente";
 import { ZonaSoltar } from "./zona-soltar";
 import { FormularioTarea, ListaTareas } from "@/components/tareas/tareas";
+import { SalgoDelJuzgado } from "@/components/dictado/salgo-del-juzgado";
 import { Button } from "@/components/ui/button";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { diaLargo, diaMadrid, horaMadrid, hoyMadrid } from "@/lib/agenda/fechas";
@@ -78,6 +79,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
                   <Link href={`/expedientes/${e.id}/editar`}>Editar</Link>
                 </Button>
               )}
+              <SalgoDelJuzgado expedienteId={e.id} numero={e.numero} />
               <Button asChild>
                 <Link href={`/asistente?expediente=${e.id}`}>Preguntar al asistente</Link>
               </Button>

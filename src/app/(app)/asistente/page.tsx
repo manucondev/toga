@@ -4,6 +4,7 @@ import { TarjetaPropuesta } from "@/components/asistente/tarjeta-propuesta";
 import { TextoConEnlaces } from "@/components/asistente/texto-con-enlaces";
 import { Hilo } from "@/components/asistente/hilo";
 import { HistorialLateral, HistorialMovil } from "@/components/asistente/historial";
+import { leerDictado } from "@/lib/ai/asistente/dictado";
 import { historial } from "@/lib/ai/asistente/historial";
 import { vencimientoPropuesto, type ContextoPropuesta } from "@/lib/ai/asistente/texto-propuesta";
 import { festivosDelDespacho } from "@/lib/datos/agenda";
@@ -13,6 +14,7 @@ import { vistaConversacion } from "@/lib/ai/asistente/vista";
 import type { MensajeChat } from "@/lib/ai/proveedor";
 import { mapaVacio, restaurar, type Mapa } from "@/lib/ai/seudonimizar";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { Mic } from "lucide-react";
 
 /** Una respuesta puede encadenar varias llamadas al modelo: más margen que el de por defecto. */
 export const maxDuration = 120;
@@ -118,7 +120,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
                   }
                   data-testid={`mensaje-${e.tipo}`}
                 >
-                  {e.tipo === "asistente" ? <TextoConEnlaces texto={e.texto} /> : <p className="whitespace-pre-line">{e.texto}</p>}
+                  {e.tipo === "asistente" ? <TextoConEnlaces texto={e.texto} /> : <MensajeUsuario texto={e.texto} />}
                 </div>
               ),
             )}
@@ -146,5 +148,20 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
         </div>
       </div>
     </section>
+  );
+}
+
+/** Un dictado («Salgo del juzgado») se pinta sin el prefijo que lleva para el modelo y con su etiqueta. */
+function MensajeUsuario({ texto }: { texto: string }) {
+  const d = leerDictado(texto);
+  return (
+    <>
+      {d.dictado && (
+        <span className="mb-1 flex items-center gap-1 text-[12px] font-medium text-muted-foreground" data-testid="etiqueta-dictado">
+          <Mic className="size-3.5" aria-hidden /> Dictado al salir del juzgado
+        </span>
+      )}
+      <p className="whitespace-pre-line">{d.texto}</p>
+    </>
   );
 }

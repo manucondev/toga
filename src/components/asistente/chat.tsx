@@ -4,6 +4,8 @@ import { ArrowUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { enviarMensaje } from "@/app/(app)/asistente/acciones";
+import { AvisoVoz, BotonMicro, TranscripcionEnVivo } from "@/components/dictado/microfono";
+import { useDictado } from "@/components/dictado/use-dictado";
 import { TextoEsperando } from "@/components/texto-esperando";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
@@ -22,17 +24,25 @@ export function Chat({
   const [enviado, setEnviado] = useState("");
   const [aviso, setAviso] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
+  // Lo dictado con el micro va como dictado: el asistente lo convierte en propuestas (Salgo del juzgado).
+  const [dictado, setDictado] = useState(false);
+  const voz = useDictado((trozo) => {
+    setDictado(true);
+    setTexto((t) => (t.trim() ? `${t.trimEnd()} ${trozo}` : trozo));
+  });
 
   const enviar = () =>
     iniciar(async () => {
       setAviso(null);
+      voz.parar();
       setEnviado(texto);
-      const r = await enviarMensaje({ conversacionId, expedienteId, texto });
+      const r = await enviarMensaje({ conversacionId, expedienteId, texto, dictado });
       if (!r.ok) {
         setAviso(r.motivo);
         return;
       }
       setTexto("");
+      setDictado(false);
       if (r.aviso) setAviso(r.aviso);
       if (r.conversacionId !== conversacionId) router.push(`/asistente?c=${r.conversacionId}`);
       else router.refresh();
@@ -65,6 +75,19 @@ export function Chat({
           <AlertDescription>{aviso}</AlertDescription>
         </Alert>
       )}
+      {voz.error && <p role="alert" className="t-aviso text-sm text-muted-foreground">{voz.error}</p>}
+      {(voz.grabando || dictado) && !enviando && (
+        <div className="t-aparece flex flex-col gap-1.5 px-1" data-testid="dictado-en-curso">
+          <TranscripcionEnVivo texto={voz.provisional} />
+          {dictado && (
+            <p className="text-[13px] text-muted-foreground">
+              Se enviará como dictado: el asistente lo convierte en propuestas que tú confirmas.{" "}
+              <button type="button" className="font-medium text-naranja hover:underline" onClick={() => setDictado(false)}>Enviar como pregunta</button>
+            </p>
+          )}
+          <AvisoVoz local={voz.local} />
+        </div>
+      )}
       <form
         className="flex items-end gap-2 rounded-[26px] bg-bloque p-2 pl-5 ring-1 ring-transparent transition-shadow duration-200 focus-within:ring-input"
         onSubmit={(e) => {
@@ -88,6 +111,7 @@ export function Chat({
           }}
           className="field-sizing-content max-h-48 min-h-6 flex-1 resize-none self-center bg-transparent py-1.5 text-[15px] outline-none placeholder:text-tercera disabled:opacity-60"
         />
+        {voz.soportado && <BotonMicro grabando={voz.grabando} disabled={enviando} onClick={voz.grabando ? voz.parar : voz.empezar} />}
         <button
           type="submit"
           aria-label="Enviar"

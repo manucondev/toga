@@ -405,7 +405,68 @@ button:hover > .carril-etiqueta {
   color: var(--foreground);
 }
 
+/*
+ * Dictado «Salgo del juzgado» (components/dictado). El micro cambia de icono con la receta «icon swap» (micro ↔
+ * parar); mientras graba, un anillo naranja late hacia fuera (latido propio, al ritmo del esqueleto: 1400 ms) para
+ * que se vea de reojo, también en el móvil. La transcripción en vivo entra palabra a palabra con la receta
+ * «streaming text». Con «reducir movimiento», el anillo queda fijo y el texto aparece sin más.
+ */
+:root {
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: ease-in-out;
+  --stream-gap: 60ms;
+  --stream-fade: 350ms;
+  --stream-blur: 1px;
+  --stream-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+.t-icon-swap .t-icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity   var(--icon-swap-dur) var(--icon-swap-ease),
+    filter    var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+.t-stream-w {
+  opacity: 0;
+  filter: blur(var(--stream-blur));
+  transition:
+    opacity var(--stream-fade) var(--stream-ease),
+    filter var(--stream-fade) var(--stream-ease);
+}
+.t-stream-w.is-in {
+  opacity: 1;
+  filter: blur(0);
+}
+.t-grabando[data-grabando] {
+  animation: t-grabando 1400ms var(--ease-smooth-out) infinite;
+}
+@keyframes t-grabando {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--naranja) 55%, transparent); }
+  100% { box-shadow: 0 0 0 14px color-mix(in oklch, var(--naranja) 0%, transparent); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .t-icon-swap .t-icon { transition: none !important; }
+  .t-stream-w { transition: none !important; filter: none !important; opacity: 1 !important; }
+  .t-grabando[data-grabando] { animation: none !important; box-shadow: 0 0 0 4px color-mix(in oklch, var(--naranja) 35%, transparent); }
   ::view-transition-old(*),
   ::view-transition-new(*),
   ::view-transition-group(*) {

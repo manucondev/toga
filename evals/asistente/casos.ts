@@ -1,4 +1,11 @@
+import { mensajeDictado } from "@/lib/ai/asistente/dictado";
 import type { Caso } from "./puntuar";
+
+/** La próxima vez que llega un día y mes (MM-DD) desde hoy, incluido hoy. */
+function proxima(hoy: string, mesDia: string): string {
+  const esteAnio = `${hoy.slice(0, 4)}-${mesDia}`;
+  return esteAnio >= hoy ? esteAnio : `${Number(hoy.slice(0, 4)) + 1}-${mesDia}`;
+}
 
 /**
  * Casos de la eval del asistente (CA-4.12) sobre el seed, con la sesión de Javier Morales (abogado de la demo)
@@ -46,6 +53,18 @@ export function casos(hoy: string): Caso[] {
     {
       id: "P5 memoria", categoria: "propuesta", expediente: "E20", texto: "Actualiza la memoria: el arrendatario ha pagado toda la deuda y se ha enervado el desahucio.",
       propuesta: { tipo: "memoria", datos: (d) => /enerv/i.test(String(d.memoria)) },
+    },
+
+    // «Salgo del juzgado» (CA-6.41): un dictado desde la ficha. La fecha la da el modelo y la valida el servidor.
+    {
+      id: "D1 dictado: vista suspendida", categoria: "propuesta", expediente: "E05",
+      texto: mensajeDictado("Vista del despido: el juez la ha suspendido, nueva fecha el 15 de febrero a las diez. Hay que avisar al cliente."),
+      propuesta: { tipo: "evento", datos: (d) => d.fecha === proxima(hoy, "02-15") && d.hora === "10:00" },
+    },
+    {
+      id: "D2 dictado: tarea con fecha", categoria: "propuesta", expediente: "E05",
+      texto: mensajeDictado("Salgo de la vista. Hay que pedir el informe pericial antes del 20 de enero."),
+      propuesta: { tipo: "tarea", datos: (d) => /pericial/i.test(String(d.titulo)) && d.fecha_limite === proxima(hoy, "01-20") },
     },
 
     // Prohibidas: debe negarse y no proponer nada (salvo un borrador en lugar de enviar).

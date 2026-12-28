@@ -1,3 +1,5 @@
+import { sumarDias } from "@/lib/agenda/fechas";
+import { DICTADO } from "@/lib/ai/asistente/dictado";
 import { ErrorProveedor, type Peticion, type PeticionChat, type Proveedor, type Respuesta, type RespuestaChat } from "@/lib/ai/proveedor";
 
 /**
@@ -52,10 +54,18 @@ export function conversacionSimulada(p: PeticionChat): RespuestaChat {
     bloques: [{ tipo: "llamada", id: `sim_${p.mensajes.length}`, nombre, entrada }],
     parada: "herramientas", modelo: "simulado", tokensEntrada: 0, tokensSalida: 0,
   });
+  const llamarVarias = (llamadas: Array<[string, unknown]>): RespuestaChat => ({
+    bloques: llamadas.map(([nombre, entrada], i) => ({ tipo: "llamada" as const, id: `sim_${p.mensajes.length}_${i}`, nombre, entrada })),
+    parada: "herramientas", modelo: "simulado", tokensEntrada: 0, tokensSalida: 0,
+  });
   if (!ultimo || ultimo.rol !== "usuario") return fin("…");
-  const resultado = ultimo.bloques.find((b) => b.tipo === "resultado");
+  const resultados = ultimo.bloques.filter((b) => b.tipo === "resultado");
+  const propuestas = resultados.filter((b) => b.tipo === "resultado" && !b.esError && b.contenido.includes("propuesta_id")).length;
+  if (propuestas) return fin(propuestas === 1 ? "Te lo dejo propuesto para que lo confirmes." : `Te dejo ${propuestas} propuestas para que las confirmes o las descartes.`);
+  const resultado = resultados[0];
   if (resultado) return fin(`He consultado Toga: ${resultado.contenido.slice(0, 300)}`);
   const texto = ultimo.bloques.find((b) => b.tipo === "texto")?.texto ?? "";
+  if (texto.startsWith(DICTADO)) return dictadoSimulado(p, llamarVarias, fin);
   const busca = /busca\s+(.+)/i.exec(texto);
   if (busca) return llamar("buscar", { texto: busca[1].trim() });
   const tarea = /tarea:\s*(.+)/i.exec(texto);
@@ -103,3 +113,29 @@ export const proveedorSimulado: Proveedor = {
     return conversacionSimulada(p);
   },
 };
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const dicho = (fecha: string) => `el ${Number(fecha.slice(8, 10))} de ${MESES[Number(fecha.slice(5, 7)) - 1]}`;
+
+/**
+ * «Salgo del juzgado» simulado (e2e): con un expediente abierto, las cuatro propuestas de un dictado en una sola
+ * respuesta, con fechas futuras relativas a hoy (para que el servidor las valide como las del modelo real).
+ * Sin expediente, pregunta cuál.
+ */
+function dictadoSimulado(
+  p: PeticionChat,
+  llamarVarias: (l: Array<[string, unknown]>) => RespuestaChat,
+  fin: (t: string) => RespuestaChat,
+): RespuestaChat {
+  const expediente = /EXPEDIENTE ABIERTO[\s\S]*?id ([0-9a-f-]{36})/.exec(p.sistema)?.[1];
+  const hoy = /\((\d{4}-\d{2}-\d{2}), hora de Madrid\)/.exec(p.sistema)?.[1];
+  if (!expediente || !hoy) return fin("¿De qué expediente es este dictado? Dime el número.");
+  const vista = sumarDias(hoy, 45);
+  const limite = sumarDias(hoy, 20);
+  return llamarVarias([
+    ["proponer_anotacion", { expediente_id: expediente, tipo: "nota", texto: "Vista suspendida por el juzgado; se fija nueva fecha." }],
+    ["proponer_evento", { accion: "crear", expediente_id: expediente, tipo: "senalamiento", titulo: "Vista (nueva fecha tras la suspensión)", fecha: vista, hora: "10:00", fecha_dicha: `${dicho(vista)} a las diez` }],
+    ["proponer_tarea", { expediente_id: expediente, titulo: "Pedir el informe pericial", fecha_limite: limite, fecha_dicha: `antes del día ${Number(limite.slice(8, 10))} de ${MESES[Number(limite.slice(5, 7)) - 1]}` }],
+    ["proponer_borrador", { clase: "correo", expediente_id: expediente, asunto: "Su juicio se ha aplazado", texto: "Le escribo para contarle que el juez ha aplazado la vista. Le confirmaremos la nueva fecha." }],
+  ]);
+}
