@@ -53,15 +53,16 @@ el 15 de febrero a las diez; hay que pedir el informe pericial y avisar al clien
 propuestas, cada una con **Confirmar** o **Descartar**: la anotación en la bitácora, el señalamiento movido en la
 agenda, las tareas con su fecha y un correo en lenguaje llano para el cliente. No se guarda nada hasta que confirma.
 
-- **Reutiliza el asistente**: el mismo flujo de propuestas, la seudonimización, el registro y los límites de IA.
-  Lo nuevo es la herramienta `proponer_evento` (crear o mover un señalamiento), con la RLS de eventos decidiendo
-  quién confirma: a la becaria no se le ofrece.
-- **Las fechas no se le creen al modelo**: da la fecha en ISO y las palabras que se dijeron, y el servidor
-  comprueba que cuadran en hora de Madrid; rechaza lo pasado y lo ambiguo
+- Va sobre el asistente: el mismo flujo de propuestas, la seudonimización, el registro y los límites de IA. Lo
+  único nuevo en el servidor es la herramienta `proponer_evento` (crear o mover un señalamiento), y la RLS de
+  eventos decide quién confirma, así que a la becaria no se le ofrece.
+- Al modelo no se le cree la fecha. Devuelve la fecha en ISO junto a las palabras que se dijeron, y el servidor
+  comprueba que cuadran en hora de Madrid; si es pasada o ambigua, la rechaza
   ([`fechas-dictado.ts`](src/lib/ai/asistente/fechas-dictado.ts), con sus tests).
-- **La voz la transcribe el navegador** (Web Speech API, `es-ES`): Safari y Chrome, también en el móvil; en
-  Safari hace falta Siri activado. El aviso junto al micro dice que Chrome puede enviar el audio a Google y Safari a
-  Apple; a Toga solo llega el texto, que se revisa antes de enviar. Sin soporte de voz, se escribe o se pega.
+- La voz la transcribe el navegador (Web Speech API, `es-ES`) en Safari y Chrome, también en el móvil; en Safari
+  hace falta tener Siri activado. Junto al micro se avisa de que Chrome puede enviar el audio a Google y Safari a
+  Apple. A Toga solo llega el texto, y el abogado lo revisa antes de enviarlo. Si el navegador no reconoce voz, se
+  escribe o se pega.
 - Criterios CA-6.36 a CA-6.41 en la [spec](docs/spec.md).
 
 **El SQL de la migración.** [`importacion_analizar`](supabase/migrations/20261229000018_importacion_mcp.sql)
@@ -149,10 +150,14 @@ En macOS y Linux añade `TOGA_PYTHON="uv run python"` a `.env.local` (en Windows
 
 ## Qué mejoraría con más tiempo
 
-- **Después de importar:** un cuadre entre origen y destino (filas → clientes creados y fusionados, expedientes
-  con su cliente) y migrar también los documentos.
-- **Integraciones:** LexNET, facturación con VeriFactu, firma electrónica, portal del cliente, Google Calendar y
-  Outlook, correo y WhatsApp por cliente, y webhooks (al confirmar un plazo) para flujos en n8n.
+- Un cuadre después de importar, entre origen y destino (filas → clientes creados y fusionados, expedientes con
+  su cliente), y migrar también los documentos.
+- Integración con el correo electrónico. Con el buzón del despacho conectado (Outlook o Gmail), los correos de
+  cada cliente se archivarían solos en su expediente y la IA leería los adjuntos igual que hoy lee los documentos
+  subidos. Los borradores del asistente y de «Salgo del juzgado» saldrían desde Toga al confirmarlos; ahora hay
+  que copiarlos a mano.
+- Más integraciones: LexNET, facturación con VeriFactu, firma electrónica, portal del cliente, Google Calendar y
+  Outlook, WhatsApp por cliente y webhooks (al confirmar un plazo) para flujos en n8n.
 - Editar y borrar plazos, tareas y anotaciones desde la ficha.
 - Papelera de 30 días, límite diario atómico, OAuth para el MCP y detección de nombres desconocidos (NER local)
   antes de enviar texto al modelo.
