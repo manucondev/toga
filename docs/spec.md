@@ -432,8 +432,8 @@ propuestas que confirma una a una. No viene de Despachator.
   y lo definitivo queda en el cuadro, que se puede corregir antes de enviar. Si el navegador no tiene
   reconocimiento de voz (Firefox de Android; Safari sin Siri activado), el micro no aparece y se escribe o se pega.
   Junto al micro se dice quién transcribe: el navegador, que puede enviar el audio a Google (Chrome) o a Apple
-  (Safari); si Chrome puede hacerlo en el dispositivo (`processLocally`), se le pide y se dice. A Toga solo llega
-  el texto. La cabecera `Permissions-Policy` permite el micrófono solo al propio origen (`microphone=(self)`).
+  (Safari). A Toga solo llega el texto. No se pide el reconocimiento en el dispositivo
+  (`SpeechRecognition.available()`, Chrome 139+): en el Chromium de los e2e tumbaba la pestaña. La cabecera `Permissions-Policy` permite el micrófono solo al propio origen (`microphone=(self)`).
 - **CA-6.37** El dictado va al asistente como un mensaje marcado (`Dictado al salir del juzgado:`), con la
   seudonimización, el registro de IA y los límites diario y por minuto de siempre, y vuelve como propuestas: una
   anotación con lo ocurrido, el señalamiento movido o nuevo, una tarea por cada cosa pendiente y un borrador de
