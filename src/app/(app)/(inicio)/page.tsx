@@ -170,7 +170,7 @@ function Clave({ href, etiqueta, n, pie }: { href: string; etiqueta: { que: stri
       {/* En el móvil la tarjeta mide un tercio de la pantalla: la etiqueta parte palabras en vez de cortarse. */}
       <span className="hyphens-auto break-words text-[12.5px] leading-tight font-medium text-muted-foreground sm:truncate">{etiqueta.que}</span>
       <span className="text-[11.5px] leading-tight text-muted-foreground sm:truncate">{etiqueta.de}{etiqueta.semana && <span className="hidden sm:inline"> · 7 días</span>}</span>
-      <span className="cifra-grande mt-2 text-[34px] sm:text-[40px]">{n}</span>
+      <span className="cifra-grande mt-auto pt-2 text-[34px] sm:text-[40px]">{n}</span>
       <span className="mt-1 hidden truncate text-[12.5px] text-muted-foreground sm:block">{pie}</span>
     </Link>
   );
