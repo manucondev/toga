@@ -25,7 +25,7 @@ const titulo = "font-[family-name:var(--font-serif)] font-normal tracking-[-0.02
 
 export default function PaginaLogin() {
   return (
-    <div className={`${serif.variable} min-h-dvh bg-marco text-foreground`}>
+    <div className={`${serif.variable} min-h-dvh bg-background text-foreground`}>
       <header className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 md:h-20 md:px-8">
         <span className="flex items-center gap-2">
           <LogoToga className="size-6 text-tinta" />
@@ -75,7 +75,7 @@ export default function PaginaLogin() {
 
           <div
             id="acceso"
-            className="t-aparece scroll-mt-6 self-start rounded-2xl bg-background p-7 ring-1 ring-black/[0.07] sm:p-8"
+            className="t-aparece scroll-mt-6 self-start rounded-2xl bg-background p-7 shadow-[0_24px_48px_-28px_rgb(60_45_30/0.3)] ring-1 ring-black/[0.08] sm:p-8"
             style={{ "--i": 3 } as React.CSSProperties}
           >
             <h2 className={`${titulo} text-[28px] leading-tight`}>Entra en tu despacho</h2>
@@ -84,7 +84,7 @@ export default function PaginaLogin() {
           </div>
         </section>
 
-        <section id="funcionalidades" className="mx-auto max-w-7xl scroll-mt-6 px-5 pt-20 pb-24 md:px-8 lg:pt-28">
+        <section id="funcionalidades" className="mx-auto max-w-7xl scroll-mt-6 px-5 pt-12 pb-24 md:px-8 lg:pt-16">
           <h2 className={`${titulo} max-w-2xl text-[38px] leading-[1.08] sm:text-[50px]`}>Hecho para el día a día de un despacho.</h2>
 
           <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-6">
@@ -110,7 +110,7 @@ export default function PaginaLogin() {
               </div>
             </article>
 
-            <article className="t-revela flex flex-col overflow-hidden rounded-[28px] bg-background lg:col-span-2">
+            <article className="t-revela flex flex-col overflow-hidden rounded-[28px] bg-bloque lg:col-span-2">
               <div className="flex flex-col gap-2 p-8 pb-6">
                 <h3 className={`${titulo} text-[26px] leading-tight`}>También en el móvil</h3>
                 <p className="text-[15px] leading-relaxed text-muted-foreground">Mira la agenda o un expediente a la puerta del juzgado.</p>
@@ -120,7 +120,7 @@ export default function PaginaLogin() {
               </div>
             </article>
 
-            <article className="t-revela flex flex-col gap-8 rounded-[28px] bg-background p-8 sm:p-10 lg:col-span-3">
+            <article className="t-revela flex flex-col gap-8 rounded-[28px] bg-bloque p-8 sm:p-10 lg:col-span-3">
               <div className="flex flex-col gap-3">
                 <h3 className={`${titulo} text-[26px] leading-tight`}>La IA lee, tú decides</h3>
                 <p className="text-[15px] leading-relaxed text-muted-foreground">
@@ -133,7 +133,7 @@ export default function PaginaLogin() {
                   ["Parte contraria", "Seguros Atlántico, S.A."],
                   ["Plazo", "20 días hábiles para contestar"],
                 ].map(([campo, valor]) => (
-                  <li key={campo} className="flex items-center justify-between gap-4 rounded-xl bg-bloque px-4 py-3">
+                  <li key={campo} className="flex items-center justify-between gap-4 rounded-xl bg-background px-4 py-3">
                     <span className="min-w-0">
                       <span className="block text-[12px] text-tercera">{campo}</span>
                       <span className="block truncate font-medium">{valor}</span>
@@ -157,7 +157,7 @@ export default function PaginaLogin() {
                   ["12345678Z", "[DNI_9C01]"],
                   ["612 345 678", "[TELEFONO_7B3E]"],
                 ].map(([real, ficha]) => (
-                  <div key={ficha} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-background/70 px-4 py-3">
+                  <div key={ficha} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-background/80 px-4 py-3">
                     <span className="text-segunda line-through decoration-naranja/60">{real}</span>
                     <span className="text-naranja">→</span>
                     <span className="font-medium text-tinta">{ficha}</span>
