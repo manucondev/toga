@@ -49,7 +49,7 @@ test("crear_expediente_asigna_numero", async ({ page }) => {
   await page.getByRole("link", { name: "Nuevo expediente" }).click();
 
   // El cliente viene elegido desde su ficha; el número no se pide.
-  await expect(page.getByLabel("Cliente")).toHaveValue(/.+/);
+  await expect(page.getByLabel("Cliente", { exact: true })).toHaveValue(/.+/);
   await expect(page.getByLabel(/Número/)).toHaveCount(0);
   await page.getByLabel("Título").fill("Reclamación de daños por humedades");
   await page.getByLabel("Materia").fill("Propiedad horizontal");
