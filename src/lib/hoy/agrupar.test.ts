@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparPorDia, destacado, etiquetaDia, frase, primero, recuento, textoDias, urgencia, type ElementoHoy } from "./agrupar";
+import { agruparPorDia, destacado, etiquetaDia, fechaHoy, frase, primero, recuento, textoDias, urgencia, type ElementoHoy } from "./agrupar";
 
 const HOY = "2026-12-28";
 const exp = { id: "e1", numero: "2026/0001", titulo: "Reclamación" };
@@ -114,5 +114,11 @@ describe("primero", () => {
     ];
     expect(primero(lista, "plazo", HOY)?.id).toBe("jueves");
     expect(primero(lista, "senalamiento", HOY)).toBeNull();
+  });
+});
+
+describe("fechaHoy", () => {
+  it("da el día de la semana y la fecha sin el año", () => {
+    expect(fechaHoy(HOY)).toBe("lunes, 28 de diciembre");
   });
 });

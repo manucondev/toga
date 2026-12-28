@@ -100,7 +100,7 @@ function Sello({ className }: { className?: string }) {
 function Carril({ rol, pie, plegada, alternar }: { rol: Rol; pie: React.ReactNode; plegada: boolean; alternar: () => void }) {
   const ruta = usePathname();
   return (
-    <nav aria-label="Principal" className="flex w-16 shrink-0 flex-col items-center gap-1.5 pt-4 pb-3">
+    <nav aria-label="Principal" className="flex w-16 shrink-0 flex-col items-center gap-1.5 overflow-y-auto pt-4 pb-3 [scrollbar-width:none]">
       <Sello className="mb-4" />
       {gruposPara(rol).map((g) => (
         <div key={g.titulo} className={cn("flex flex-col items-center gap-1.5", g.abajo && "mt-auto")}>
@@ -170,9 +170,10 @@ function Arbol({ usuario, recientes, pie }: { usuario: UsuarioActual; recientes:
   const ruta = usePathname();
   const seccion = gruposPara(usuario.rol).flatMap((g) => g.entradas).find((e) => activa(ruta, e.href));
   return (
-    <div className="t-pestana flex w-[212px] shrink-0 flex-col gap-1 py-4 pr-3.5 pl-1">
+    <div className="t-pestana flex h-full w-[212px] shrink-0 flex-col py-4 pr-3.5 pl-1">
       <p className="truncate px-2.5 text-[12.5px] text-tercera">{usuario.despacho}</p>
       <p className="truncate px-2.5 pb-3 text-[15px] font-semibold">{seccion?.texto ?? "Toga"}</p>
+      <div className="-mr-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-2 [scrollbar-width:thin]">
       <Suspense>
         <Vistas href={seccion?.href ?? ""} usuarioId={usuario.id} />
       </Suspense>
@@ -197,7 +198,8 @@ function Arbol({ usuario, recientes, pie }: { usuario: UsuarioActual; recientes:
           </div>
         </nav>
       )}
-      <div className="mt-auto pt-4">{pie}</div>
+      </div>
+      <div className="pt-4">{pie}</div>
     </div>
   );
 }
@@ -214,7 +216,7 @@ export function BarraLateral({
   }
   return (
     <TooltipProvider delayDuration={200}>
-      <aside data-plegada={plegada || undefined} className="group/lateral sticky top-0 hidden h-dvh shrink-0 overflow-y-auto md:flex">
+      <aside data-plegada={plegada || undefined} className="group/lateral sticky top-0 hidden h-dvh shrink-0 md:flex">
         <Carril rol={usuario.rol} pie={pie} plegada={plegada} alternar={alternar} />
         {/* Sin animar el ancho (recalcula el layout en cada fotograma): el árbol aparece con opacidad. */}
         {!plegada && <Arbol usuario={usuario} recientes={recientes} pie={pie} />}

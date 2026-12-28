@@ -56,14 +56,14 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
               const responsable = e.perfiles as unknown as { nombre: string } | null;
               return (
                 <TableRow key={e.id} data-testid="fila-expediente">
-                  <TableCell>
+                  <TableCell className="min-w-[16rem] whitespace-normal">
                     <Link href={`/expedientes/${e.id}`} className="font-semibold hover:text-naranja">
                       <NumeroExpediente numero={e.numero} className="mr-1" /> · {e.titulo}
                     </Link>
                     {e.confidencial && <Badge variant="outline" className="ml-2">Confidencial</Badge>}
                   </TableCell>
-                  <TableCell>{cliente ? <Link href={`/clientes/${cliente.id}`} className="hover:text-naranja">{cliente.nombre}</Link> : "Sin cliente"}</TableCell>
-                  <TableCell className="hidden md:table-cell">{JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]}</TableCell>
+                  <TableCell className="whitespace-normal">{cliente ? <Link href={`/clientes/${cliente.id}`} className="hover:text-naranja">{cliente.nombre}</Link> : "Sin cliente"}</TableCell>
+                  <TableCell className="hidden whitespace-normal md:table-cell">{JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]}</TableCell>
                   <TableCell className="hidden lg:table-cell">
                     {responsable ? (
                       <span className="flex items-center gap-2"><Iniciales nombre={responsable.nombre} className="size-6 text-[9.5px]" />{responsable.nombre}</span>

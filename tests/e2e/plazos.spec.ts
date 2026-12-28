@@ -58,7 +58,7 @@ test("becaria_crea_tarea_y_la_ve_en_el_panel (CA-3.8, CA-3.9)", async ({ page })
 
 test("agenda_semana_mes_e_ics (CA-3.7)", async ({ page }) => {
   await entrarComo(page, "socia");
-  await page.getByRole("link", { name: "Agenda" }).click();
+  await page.getByRole("link", { name: "Agenda", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Agenda" })).toBeVisible();
   await page.getByRole("link", { name: "Mes", exact: true }).click();
   await expect(page.getByTestId("titulo-agenda")).toBeVisible();

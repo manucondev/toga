@@ -123,3 +123,10 @@ export function primero(elementos: ElementoHoy[], tipo: TipoHoy, hoy: string): E
       .sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora ?? "").localeCompare(b.hora ?? ""))[0] ?? null
   );
 }
+
+const FECHA_HOY = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+/** La fecha junto al título de «Hoy», sin el año: «lunes, 28 de diciembre». */
+export function fechaHoy(hoy: string): string {
+  return FECHA_HOY.format(new Date(`${hoy}T12:00:00Z`));
+}

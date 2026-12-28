@@ -1,25 +1,25 @@
 import { Cargando, Esqueleto } from "@/components/esqueleto";
 import { hoyMadrid } from "@/lib/agenda/fechas";
-import { fechaLegible } from "@/lib/plazos/calcular";
+import { fechaHoy } from "@/lib/hoy/agrupar";
 
 /** «Hoy» mientras llegan los datos: el título con la fecha, las cuatro tarjetas y la lista por días. */
 export default function CargandoHoy() {
   return (
     <Cargando>
-      <div className="flex flex-wrap items-baseline gap-x-3 text-[30px] leading-tight tracking-[-0.024em]">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 leading-tight tracking-[-0.024em]">
         <h1 className="text-[30px]">Hoy</h1>
-        <span className="font-medium text-[#b3b5ba] first-letter:uppercase">{fechaLegible(hoyMadrid())}</span>
+        <span className="text-[19px] font-medium text-[#a6a8ad] sm:text-[30px]">{fechaHoy(hoyMadrid())}</span>
       </div>
-      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-[minmax(0,1.55fr)_repeat(3,minmax(0,1fr))]">
-        <div className="col-span-2 flex h-[122px] flex-col rounded-2xl bg-tinta px-4 py-3.5 lg:col-span-1">
+      <div className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-[minmax(0,1.55fr)_repeat(3,minmax(0,1fr))]">
+        <div className="col-span-3 flex h-[122px] flex-col rounded-2xl bg-tinta px-4 py-3.5 lg:col-span-1">
           <span className="t-esqueleto h-3 w-28 rounded-md bg-white/15" />
           <span className="t-esqueleto mt-3 h-3.5 w-4/5 rounded-md bg-white/20" />
           <span className="t-esqueleto mt-2 h-3.5 w-1/2 rounded-md bg-white/20" />
           <span className="t-esqueleto mt-auto h-3 w-20 rounded-md bg-white/15" />
         </div>
         {["Plazos esta semana", "Señalamientos", "Tareas tuyas"].map((t) => (
-          <div key={t} className="flex flex-col rounded-2xl bg-bloque px-4 py-3.5">
-            <span className="text-[12.5px] font-medium text-muted-foreground">{t}</span>
+          <div key={t} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-3 py-3 sm:px-4 sm:py-3.5">
+            <span className="truncate text-[12.5px] font-medium text-muted-foreground">{t}</span>
             <Esqueleto className="mt-3 h-8 w-8" />
             <Esqueleto className="mt-2.5 h-3 w-24" />
           </div>

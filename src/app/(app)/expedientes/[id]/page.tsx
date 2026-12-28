@@ -103,8 +103,8 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           </dl>
 
           {/* La cuenta atrás: lo único en negro de la ficha. Ámbar a menos de una semana, rojo si vence hoy o venció. */}
-          <div data-testid="proximo-plazo" className="flex min-w-0 flex-col rounded-2xl bg-tinta px-5 py-4 text-white">
-            <span className="text-[12.5px] font-medium text-[#a9adb3]">Próximo plazo</span>
+          <div data-testid="proximo-plazo" className={cn("flex min-w-0 flex-col rounded-2xl px-5 py-4", proximo ? "bg-tinta text-white" : "bg-bloque")}>
+            <span className={cn("text-[12.5px] font-medium", proximo ? "text-[#a9adb3]" : "text-muted-foreground")}>Próximo plazo</span>
             {proximo && dias !== null ? (
               <>
                 <span
@@ -126,7 +126,10 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
                 <span className="mt-0.5 text-[13px] text-[#a9adb3] first-letter:uppercase">{fechaLegible(proximo.vencimiento)}</span>
               </>
             ) : (
-              <span className="mt-3 text-[15px] font-semibold">Ninguno pendiente</span>
+              <>
+                <span className="mt-2 text-[15px] font-semibold">Ninguno pendiente</span>
+                <span className="mt-1 text-[13px] text-muted-foreground">Los plazos se calculan en «Plazos y tareas».</span>
+              </>
             )}
           </div>
         </div>

@@ -28,7 +28,7 @@ test("importar_la_exportacion_de_ejemplo (CA-5.1 a CA-5.5)", async ({ page }) =>
   await expect(page.getByTestId("resultado-importacion")).toContainText(/Importada: \d+ clientes nuevos y 10 expedientes\./, { timeout: 20_000 });
 
   await page.goto("/expedientes");
-  await expect(page.getByText("Accidente in itinere")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Accidente in itinere").first()).toBeVisible();
 });
 
 async function mcp(request: APIRequestContext, token: string | null, metodo: string, params: object = {}) {

@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { diaMadrid, horaMadrid, hoyMadrid, sumarDias } from "@/lib/agenda/fechas";
 import { agendaEntre, documentosPorRevisar, misTareas } from "@/lib/datos/agenda";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
-import { agruparPorDia, destacado, etiquetaDia, frase, primero, recuento, textoDias, type DiaHoy, type ElementoHoy } from "@/lib/hoy/agrupar";
-import { fechaLegible } from "@/lib/plazos/calcular";
+import { agruparPorDia, destacado, etiquetaDia, fechaHoy, frase, primero, recuento, textoDias, type DiaHoy, type ElementoHoy } from "@/lib/hoy/agrupar";
 import { cn } from "@/lib/utils";
 
 const TIPO = { plazo: "Plazo", senalamiento: "Señalamiento", cita: "Cita", tarea: "Tarea" } as const;
@@ -57,18 +56,18 @@ export default async function Hoy() {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-baseline gap-x-3 text-[30px] leading-tight tracking-[-0.024em]">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 leading-tight tracking-[-0.024em]">
         <h1 className="text-[30px]">Hoy</h1>
-        <span className="font-medium text-[#b3b5ba] first-letter:uppercase">{fechaLegible(hoy)}</span>
+        <span className="text-[19px] font-medium text-[#a6a8ad] sm:text-[30px]">{fechaHoy(hoy)}</span>
       </div>
 
       {/* La frase completa, para lectores de pantalla; a la vista, las tarjetas. */}
-      <div data-testid="recuento-hoy" className="grid grid-cols-2 gap-2.5 lg:grid-cols-[minmax(0,1.55fr)_repeat(3,minmax(0,1fr))]">
+      <div data-testid="recuento-hoy" className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-[minmax(0,1.55fr)_repeat(3,minmax(0,1fr))]">
         <p className="sr-only">{frase(r)}</p>
         {negro && (
           <Link
             href={negro.elemento.expediente ? `/expedientes/${negro.elemento.expediente.id}` : "/agenda"}
-            className="col-span-2 flex min-w-0 flex-col rounded-2xl bg-tinta px-4 py-3.5 text-white transition-transform duration-150 active:scale-[0.99] lg:col-span-1"
+            className="col-span-3 flex min-w-0 flex-col rounded-2xl bg-tinta px-4 py-3.5 text-white transition-transform duration-150 active:scale-[0.99] lg:col-span-1"
           >
             <span className={cn("text-[12.5px] font-medium", negro.dias <= 0 ? "text-[#ff8a80]" : "text-[#a9adb3]")}>
               {negro.dias > 1 ? `Próximo plazo, en ${negro.dias} días` : textoDias(negro.dias)}
@@ -149,10 +148,10 @@ export default async function Hoy() {
 
 function Clave({ href, etiqueta, n, pie }: { href: string; etiqueta: string; n: number; pie: string }) {
   return (
-    <Link href={href} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-4 py-3.5 transition-colors duration-150 hover:bg-bloque-hondo">
-      <span className="text-[12.5px] font-medium text-muted-foreground">{etiqueta}</span>
-      <span className="cifra-grande mt-2 text-[40px]">{n}</span>
-      <span className="mt-1 truncate text-[12.5px] text-muted-foreground">{pie}</span>
+    <Link href={href} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-3 py-3 sm:px-4 sm:py-3.5 transition-colors duration-150 hover:bg-bloque-hondo">
+      <span className="truncate text-[12.5px] font-medium text-muted-foreground">{etiqueta}</span>
+      <span className="cifra-grande mt-2 text-[34px] sm:text-[40px]">{n}</span>
+      <span className="mt-1 hidden truncate text-[12.5px] text-muted-foreground sm:block">{pie}</span>
     </Link>
   );
 }
