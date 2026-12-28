@@ -39,4 +39,7 @@ test("actividad_de_la_ia_solo_para_el_socio (CA-4.10)", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Actividad de la IA" })).toHaveCount(0);
   const r = await page.goto("/actividad-ia");
   expect(r?.status()).toBe(404);
+  // La 404 es la de Toga, en español y con el menú (V-10).
+  await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Volver a Hoy" })).toBeVisible();
 });
