@@ -5,6 +5,8 @@ import { TextoConEnlaces } from "@/components/asistente/texto-con-enlaces";
 import { Hilo } from "@/components/asistente/hilo";
 import { HistorialLateral, HistorialMovil } from "@/components/asistente/historial";
 import { historial } from "@/lib/ai/asistente/historial";
+import { vencimientoPropuesto, type ContextoPropuesta } from "@/lib/ai/asistente/texto-propuesta";
+import { festivosDelDespacho } from "@/lib/datos/agenda";
 import type { Propuesta } from "@/lib/ai/asistente/propuestas";
 import { limiteDiario } from "@/lib/ai/asistente/conversar";
 import { vistaConversacion } from "@/lib/ai/asistente/vista";
@@ -54,6 +56,18 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
   const enElChat = new Set(vista.flatMap((e) => (e.tipo === "propuesta" ? [e.id] : [])));
   const sueltas = [...porId.values()].filter((p) => !enElChat.has(p.id));
 
+  // Contexto de cada propuesta (B11): el expediente al que va y, si es un plazo, el vencimiento calculado.
+  const idsExpediente = [...new Set([...porId.values()].map((p) => (p.datos.expediente_id as string | undefined) ?? p.expediente_id).filter((x): x is string => !!x))];
+  const [{ data: destinos }, festivos] = await Promise.all([
+    idsExpediente.length ? supabase.from("expedientes").select("id, numero, titulo").in("id", idsExpediente) : Promise.resolve({ data: [] }),
+    [...porId.values()].some((p) => p.tipo === "plazo") ? festivosDelDespacho(supabase) : Promise.resolve([]),
+  ]);
+  const destino = new Map((destinos ?? []).map((x) => [x.id, { numero: x.numero, titulo: x.titulo }]));
+  const contexto = (p: Propuesta): ContextoPropuesta => ({
+    expediente: destino.get(((p.datos.expediente_id as string | undefined) ?? p.expediente_id) ?? "") ?? null,
+    vencimiento: p.tipo === "plazo" ? vencimientoPropuesto(p.datos, festivos) : null,
+  });
+
   const vacia = vista.length === 0 && sueltas.length === 0;
   const nueva = expediente ? `/asistente?expediente=${expediente.id}` : "/asistente";
   const filtro = expedienteParam && !conversacionId && expediente ? { numero: expediente.numero, todas: "/asistente" } : null;
@@ -93,7 +107,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
             )}
             {vista.map((e, i) =>
               e.tipo === "propuesta" ? (
-                porId.has(e.id) ? <TarjetaPropuesta key={e.id} propuesta={porId.get(e.id)!} /> : null
+                porId.has(e.id) ? <TarjetaPropuesta key={e.id} propuesta={porId.get(e.id)!} contexto={contexto(porId.get(e.id)!)} /> : null
               ) : (
                 <div
                   key={i}
@@ -109,7 +123,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
               ),
             )}
             {sueltas.map((p) => (
-              <TarjetaPropuesta key={p.id} propuesta={p} />
+              <TarjetaPropuesta key={p.id} propuesta={p} contexto={contexto(p)} />
             ))}
           </div>
         </Hilo>

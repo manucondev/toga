@@ -402,6 +402,9 @@ entre paréntesis):
   «Conversaciones» abre la lista en un panel lateral. La ficha del expediente tiene «Conversaciones sobre este
   expediente» con las dos últimas y «Ver todas», que abre el asistente con la lista filtrada a ese expediente. Bajo
   la caja del chat, la nota de privacidad es una línea con «Más información» (B10).
+- **CA-6.30** Cada propuesta del asistente dice a qué expediente va (número y título). La de un plazo enseña el
+  vencimiento calculado antes de confirmar, con el mismo calculador y los festivos del despacho (al confirmar se
+  vuelve a calcular en el servidor), y todas las fechas salen en castellano, no en AAAA-MM-DD (B11).
 
 ---
 

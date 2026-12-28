@@ -6,35 +6,20 @@ import { decidirPropuesta } from "@/app/(app)/asistente/acciones";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Propuesta } from "@/lib/ai/asistente/propuestas";
+import { cuerpoPropuesta, type ContextoPropuesta } from "@/lib/ai/asistente/texto-propuesta";
 
 const TITULO = { anotacion: "Anotación en la bitácora", plazo: "Plazo", tarea: "Tarea", borrador: "Borrador", memoria: "Nueva memoria del expediente" } as const;
-
-export function cuerpoPropuesta(p: Propuesta): string {
-  const d = p.datos as Record<string, string | number | undefined>;
-  switch (p.tipo) {
-    case "anotacion":
-      return `${d.tipo}: ${d.texto}`;
-    case "plazo":
-      return `${d.descripcion}: ${d.duracion} ${d.unidad === "dias" ? "días hábiles" : d.unidad === "meses" ? "meses" : "años"} desde la notificación del ${d.fecha_notificacion}. El vencimiento lo calcula Toga al confirmar.`;
-    case "tarea":
-      return `${d.titulo}${d.fecha_limite ? ` · antes del ${d.fecha_limite}` : ""} · prioridad ${d.prioridad ?? "media"}`;
-    case "borrador":
-      return `${d.clase === "correo" ? "Correo" : "Escrito"}: ${d.asunto}\n\n${d.texto}`;
-    case "memoria":
-      return String(d.memoria);
-  }
-}
 
 /**
  * Propuesta del asistente (CA-4.3): se confirma o se descarta aquí; hasta entonces no cambia nada.
  * `propuesta` llega ya restaurada (con los datos reales) desde el servidor: el mapa de fichas no sale de él.
  */
-export function TarjetaPropuesta({ propuesta: p }: { propuesta: Propuesta }) {
+export function TarjetaPropuesta({ propuesta: p, contexto }: { propuesta: Propuesta; contexto?: ContextoPropuesta }) {
   const router = useRouter();
   const [enviando, iniciar] = useTransition();
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [decidida, setDecidida] = useState(false);
-  const texto = cuerpoPropuesta(p);
+  const texto = cuerpoPropuesta(p, contexto?.vencimiento ?? null);
   const decidir = (d: "confirmar" | "descartar") =>
     iniciar(async () => {
       const r = await decidirPropuesta(p.id, d);
@@ -49,8 +34,14 @@ export function TarjetaPropuesta({ propuesta: p }: { propuesta: Propuesta }) {
       data-resuelta={p.estado !== "pendiente" || undefined}
       data-testid="propuesta"
     >
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-medium">Propuesta: {TITULO[p.tipo]}</span>
+        {/* A qué expediente va (B11): en una conversación general no se confirma a ciegas. */}
+        {contexto?.expediente && (
+          <span className="min-w-0 truncate text-muted-foreground" data-testid="propuesta-expediente">
+            · <span className="cifras">{contexto.expediente.numero}</span> {contexto.expediente.titulo}
+          </span>
+        )}
         {p.estado !== "pendiente" && <Badge variant={p.estado === "confirmada" ? "secondary" : "outline"}>{p.estado === "confirmada" ? "Confirmada" : "Descartada"}</Badge>}
       </div>
       <p className="whitespace-pre-line">{texto}</p>
