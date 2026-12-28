@@ -1,6 +1,7 @@
 import { LogOut } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { Avisos } from "@/components/avisos";
 import { BarraLateral, CajonMovil } from "@/components/navegacion/barra-lateral";
 import { Cabecera } from "@/components/navegacion/cabecera";
 import { ultimosExpedientes } from "@/lib/datos/agenda";
@@ -46,6 +47,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
           <Link href="/" className="text-lg font-semibold tracking-[-0.02em] md:hidden">Toga</Link>
         </Cabecera>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-8 md:px-8 md:pb-10">{children}</main>
+        <Avisos />
       </div>
     </div>
   );

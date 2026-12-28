@@ -1,5 +1,6 @@
 "use server";
 
+import { fechaLegible } from "@/lib/plazos/calcular";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { erroresDeCampo, mensajeErrorBaseDeDatos, type EstadoFormulario } from "@/lib/esquemas/formulario";
@@ -27,7 +28,7 @@ export async function crearPlazo(_previo: EstadoFormulario, formulario: FormData
   if (r.documentoId) revalidatePath(`/documentos/${r.documentoId}`);
   revalidatePath("/");
   revalidatePath("/agenda");
-  return { errores: {}, ok: true };
+  return { errores: {}, ok: true, mensaje: `Plazo guardado: vence el ${fechaLegible(r.vencimiento)}.` };
 }
 
 export async function marcarPlazoCumplido(id: string, cumplido: boolean): Promise<{ ok: boolean; motivo?: string }> {

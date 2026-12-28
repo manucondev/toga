@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { crearEvento } from "@/app/(app)/agenda/acciones";
+import { useAvisoAlGuardar } from "@/components/avisos";
 import { Campo } from "@/components/campo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ const SELECT = "h-9 rounded-lg border border-input bg-background px-3 text-sm";
 /** Alta de un señalamiento o una cita (CA-3.7). Socio y abogado (RLS). */
 export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
   const [estado, accion, enviando] = useActionState(crearEvento, { errores: {} } as EstadoFormulario);
+  useAvisoAlGuardar(estado, "Añadido a la agenda.");
   const err = (c: string) => estado.errores[c];
   return (
     <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">
@@ -42,7 +44,6 @@ export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
           <AlertDescription>{err("general")}</AlertDescription>
         </Alert>
       )}
-      {estado.ok && <p role="status" className="t-aviso text-sm text-muted-foreground">Añadido a la agenda.</p>}
       <div>
         <Button type="submit" disabled={enviando}>{enviando ? "Guardando…" : "Añadir a la agenda"}</Button>
       </div>

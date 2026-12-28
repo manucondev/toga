@@ -36,7 +36,7 @@ export async function guardarPlazo(
   supabase: SupabaseClient,
   usuarioId: string,
   d: DatosPlazo,
-): Promise<{ ok: true; documentoId: string | null } | { ok: false; motivo: string }> {
+): Promise<{ ok: true; documentoId: string | null; vencimiento: string } | { ok: false; motivo: string }> {
   if (d.variante && VARIANTES[d.jurisdiccion]?.valor !== d.variante) return { ok: false, motivo: "Esa regla especial no existe en esta jurisdicción." };
   // «Propuesto por la IA» solo si el documento es del expediente y su lectura detectó un plazo: el origen
   // no se toma del navegador sin comprobarlo. Sin ese origen, el plazo no se vincula a ningún documento.
@@ -70,6 +70,6 @@ export async function guardarPlazo(
     responsable_id: usuarioId,
   });
   if (error) return { ok: false, motivo: mensajeErrorBaseDeDatos(error, "los plazos") };
-  return { ok: true, documentoId };
+  return { ok: true, documentoId, vencimiento: r.vencimiento };
 }
 

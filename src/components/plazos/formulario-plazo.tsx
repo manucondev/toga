@@ -2,6 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { crearPlazo } from "@/app/(app)/agenda/acciones";
+import { useAvisoAlGuardar } from "@/components/avisos";
 import { Campo } from "@/components/campo";
 import { ExplicacionPlazo } from "@/components/plazos/explicacion-plazo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -31,6 +32,7 @@ export function FormularioPlazo({
   propuesta?: { documentoId: string; descripcion: string; duracion: number; unidad: Unidad; fechaInicio: string };
 }) {
   const [estado, accion, enviando] = useActionState(crearPlazo, { errores: {} } as EstadoFormulario);
+  useAvisoAlGuardar(estado, "Plazo guardado.");
   const [jurisdiccion, setJurisdiccion] = useState<Jurisdiccion>(jurisdiccionInicial);
   const [variante, setVariante] = useState(false);
   const [fechaInicio, setFechaInicio] = useState(propuesta?.fechaInicio ?? "");

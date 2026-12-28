@@ -4,6 +4,7 @@ import { useActionState, useTransition } from "react";
 import { crearToken, revocarToken } from "@/app/(app)/conecta-tu-ia/acciones";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { avisar } from "@/components/avisos";
 import { Input } from "@/components/ui/input";
 
 export function FormularioToken() {
@@ -26,7 +27,7 @@ export function FormularioToken() {
             <span>Cópialo ahora: por seguridad, Toga no lo guarda y no podrás volver a verlo.</span>
             <code className="break-all rounded bg-muted px-2 py-1 text-xs" data-testid="token-nuevo">{estado.token}</code>
             <span>
-              <Button type="button" size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(estado.token!)}>Copiar</Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(estado.token!).then(() => avisar("Token copiado. Pégalo en tu IA."))}>Copiar</Button>
             </span>
           </AlertDescription>
         </Alert>

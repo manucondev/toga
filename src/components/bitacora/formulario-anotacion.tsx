@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { anotar } from "@/app/(app)/expedientes/bitacora-acciones";
+import { useAvisoAlGuardar } from "@/components/avisos";
 import { Campo } from "@/components/campo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ const TIPOS = Object.entries(TIPOS_ACTUACION).filter(([v]) => v !== "sistema");
 
 export function FormularioAnotacion({ expedienteId }: { expedienteId: string }) {
   const [estado, accion, enviando] = useActionState(anotar, { errores: {} } as EstadoFormulario);
+  useAvisoAlGuardar(estado, "Anotado en la bitácora.");
   const err = (c: string) => estado.errores[c];
   return (
     <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { decidirPropuesta } from "@/app/(app)/asistente/acciones";
+import { avisar } from "@/components/avisos";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Propuesta } from "@/lib/ai/asistente/propuestas";
@@ -47,7 +48,7 @@ export function TarjetaPropuesta({ propuesta: p, contexto }: { propuesta: Propue
       <p className="whitespace-pre-line">{texto}</p>
       {p.tipo === "borrador" && (
         <div>
-          <Button size="sm" variant="outline" type="button" onClick={() => navigator.clipboard.writeText(String(p.datos.texto))}>Copiar el texto</Button>
+          <Button size="sm" variant="outline" type="button" onClick={() => navigator.clipboard.writeText(String(p.datos.texto)).then(() => avisar("Borrador copiado."))}>Copiar el texto</Button>
         </div>
       )}
       {p.estado === "pendiente" && !decidida && (

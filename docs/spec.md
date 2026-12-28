@@ -405,6 +405,9 @@ entre paréntesis):
 - **CA-6.30** Cada propuesta del asistente dice a qué expediente va (número y título). La de un plazo enseña el
   vencimiento calculado antes de confirmar, con el mismo calculador y los festivos del despacho (al confirmar se
   vuelve a calcular en el servidor), y todas las fechas salen en castellano, no en AAAA-MM-DD (B11).
+- **CA-6.31** Al guardar un plazo, una tarea, una anotación, un señalamiento o una parte, y al copiar un token o
+  un borrador, aparece un aviso abajo durante 4 s («Plazo guardado: vence el…», «Tarea añadida.», «Copiado»), que
+  el lector de pantalla lee sin interrumpir. Los errores siguen junto al campo (B12).
 
 ---
 

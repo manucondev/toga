@@ -4,6 +4,7 @@ import Link from "next/link";
 import { NumeroExpediente } from "@/components/numero-expediente";
 import { useActionState, useState, useTransition } from "react";
 import { cambiarEstadoTarea, crearTarea } from "@/app/(app)/agenda/acciones";
+import { useAvisoAlGuardar } from "@/components/avisos";
 import { Campo } from "@/components/campo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,7 @@ export function FormularioTarea({
   usuarioId: string;
 }) {
   const [estado, accion, enviando] = useActionState(crearTarea, { errores: {} } as EstadoFormulario);
+  useAvisoAlGuardar(estado, "Tarea añadida.");
   const err = (c: string) => estado.errores[c];
   return (
     <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">

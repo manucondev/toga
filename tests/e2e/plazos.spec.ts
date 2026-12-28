@@ -19,6 +19,8 @@ test("crear_plazo_con_explicacion (CA-3.1 a CA-3.3)", async ({ page }) => {
   await expect(calculo).toContainText("agosto");
   await page.getByRole("button", { name: "Guardar plazo" }).click();
   await expect(page.getByTestId("plazo").filter({ hasText: descripcion })).toBeVisible();
+  // Aviso al guardar con el vencimiento (B12).
+  await expect(page.getByTestId("avisos")).toContainText(/Plazo guardado: vence el \w+ \d+ de septiembre de 2026/);
 });
 
 test("plazo_propuesto_por_la_ia (CA-3.6)", async ({ page }) => {
@@ -51,6 +53,7 @@ test("becaria_crea_tarea_y_la_ve_en_el_panel (CA-3.8, CA-3.9)", async ({ page })
   const titulo = `Tarea e2e ${Date.now()}`;
   await page.getByLabel("Tarea", { exact: true }).fill(titulo);
   await page.getByRole("button", { name: "Añadir tarea" }).click();
+  await expect(page.getByTestId("avisos")).toContainText("Tarea añadida.");
   await expect(page.getByTestId("tarea").filter({ hasText: titulo })).toBeVisible();
   await page.getByRole("link", { name: "Hoy", exact: true }).click();
   await expect(page.getByTestId("hoy")).toContainText(titulo);

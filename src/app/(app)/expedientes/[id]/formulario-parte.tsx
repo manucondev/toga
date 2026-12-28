@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useAvisoAlGuardar } from "@/components/avisos";
 import { Campo } from "@/components/campo";
 import { AvisoConflicto } from "@/components/conflicto/aviso-conflicto";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -12,6 +13,7 @@ import { anadirParte } from "../partes-acciones";
 
 export function FormularioParte({ expedienteId }: { expedienteId: string }) {
   const [estado, accion, enviando] = useActionState(anadirParte, { errores: {} } as EstadoFormulario);
+  useAvisoAlGuardar(estado, "Parte añadida.");
   const v = estado.valores;
   const err = (c: string) => estado.errores[c];
   const aria = (c: string, id = c) => (err(c) ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {});
