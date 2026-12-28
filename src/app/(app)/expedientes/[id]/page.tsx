@@ -82,7 +82,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           </div>
         </div>
 
-        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_1fr_minmax(15rem,1.2fr)]">
+        <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 text-sm sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(15rem,1.2fr)]">
           <Dato etiqueta="Cliente">
             {cliente ? <Link href={`/clientes/${cliente.id}`} className="underline decoration-linea underline-offset-4 hover:decoration-foreground">{cliente.nombre}</Link> : "Sin cliente"}
           </Dato>
@@ -116,7 +116,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
       </header>
 
       <Tabs defaultValue="resumen">
-        <TabsList className="flex-wrap">
+        <TabsList>
           <TabsTrigger value="resumen">Resumen</TabsTrigger>
           <TabsTrigger value="documentos">Documentos <Cuenta n={documentos.length} /></TabsTrigger>
           <TabsTrigger value="plazos">Plazos y tareas <Cuenta n={pendientes.length + tareas.filter((t) => t.estado !== "hecha").length} /></TabsTrigger>
@@ -124,7 +124,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
         </TabsList>
 
         <TabsContent value="resumen" className="flex flex-col gap-8 pt-4">
-          <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <Bloque titulo="Últimas actuaciones">
               <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} limite={5} />
             </Bloque>

@@ -44,7 +44,7 @@ export default async function FichaCliente({ params }: PageProps<"/clientes/[id]
           )}
         </div>
 
-        <dl className="grid gap-3 text-sm sm:grid-cols-3">
+        <dl className="grid grid-cols-[minmax(0,1fr)] gap-3 text-sm sm:grid-cols-[repeat(3,minmax(0,1fr))]">
           <Resumen etiqueta="Expedientes abiertos">
             <span className="cifras font-heading text-2xl leading-none">{abiertos.length}</span>
             {cerrados.length > 0 && <span className="ml-2 text-lapiz">y {cerrados.length} cerrado{cerrados.length > 1 ? "s" : ""}</span>}
