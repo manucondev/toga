@@ -17,8 +17,15 @@ async function ir(page: Page, url: string) {
 
 /** Ninguna pantalla desborda a lo ancho (CA-6.2). */
 async function sinDesborde(page: Page) {
-  const ancho = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(ancho, `desborda ${ancho}px en ${page.url()}`).toBeLessThanOrEqual(0);
+  const { ancho, culpables } = await page.evaluate(() => ({
+    ancho: document.documentElement.scrollWidth - window.innerWidth,
+    // Los elementos más profundos que se salen por la derecha, para saber qué arreglar.
+    culpables: Array.from(document.querySelectorAll("body *"))
+      .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1 && !Array.from(el.children).some((h) => h.getBoundingClientRect().right > window.innerWidth + 1))
+      .slice(0, 5)
+      .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)} «${(el.textContent ?? "").trim().slice(0, 30)}»`),
+  }));
+  expect(ancho, `desborda ${ancho}px en ${page.url()}: ${culpables.join(" | ")}`).toBeLessThanOrEqual(0);
 }
 
 async function ttfb(page: Page, url: string) {
