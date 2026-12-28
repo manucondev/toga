@@ -418,3 +418,24 @@ button:hover > .carril-etiqueta {
   .t-esqueleto { animation: none !important; }
   .t-shimmer::before { animation: none !important; display: none; }
 }
+
+/*
+ * Portada (src/app/(auth)/login/page.tsx): la captura y las tarjetas suben y aparecen al entrar en pantalla, con
+ * animación ligada al scroll (CSS puro). Sin soporte, o con «reducir movimiento», se ven quietas desde el principio.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .t-revela {
+      animation: t-revela linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+    }
+  }
+}
+@keyframes t-revela {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.985;
+  }
+}

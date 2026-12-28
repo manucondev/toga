@@ -318,6 +318,10 @@ un test solo para el cambio de lógica).** La capa está hecha cuando:
   pestaña o de pantalla la página no se mueve a lo ancho (el hueco de la barra de desplazamiento está reservado).
   El signo de Toga son las dos mitades de una toga abiertas, sin fondo y de un solo color: en el carril y el
   acceso, en el color del texto; en el icono de la pestaña, en naranja.
+- **CA-6.21** La página de acceso es también la portada: la promesa («Los plazos de tu despacho, a la vista.») y
+  el formulario arriba, la pantalla «Hoy» de verdad debajo y cuatro cosas que hace Toga, cada una con su muestra
+  (un plazo real del cálculo, el móvil, una propuesta de la IA por aceptar y la seudonimización). Todo lo que
+  cuenta existe en la app. A 375 px no desborda; con «reducir movimiento», nada aparece animado al desplazarse.
 - **CA-6.5** Con `prefers-reduced-motion: reduce` no se mueve nada (como mucho, un fundido instantáneo).
 - **CA-6.6** A 375 px de ancho ninguna de las pantallas tocadas desborda ni tapa controles (CA-6.2).
 - **CA-6.7** Lighthouse (accesibilidad y rendimiento) en el login, el panel y una ficha de expediente no baja
