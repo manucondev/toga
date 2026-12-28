@@ -48,6 +48,7 @@ test("historial: en el móvil se vuelve a una conversación y la ficha enlaza la
   await entrarComo(page, "abogado");
   await page.goto("/expedientes");
   await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  await expect(page).toHaveURL(/\/expedientes\/[0-9a-f-]{36}/);
   const ficha = page.url();
   await page.getByRole("link", { name: "Preguntar al asistente" }).click();
   const pregunta = `¿Qué plazos tiene? e2e ${Date.now()}`;

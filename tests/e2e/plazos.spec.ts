@@ -106,6 +106,7 @@ test("la becaria no ve el cambio de estado de una tarea ajena ni «Revisar el pr
   await entrarComo(page, "abogado");
   await page.goto("/expedientes");
   await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  await expect(page).toHaveURL(/\/expedientes\/[0-9a-f-]{36}/);
   const ficha = page.url();
   await page.getByRole("tab", { name: "Plazos" }).click();
   const titulo = `Tarea de Javier e2e ${Date.now()}`;
@@ -116,7 +117,7 @@ test("la becaria no ve el cambio de estado de una tarea ajena ni «Revisar el pr
   await page.context().clearCookies();
   await entrarComo(page, "becaria");
   await expect(page.getByRole("link", { name: "Revisar el primero" })).toHaveCount(0);
-  await page.goto(`${ficha}?tab=plazos`);
+  await page.goto(ficha);
   await page.getByRole("tab", { name: "Plazos" }).click();
   const fila = page.getByTestId("tarea").filter({ hasText: titulo });
   await expect(fila).toBeVisible();
