@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { EstadoFormulario } from "@/lib/esquemas/formulario";
 
-const SELECT = "h-9 rounded-lg border border-input bg-background px-3 text-sm";
+const SELECT = "h-9 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm";
 
 /** Alta de un señalamiento o una cita (CA-3.7). Socio y abogado (RLS). */
 export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
@@ -17,9 +17,10 @@ export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
   useAvisoAlGuardar(estado, "Añadido a la agenda.");
   const err = (c: string) => estado.errores[c];
   return (
-    <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">
+    // Se mide por su caja, no por la pantalla: en la ficha va dentro de la pestaña y con el menú abierto no cabían las cuatro columnas.
+    <form action={accion} className="@container flex flex-col gap-3 rounded-2xl bg-bloque p-4">
       {expedienteId && <input type="hidden" name="expediente_id" value={expedienteId} />}
-      <div className="grid gap-3 sm:grid-cols-[10rem_1fr_10rem_8rem]">
+      <div className="grid gap-3 *:min-w-0 @sm:grid-cols-2 @3xl:grid-cols-[10rem_minmax(12rem,1fr)_10rem_8rem]">
         <Campo id="evento-tipo" etiqueta="Tipo" error={err("tipo")}>
           <select id="evento-tipo" name="tipo" defaultValue="senalamiento" className={SELECT}>
             <option value="senalamiento">Señalamiento</option>

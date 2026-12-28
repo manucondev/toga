@@ -147,6 +147,7 @@ test("formulario de tarea de la ficha: el campo «Tarea» no se encoge a ninguna
     const campo = page.locator("#tarea-titulo");
     const caja = (await campo.boundingBox())!;
     expect(caja.width, `«Tarea» a ${ancho} px`).toBeGreaterThanOrEqual(160);
+    expect((await page.locator("#evento-titulo").boundingBox())!.width, `«Título» del señalamiento a ${ancho} px`).toBeGreaterThanOrEqual(120);
     await sinDesborde(page);
     await campo.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${DIR}/tarea-ficha-${ancho}.png` });
