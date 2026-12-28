@@ -46,7 +46,7 @@ export default function PaginaLogin() {
           <div className="flex flex-col gap-6 xl:pt-6">
             <h1 className={`${titulo} t-aparece text-[50px] leading-[1.02] sm:text-[66px] xl:text-[56px]`}>Tu despacho, bajo control.</h1>
             <p className="t-aparece max-w-[26rem] text-[19px] leading-snug text-segunda" style={{ "--i": 1 } as React.CSSProperties}>
-              Clientes, expedientes, plazos y documentos. Todo conectado en un solo lugar.
+              Clientes, expedientes, plazos y documentos en un solo lugar. La IA lee los escritos y propone; tú decides qué se guarda.
             </p>
             <div className="t-aparece flex flex-col items-start gap-5" style={{ "--i": 2 } as React.CSSProperties}>
               <a
@@ -79,7 +79,7 @@ export default function PaginaLogin() {
             style={{ "--i": 3 } as React.CSSProperties}
           >
             <h2 className={`${titulo} text-[28px] leading-tight`}>Entra en tu despacho</h2>
-            <p className="mt-1.5 mb-6 text-sm text-muted-foreground">Con el email y la contraseña que te ha dado el despacho.</p>
+            <p className="mt-1.5 mb-6 text-sm text-muted-foreground">Con el email y la contraseña que te ha dado el despacho, o con un usuario de la demo.</p>
             <FormularioLogin />
           </div>
         </section>

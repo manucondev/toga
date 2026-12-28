@@ -27,3 +27,13 @@ test("ruta_privada_redirige_a_login", async ({ page }) => {
   await page.goto("/clientes");
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("la portada dice cómo entrar en la demo y el botón solo rellena el email (B9)", async ({ page }) => {
+  await page.goto("/login");
+  const demo = page.getByTestId("acceso-demo");
+  await expect(demo).toContainText("¿Evalúas la demo?");
+  await demo.getByRole("button", { name: /Javier Morales/ }).click();
+  await expect(page.getByLabel("Email")).toHaveValue("javier.morales@despacho-ruiz.test");
+  await expect(page.getByLabel("Contraseña")).toHaveValue("");
+  await expect(page.getByLabel("Contraseña")).toBeFocused();
+});

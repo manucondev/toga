@@ -394,6 +394,9 @@ entre paréntesis):
 - **CA-6.27** Los tokens del MCP caducan a los 90 días: un token caducado no identifica a nadie, nadie crea uno
   más largo y la caducidad no se alarga. «Conecta tu IA» muestra la fecha (y los días que quedan en las dos
   últimas semanas) y «Caducado» cuando pasa (M-4, migración 21). Test pgTAP: `un token caducado no sirve`.
+- **CA-6.28** La portada dice arriba qué hace la IA («lee los escritos y propone; tú decides») y, junto al acceso,
+  cómo entrar en la demo: los tres usuarios ficticios con su rol y la contraseña; pulsar uno solo escribe su email
+  (B9).
 
 ---
 
