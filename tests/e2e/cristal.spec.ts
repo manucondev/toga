@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { entrarComo } from "./ayudas";
 
 /**
- * Solo lectura: capturas de la propuesta «cristal» (Hoy y la ficha del despido de Jiménez, a 1440 y 375 px) y el
+ * Capturas de la propuesta «cristal» (Hoy y la ficha del despido de Jiménez, a 1440 y 375 px) y el
  * contraste MEDIDO de cada texto contra lo que de verdad hay detrás: se oculta el texto, se hace una captura y,
  * para cada elemento con texto, se toma el píxel de fondo más desfavorable de su caja (vidrio + fondo + desenfoque
  * ya compuestos por el navegador). Se guarda en test-results/capturas/cristal-contraste.json.
@@ -121,6 +121,15 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
   await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
   await expect(page).toHaveURL(/\/expedientes\/[0-9a-f-]{36}/);
   const ficha = page.url().split("?")[0];
+  // El seed de CI no deja plazos pendientes en este expediente: uno de 20 días, notificado hace 9, para que se vea
+  // la cuenta atrás con su anillo. Se crea con el formulario real, como lo haría el abogado.
+  await page.goto(`${ficha}?tab=plazos`);
+  const notificado = new Date(Date.now() - 9 * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+  await page.getByLabel("Plazo", { exact: true }).fill("Proponer prueba para el juicio");
+  await page.getByLabel("Fecha de notificación").fill(notificado);
+  await page.getByLabel("Duración").fill("20");
+  await page.getByRole("button", { name: "Guardar plazo" }).click();
+  await expect(page.getByTestId("plazo").filter({ hasText: "Proponer prueba para el juicio" })).toBeVisible();
   const pantallas = { hoy: "/", "ficha-resumen": ficha, "ficha-plazos": `${ficha}?tab=plazos` };
 
   const informe: Record<string, { minimo: number; mediana: number; textos: number; bajoAA: Medida[] }> = {};
