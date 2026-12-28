@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { entrarComo } from "./ayudas";
 
 /**
@@ -9,7 +9,19 @@ import { entrarComo } from "./ayudas";
  */
 const DIR = "test-results/capturas";
 
-async function ttfb(page: import("@playwright/test").Page, url: string) {
+/** Navega y espera a que el esqueleto de carga haya dado paso al contenido. */
+async function ir(page: Page, url: string) {
+  await page.goto(url);
+  await expect(page.getByRole("status", { name: "Cargando" })).toHaveCount(0);
+}
+
+/** Ninguna pantalla desborda a lo ancho (CA-6.2). */
+async function sinDesborde(page: Page) {
+  const ancho = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(ancho, `desborda ${ancho}px en ${page.url()}`).toBeLessThanOrEqual(0);
+}
+
+async function ttfb(page: Page, url: string) {
   const medidas: number[] = [];
   for (let i = 0; i < 5; i++) {
     await page.goto(url);
@@ -37,22 +49,23 @@ test("tiempos y capturas de las pantallas principales", async ({ page }) => {
   writeFileSync(`${DIR}/tiempos.json`, JSON.stringify(tiempos, null, 2));
 
   for (const [nombre, url] of Object.entries(rutas)) {
-    await page.goto(url);
+    await ir(page, url);
     await page.screenshot({ path: `${DIR}/ana-${nombre}.png`, fullPage: true });
   }
   // Menú plegado a iconos (se guarda en una cookie) y vuelta a desplegarlo.
-  await page.goto("/");
+  await ir(page, "/");
   await page.getByRole("button", { name: "Plegar el menú" }).click();
   await page.waitForTimeout(300); // que entren las etiquetas
   await page.screenshot({ path: `${DIR}/ana-menu-plegado.png` });
   await page.getByRole("button", { name: "Desplegar el menú" }).click();
 
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const nombre of ["panel", "ficha", "cliente"] as const) {
-    await page.goto(rutas[nombre]);
-    await page.screenshot({ path: `${DIR}/movil-${nombre}.png`, fullPage: true });
+  for (const [nombre, url] of Object.entries(rutas)) {
+    await ir(page, url);
+    await sinDesborde(page);
+    if (["panel", "ficha", "cliente"].includes(nombre)) await page.screenshot({ path: `${DIR}/movil-${nombre}.png`, fullPage: true });
   }
-  await page.goto("/");
+  await ir(page, "/");
   await page.getByRole("button", { name: "Abrir el menú" }).click();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${DIR}/movil-menu.png` });
@@ -64,7 +77,7 @@ test("capturas de la becaria: no ve lo que no puede hacer", async ({ page }) => 
   await page.goto("/expedientes");
   const ficha = await page.locator('a[href^="/expedientes/"]:not([href$="/nuevo"])').first().getAttribute("href");
   for (const [nombre, url] of Object.entries({ panel: "/", expedientes: "/expedientes", ficha: ficha!, clientes: "/clientes" })) {
-    await page.goto(url);
+    await ir(page, url);
     await page.screenshot({ path: `${DIR}/lucia-${nombre}.png`, fullPage: true });
   }
 });

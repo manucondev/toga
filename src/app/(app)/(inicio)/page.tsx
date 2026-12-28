@@ -139,7 +139,7 @@ function Dia({ dia, hoy }: { dia: DiaHoy; hoy: string }) {
 /** Un día del libro: el número en el margen, tras la regla doble roja, y sus asientos a la derecha. */
 function Margen({ etiqueta, pie, roja = false, urgencia, children }: { etiqueta: string; pie: string; roja?: boolean; urgencia?: string; children: React.ReactNode }) {
   return (
-    <section data-urgencia={urgencia} className="grid grid-cols-[56px_1fr] border-t first:border-t-0 sm:grid-cols-[88px_1fr]">
+    <section data-urgencia={urgencia} className="grid grid-cols-[56px_minmax(0,1fr)] border-t first:border-t-0 sm:grid-cols-[88px_minmax(0,1fr)]">
       <div className="border-r-[3px] border-double border-burdeos px-2 py-3 text-right sm:px-4">
         <span className={cn("block font-heading leading-none", etiqueta.length > 2 ? "text-sm" : "text-[28px]", roja && "text-burdeos")}>{etiqueta}</span>
         <span className="text-[11px] font-medium text-lapiz">{pie}</span>
@@ -188,7 +188,7 @@ function Asiento(p: {
 
 function Lista({ titulo, vacio, testid, children }: { titulo: string; vacio: string; testid: string; children: React.ReactNode[] }) {
   return (
-    <div data-testid={testid}>
+    <div data-testid={testid} className="min-w-0">
       <h2 className="mb-2 text-xl">{titulo}</h2>
       {children.length === 0 ? (
         <p className="border-t py-2.5 text-sm text-lapiz">{vacio}</p>

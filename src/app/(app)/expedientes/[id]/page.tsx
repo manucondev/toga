@@ -226,7 +226,7 @@ function Cuenta({ n }: { n: number }) {
 
 function Bloque({ titulo, accion, children }: { titulo: string; accion?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="flex min-w-0 flex-col gap-3">
+    <section aria-label={titulo} className="flex min-w-0 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-xl">{titulo}</h2>
         {accion}

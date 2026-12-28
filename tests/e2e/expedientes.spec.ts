@@ -29,7 +29,7 @@ test("ficha_muestra_partes_documentos_bitacora", async ({ page }) => {
 
   // Capa 6: partes y memoria viven en «Resumen», la pestaña inicial.
   await expect(page.getByTestId("proximo-plazo")).toBeVisible();
-  await expect(page.getByText("Hostelería Giralda Grupo, S.A.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Partes" }).getByText("Hostelería Giralda Grupo, S.A.")).toBeVisible();
   await expect(page.getByRole("tabpanel")).toContainText("improcedencia");
   await page.getByRole("tab", { name: "Documentos" }).click();
   await expect(page.getByRole("link", { name: "Carta de despido disciplinario.pdf" })).toBeVisible();
