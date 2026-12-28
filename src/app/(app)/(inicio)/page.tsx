@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AvisoRecorrido } from "@/components/recorrido/aviso-recorrido";
 import { diaMadrid, horaMadrid, hoyMadrid, sumarDias } from "@/lib/agenda/fechas";
 import { agendaEntre, documentosPorRevisar, misTareas, ultimosExpedientes } from "@/lib/datos/agenda";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
@@ -59,6 +60,8 @@ export default async function Hoy() {
           {texto.slice(rojo?.length ?? 0)}
         </p>
       </header>
+
+      <AvisoRecorrido />
 
       <div data-testid="hoy" className="overflow-hidden rounded-md border bg-card">
         {dias.length === 0 && sinFecha.length === 0 ? (

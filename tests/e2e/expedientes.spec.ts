@@ -67,3 +67,15 @@ test("la becaria no ve el expediente confidencial en la lista", async ({ page })
   await expect(page.getByTestId("fila-expediente").first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Divorcio contencioso/ })).toHaveCount(0);
 });
+
+test("la becaria no ve en la ficha lo que no puede hacer (capa 6)", async ({ page }) => {
+  await entrarComo(page, "becaria");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /Despido disciplinario/ }).click();
+  await expect(page.getByTestId("proximo-plazo")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Preguntar al asistente" })).toBeVisible();
+  for (const nombre of ["Editar", "Actualizar con el asistente"]) await expect(page.getByRole("link", { name: nombre })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Generar escrito" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Añadir parte" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Importar" })).toHaveCount(0);
+});
