@@ -51,29 +51,29 @@ export function ZonaSoltar({ clienteId, expedienteId, numero, children }: { clie
     >
       {children}
       {encima && (
-        <div aria-hidden className="t-aviso pointer-events-none fixed inset-3 z-40 grid place-items-center rounded-lg border-2 border-dashed border-burdeos bg-hoja/85">
+        <div aria-hidden className="t-aviso pointer-events-none fixed inset-3 z-40 grid place-items-center rounded-[22px] border-2 border-dashed border-naranja bg-background/90">
           <div className="flex flex-col items-center gap-2 text-center">
-            <FileUp className="size-8 text-burdeos" aria-hidden />
-            <p className="font-heading text-2xl">Suelta el archivo para subirlo a {numero}</p>
-            <p className="text-sm text-lapiz">PDF, Word, JPG, PNG o HEIC de hasta 20 MB. La IA lo leerá y te propondrá sus datos.</p>
+            <FileUp className="size-8 text-naranja" aria-hidden />
+            <p className="text-2xl font-semibold tracking-[-0.02em]">Suelta el archivo para subirlo a {numero}</p>
+            <p className="text-sm text-muted-foreground">PDF, Word, JPG, PNG o HEIC de hasta 20 MB. La IA lo leerá y te propondrá sus datos.</p>
           </div>
         </div>
       )}
       {estado.tipo !== "inactivo" && (
-        <div role="status" className="t-aviso fixed right-4 bottom-4 z-40 flex max-w-sm items-start gap-3 rounded-md border bg-popover px-4 py-3 text-sm shadow-[0_8px_24px_-12px_rgb(30_34_30/0.35)]">
+        <div role="status" className="t-aviso fixed right-4 bottom-4 z-40 flex max-w-sm items-start gap-3 rounded-2xl bg-tinta px-4 py-3 text-sm text-white shadow-[0_10px_30px_-12px_rgb(60_45_30/0.4)]">
           <p className="min-w-0 flex-1">
             {estado.tipo === "subiendo" ? (
               <span className="t-shimmer" data-text={`Subiendo ${estado.nombre}…`}>Subiendo {estado.nombre}…</span>
             ) : estado.r.ok ? (
               <>
-                Documento subido: <Link href={`/documentos/${estado.r.id}`} className="underline">{estado.r.nombre}</Link>.{estado.r.aviso && <> {estado.r.aviso}</>}
+                Documento subido: <Link href={`/documentos/${estado.r.id}`} className="text-naranja hover:underline">{estado.r.nombre}</Link>.{estado.r.aviso && <> {estado.r.aviso}</>}
               </>
             ) : (
               <span className="text-destructive">{estado.r.mensaje}</span>
             )}
           </p>
           {estado.tipo !== "subiendo" && (
-            <button type="button" aria-label="Cerrar el aviso" onClick={() => setEstado({ tipo: "inactivo" })} className="text-lapiz hover:text-foreground">
+            <button type="button" aria-label="Cerrar el aviso" onClick={() => setEstado({ tipo: "inactivo" })} className="text-muted-foreground hover:text-foreground">
               <X className="size-4" aria-hidden />
             </button>
           )}

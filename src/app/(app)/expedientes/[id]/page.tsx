@@ -1,4 +1,3 @@
-import { MessageSquareText, Pencil } from "lucide-react";
 import Link from "next/link";
 import { FormularioAnotacion } from "@/components/bitacora/formulario-anotacion";
 import { LineaTiempo } from "@/components/bitacora/linea-tiempo";
@@ -6,6 +5,8 @@ import { EtiquetaLectura } from "@/components/lectura/etiqueta-lectura";
 import { FormularioPlazo } from "@/components/plazos/formulario-plazo";
 import { ListaPlazos } from "@/components/plazos/lista-plazos";
 import { SubirDocumento } from "@/components/subir-documento";
+import { Iniciales } from "@/components/iniciales";
+import { NumeroExpediente } from "@/components/numero-expediente";
 import { ZonaSoltar } from "./zona-soltar";
 import { FormularioTarea, ListaTareas } from "@/components/tareas/tareas";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,7 @@ import { festivosDelDespacho, personasDelDespacho, plazosDeExpediente, tareasDeE
 import { obtenerFichaExpediente } from "@/lib/datos/expedientes";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { TIPOS_ESCRITO } from "@/lib/escritos/plantillas";
-import { urgencia } from "@/lib/hoy/agrupar";
+import { diasHasta } from "@/lib/hoy/agrupar";
 import type { Jurisdiccion } from "@/lib/plazos/calcular";
 import { fechaLegible } from "@/lib/plazos/calcular";
 import { cn } from "@/lib/utils";
@@ -46,73 +47,89 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
   const hoy = hoyMadrid();
   const pendientes = plazos.filter((p) => p.estado !== "cumplido");
   const proximo = pendientes[0] ?? null;
-  const urgenciaProximo = proximo ? urgencia(proximo.vencimiento, hoy) : null;
+
+  const dias = proximo ? diasHasta(proximo.vencimiento, hoy) : null;
+  const contrarios = partes.filter((p) => p.rol === "contrario").map((p) => p.nombre);
+  const estado = ESTADOS_EXPEDIENTE[e.estado as keyof typeof ESTADOS_EXPEDIENTE];
 
   const ficha = (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-col gap-5 border-b pb-6">
-        <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <h1 className="text-3xl leading-tight">
-              <span className="cifras align-middle font-mono text-base text-lapiz">{e.numero}</span>
-              <span className="text-lapiz"> · </span>
-              {e.titulo}
-            </h1>
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary">{ESTADOS_EXPEDIENTE[e.estado as keyof typeof ESTADOS_EXPEDIENTE]}</Badge>
-              {e.confidencial && <Badge variant="outline" className="border-burdeos text-burdeos">Confidencial</Badge>}
+      <header className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <p className="text-sm text-muted-foreground">
+              Expediente <NumeroExpediente numero={e.numero} />, {estado.toLowerCase()}
+              {e.confidencial && <Badge variant="destructive" className="ml-2 align-[1px]">Confidencial</Badge>}
+            </p>
+            <div className="ml-auto flex flex-wrap gap-2">
+              {editor && <MenuEscritos expedienteId={e.id} tipos={TIPOS_ESCRITO} />}
+              {editor && (
+                <Button asChild variant="outline">
+                  <Link href={`/expedientes/${e.id}/editar`}>Editar</Link>
+                </Button>
+              )}
+              <Button asChild>
+                <Link href={`/asistente?expediente=${e.id}`}>Preguntar al asistente</Link>
+              </Button>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline">
-              <Link href={`/asistente?expediente=${e.id}`}>
-                <MessageSquareText aria-hidden />
-                Preguntar al asistente
-              </Link>
-            </Button>
-            {editor && <MenuEscritos expedienteId={e.id} tipos={TIPOS_ESCRITO} />}
-            {editor && (
-              <Button asChild variant="outline">
-                <Link href={`/expedientes/${e.id}/editar`}>
-                  <Pencil aria-hidden />
-                  Editar
-                </Link>
-              </Button>
+          {/* El número va también en el título, oculto, para que el encabezado identifique el expediente. */}
+          <h1 className="text-[30px] leading-[1.15]">
+            <span className="sr-only">{e.numero} · </span>
+            {e.titulo}
+          </h1>
+          <p className="text-[17px] font-medium tracking-[-0.012em] text-tercera">
+            {cliente?.nombre ?? "Sin cliente"}
+            {contrarios.length > 0 && ` contra ${contrarios.join(", ")}`}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+          <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-2xl bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))]">
+            <Dato etiqueta="Cliente">
+              {cliente ? <Link href={`/clientes/${cliente.id}`} className="underline decoration-input underline-offset-4 hover:decoration-foreground">{cliente.nombre}</Link> : "Sin cliente"}
+            </Dato>
+            <Dato etiqueta="Responsable">
+              {responsable ? (
+                <span className="flex items-center gap-2"><Iniciales nombre={responsable.nombre} className="size-[22px] text-[9.5px]" />{responsable.nombre}</span>
+              ) : (
+                "Sin asignar"
+              )}
+            </Dato>
+            <Dato etiqueta="Órgano judicial">{e.organo_judicial || "Sin indicar"}</Dato>
+            <Dato etiqueta="Nº de autos"><span className="cifras">{e.numero_autos || "Sin indicar"}</span></Dato>
+            <Dato etiqueta="Jurisdicción">{JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]}{e.materia && `, ${e.materia.toLowerCase()}`}</Dato>
+            <Dato etiqueta="Abierto el">{fechaCorta(e.created_at)}</Dato>
+          </dl>
+
+          {/* La cuenta atrás: lo único en negro de la ficha. Ámbar a menos de una semana, rojo si vence hoy o venció. */}
+          <div data-testid="proximo-plazo" className="flex min-w-0 flex-col rounded-2xl bg-tinta px-5 py-4 text-white">
+            <span className="text-[12.5px] font-medium text-[#a9adb3]">Próximo plazo</span>
+            {proximo && dias !== null ? (
+              <>
+                <span
+                  className={cn(
+                    "mt-2.5 flex items-baseline gap-1.5",
+                    dias <= 0 ? "text-[#ff8a80]" : dias < 7 ? "text-[#ffb35c]" : "text-white",
+                  )}
+                >
+                  {dias > 0 ? (
+                    <>
+                      <span className="cifra-grande text-[72px]">{dias}</span>
+                      <span className="text-[17px] font-semibold tracking-[-0.01em]">{dias === 1 ? "día" : "días"}</span>
+                    </>
+                  ) : (
+                    <span className="cifra-grande text-[52px]">{dias === 0 ? "Vence hoy" : `Vencido hace ${-dias} ${dias === -1 ? "día" : "días"}`}</span>
+                  )}
+                </span>
+                <span className="mt-2 truncate font-semibold">{proximo.descripcion}</span>
+                <span className="mt-0.5 text-[13px] text-[#a9adb3] first-letter:uppercase">{fechaLegible(proximo.vencimiento)}</span>
+              </>
+            ) : (
+              <span className="mt-3 text-[15px] font-semibold">Ninguno pendiente</span>
             )}
           </div>
         </div>
-
-        <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 text-sm sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(15rem,1.2fr)]">
-          <Dato etiqueta="Cliente">
-            {cliente ? <Link href={`/clientes/${cliente.id}`} className="underline decoration-linea underline-offset-4 hover:decoration-foreground">{cliente.nombre}</Link> : "Sin cliente"}
-          </Dato>
-          <Dato etiqueta="Órgano judicial">{e.organo_judicial || "Sin indicar"}</Dato>
-          <Dato etiqueta="Nº de autos"><span className="cifras">{e.numero_autos || "Sin indicar"}</span></Dato>
-          <div
-            data-testid="proximo-plazo"
-            className={cn(
-              "rounded-md border px-3 py-2",
-              urgenciaProximo === "vencido" && "border-burdeos bg-burdeos-suave",
-              urgenciaProximo === "hoy" && "border-burdeos",
-              urgenciaProximo === "semana" && "border-ambar/60 bg-ambar-suave",
-            )}
-          >
-            <dt className="text-xs text-lapiz">Próximo plazo</dt>
-            <dd>
-              {proximo ? (
-                <>
-                  <span className={cn("font-medium", (urgenciaProximo === "vencido" || urgenciaProximo === "hoy") && "text-burdeos", urgenciaProximo === "semana" && "text-ambar")}>
-                    {urgenciaProximo === "vencido" ? "Vencido el " : urgenciaProximo === "hoy" ? "Vence hoy, " : "Vence el "}
-                    {fechaLegible(proximo.vencimiento)}
-                  </span>
-                  <span className="block truncate text-lapiz">{proximo.descripcion}</span>
-                </>
-              ) : (
-                <span className="text-lapiz">Ninguno pendiente</span>
-              )}
-            </dd>
-          </div>
-        </dl>
       </header>
 
       <Tabs defaultValue="resumen">
@@ -136,38 +153,30 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           <Bloque
             titulo="Memoria"
             accion={
-              editor && <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-sm text-lapiz underline decoration-linea underline-offset-4 hover:text-foreground">
-                Actualizar con el asistente
+              editor && <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-[13px] font-medium text-naranja hover:underline">
+                Actualizar con el asistente ›
               </Link>
             }
           >
             {e.memoria ? (
               <p className="max-w-[70ch] text-sm whitespace-pre-line">{e.memoria}</p>
             ) : (
-              <p className="text-sm text-lapiz">Sin memoria todavía.{editor && " El asistente puede proponer una; solo se guarda si la confirmas."}</p>
+              <p className="text-sm text-muted-foreground">Sin memoria todavía.{editor && " El asistente puede proponer una; solo se guarda si la confirmas."}</p>
             )}
           </Bloque>
 
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-            <Bloque titulo="Datos">
-              <dl className="grid grid-cols-2 gap-3 text-sm">
-                <Dato etiqueta="Materia">{e.materia || "Sin indicar"}</Dato>
-                <Dato etiqueta="Jurisdicción">{JURISDICCIONES[e.jurisdiccion as keyof typeof JURISDICCIONES]}</Dato>
-                <Dato etiqueta="Responsable">{responsable?.nombre ?? "Sin asignar"}</Dato>
-                <Dato etiqueta="Abierto el">{fechaCorta(e.created_at)}</Dato>
-              </dl>
-            </Bloque>
+          <div className="max-w-3xl">
             <Bloque titulo="Partes">
               <div className="flex flex-col gap-4">
                 {partes.length === 0 ? (
-                  <p className="text-sm text-lapiz">No hay partes registradas.</p>
+                  <p className="text-sm text-muted-foreground">No hay partes registradas.</p>
                 ) : (
-                  <ul className="divide-y border-y text-sm">
+                  <ul className="divide-y text-sm">
                     {partes.map((p) => (
                       <li key={p.id} className="flex flex-wrap items-baseline gap-x-3 py-2">
                         <span className="font-medium">{p.nombre}</span>
-                        <span className="text-lapiz">{ROLES_PARTE[p.rol as keyof typeof ROLES_PARTE]}</span>
-                        {p.documento_identidad && <span className="cifras ml-auto font-mono text-xs text-lapiz">{p.documento_identidad}</span>}
+                        <span className="text-muted-foreground">{ROLES_PARTE[p.rol as keyof typeof ROLES_PARTE]}</span>
+                        {p.documento_identidad && <span className="cifras ml-auto font-mono text-xs text-muted-foreground">{p.documento_identidad}</span>}
                       </li>
                     ))}
                   </ul>
@@ -181,14 +190,14 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
         <TabsContent value="documentos" className="flex flex-col gap-4 pt-4">
           {editor && cliente && <SubirDocumento clienteId={cliente.id} expedienteId={e.id} />}
           {documentos.length === 0 ? (
-            <p className="text-sm text-lapiz">No hay documentos en este expediente.</p>
+            <p className="text-sm text-muted-foreground">No hay documentos en este expediente.</p>
           ) : (
-            <ul className="divide-y rounded-md border bg-card text-sm">
+            <ul className="divide-y rounded-2xl bg-bloque px-1 text-sm">
               {documentos.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5">
                   <Link href={`/documentos/${d.id}`} className="font-medium hover:underline">{d.nombre}</Link>
                   <EtiquetaLectura estado={d.estado_lectura} />
-                  <span className="cifras ml-auto text-lapiz">{fechaCorta(d.created_at)}</span>
+                  <span className="cifras ml-auto text-muted-foreground">{fechaCorta(d.created_at)}</span>
                 </li>
               ))}
             </ul>
@@ -212,7 +221,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
 
         <TabsContent value="bitacora" className="flex flex-col gap-4 pt-4">
           <FormularioAnotacion expedienteId={e.id} />
-          <div className="rounded-md border bg-card px-4">
+          <div className="rounded-2xl bg-bloque px-5">
             <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} />
           </div>
         </TabsContent>
@@ -228,14 +237,14 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
 }
 
 function Cuenta({ n }: { n: number }) {
-  return n > 0 ? <span className="cifras ml-1 text-xs text-lapiz">{n}</span> : null;
+  return n > 0 ? <span className="cifras ml-1 text-xs font-normal text-tercera">{n}</span> : null;
 }
 
 function Bloque({ titulo, accion, children }: { titulo: string; accion?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section aria-label={titulo} className="flex min-w-0 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl">{titulo}</h2>
+        <h2 className="text-[17px]">{titulo}</h2>
         {accion}
       </div>
       {children}
@@ -246,8 +255,8 @@ function Bloque({ titulo, accion, children }: { titulo: string; accion?: React.R
 function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-lapiz">{etiqueta}</dt>
-      <dd>{children}</dd>
+      <dt className="text-[12.5px] text-muted-foreground">{etiqueta}</dt>
+      <dd className="mt-0.5 text-[15px] font-semibold">{children}</dd>
     </div>
   );
 }

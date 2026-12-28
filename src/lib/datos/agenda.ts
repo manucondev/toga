@@ -97,8 +97,8 @@ export type Evento = {
 export async function agendaEntre(desde: string, hasta: string) {
   const supabase = await crearClienteServidor();
   const [plazos, eventos, tareas] = await Promise.all([
-    supabase.from("plazos").select(`${CAMPOS_PLAZO}, expedientes(id, numero, titulo)`).neq("estado", "cumplido").gte("vencimiento", desde).lte("vencimiento", hasta).order("vencimiento"),
-    supabase.from("eventos").select("id, expediente_id, tipo, titulo, inicio, fin, lugar, expedientes(id, numero, titulo)").gte("inicio", instanteMadrid(desde, "00:00")).lt("inicio", instanteMadrid(sumarDias(hasta, 1), "00:00")).order("inicio"),
+    supabase.from("plazos").select(`${CAMPOS_PLAZO}, expedientes(id, numero, titulo, perfiles!expedientes_responsable_id_fkey(nombre))`).neq("estado", "cumplido").gte("vencimiento", desde).lte("vencimiento", hasta).order("vencimiento"),
+    supabase.from("eventos").select("id, expediente_id, tipo, titulo, inicio, fin, lugar, expedientes(id, numero, titulo, perfiles!expedientes_responsable_id_fkey(nombre))").gte("inicio", instanteMadrid(desde, "00:00")).lt("inicio", instanteMadrid(sumarDias(hasta, 1), "00:00")).order("inicio"),
     supabase.from("tareas").select(CAMPOS_TAREA).neq("estado", "hecha").gte("fecha_limite", desde).lte("fecha_limite", hasta).order("fecha_limite"),
   ]);
   return {

@@ -81,3 +81,45 @@ export function frase(r: Recuento): string {
   const ultima = partes.pop()!;
   return `${partes.length ? `${partes.join(", ")} y ` : ""}${ultima}.`;
 }
+
+/** Días entre dos fechas AAAA-MM-DD (negativo si `fecha` ya pasó). */
+export function diasHasta(fecha: string, hoy: string): number {
+  return Math.round((Date.parse(`${fecha}T12:00:00Z`) - Date.parse(`${hoy}T12:00:00Z`)) / 86_400_000);
+}
+
+/**
+ * Lo único que va en la tarjeta negra de «Hoy»: el plazo vencido más antiguo; si no hay, el de hoy o el siguiente.
+ * Solo plazos, que son lo que no se puede dejar pasar.
+ */
+export function destacado(elementos: ElementoHoy[], hoy: string): { elemento: ElementoHoy; dias: number } | null {
+  const plazo = elementos.filter((e) => e.tipo === "plazo").sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
+  return plazo ? { elemento: plazo, dias: diasHasta(plazo.fecha, hoy) } : null;
+}
+
+export function textoDias(dias: number): string {
+  if (dias === -1) return "Vencido ayer";
+  if (dias < 0) return `Vencido hace ${-dias} días`;
+  if (dias === 0) return "Vence hoy";
+  if (dias === 1) return "Vence mañana";
+  return `Vence en ${dias} días`;
+}
+
+const DIA_SEMANA = new Intl.DateTimeFormat("es-ES", { weekday: "long", timeZone: "UTC" });
+
+/** «Hoy», «Mañana» o el día de la semana con mayúscula. */
+export function etiquetaDia(fecha: string, hoy: string): string {
+  if (fecha === hoy) return "Hoy";
+  if (fecha === sumarDias(hoy, 1)) return "Mañana";
+  const d = DIA_SEMANA.format(new Date(`${fecha}T12:00:00Z`));
+  return d.charAt(0).toUpperCase() + d.slice(1);
+}
+
+/** El primer elemento de un tipo entre hoy y dentro de 7 días, para el pie de las tarjetas. */
+export function primero(elementos: ElementoHoy[], tipo: TipoHoy, hoy: string): ElementoHoy | null {
+  const fin = sumarDias(hoy, 7);
+  return (
+    elementos
+      .filter((e) => e.tipo === tipo && e.fecha >= hoy && e.fecha <= fin)
+      .sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora ?? "").localeCompare(b.hora ?? ""))[0] ?? null
+  );
+}

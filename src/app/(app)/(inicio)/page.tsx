@@ -1,203 +1,219 @@
 import Link from "next/link";
+import { Iniciales } from "@/components/iniciales";
+import { NumeroExpediente } from "@/components/numero-expediente";
 import { AvisoRecorrido } from "@/components/recorrido/aviso-recorrido";
+import { Button } from "@/components/ui/button";
 import { diaMadrid, horaMadrid, hoyMadrid, sumarDias } from "@/lib/agenda/fechas";
-import { agendaEntre, documentosPorRevisar, misTareas, ultimosExpedientes } from "@/lib/datos/agenda";
+import { agendaEntre, documentosPorRevisar, misTareas } from "@/lib/datos/agenda";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
-import { agruparPorDia, frase, recuento, textoVencidos, type DiaHoy, type ElementoHoy } from "@/lib/hoy/agrupar";
+import { agruparPorDia, destacado, etiquetaDia, frase, primero, recuento, textoDias, type DiaHoy, type ElementoHoy } from "@/lib/hoy/agrupar";
 import { fechaLegible } from "@/lib/plazos/calcular";
 import { cn } from "@/lib/utils";
 
 const TIPO = { plazo: "Plazo", senalamiento: "Señalamiento", cita: "Cita", tarea: "Tarea" } as const;
+type ConResponsable = { perfiles?: { nombre: string } | null } | null;
+const responsableDe = (x: unknown) => (x as ConResponsable)?.perfiles?.nombre ?? null;
 
 /**
- * «Hoy» (capa 6, sustituye al panel de CA-3.9): una sola lista, como un libro registro, con los plazos vencidos y
- * los de las dos próximas semanas, los señalamientos y citas, y las tareas de quien mira. Cada asiento abre su
- * expediente. Debajo, lo que la IA ha leído y los últimos expedientes.
+ * «Hoy» (capa 6, sustituye al panel de CA-3.9). Arriba, cuatro tarjetas: en negro el plazo que no se puede dejar
+ * pasar y, en gris, lo que vence esta semana. Debajo, la lista por días con los plazos vencidos y los de las dos
+ * próximas semanas, los señalamientos y citas, y las tareas de quien mira. A la derecha, lo que la IA ha leído.
  */
 export default async function Hoy() {
   const usuario = await obtenerUsuarioActual();
   const hoy = hoyMadrid();
-  const [agenda, tareas, porRevisar, recientes] = await Promise.all([
+  const [agenda, tareas, porRevisar] = await Promise.all([
     agendaEntre(sumarDias(hoy, -60), sumarDias(hoy, 14)),
     misTareas(usuario.id),
     documentosPorRevisar(),
-    ultimosExpedientes(),
   ]);
 
   const elementos: ElementoHoy[] = [
     ...agenda.plazos.map((p): ElementoHoy => ({
       id: `plazo-${p.id}`, tipo: "plazo", fecha: p.vencimiento, hora: null, titulo: p.descripcion, detalle: null,
-      expediente: p.expedientes, responsable: null, prioridad: null,
+      expediente: p.expedientes, responsable: responsableDe(p.expedientes), prioridad: null,
     })),
     ...agenda.eventos
       .filter((e) => diaMadrid(e.inicio) >= hoy)
       .map((e): ElementoHoy => ({
         id: `evento-${e.id}`, tipo: e.tipo, fecha: diaMadrid(e.inicio), hora: horaMadrid(e.inicio), titulo: e.titulo,
-        detalle: e.lugar, expediente: e.expedientes ?? null, responsable: null, prioridad: null,
+        detalle: e.lugar, expediente: e.expedientes ?? null, responsable: responsableDe(e.expedientes), prioridad: null,
       })),
     ...tareas
       .filter((t) => t.fecha_limite && t.fecha_limite <= sumarDias(hoy, 14))
       .map((t): ElementoHoy => ({
-        id: `tarea-${t.id}`, tipo: "tarea", fecha: t.fecha_limite!, hora: null, titulo: t.titulo, detalle: null,
+        id: `tarea-${t.id}`, tipo: "tarea", fecha: t.fecha_limite!, hora: null, titulo: t.titulo,
+        detalle: t.prioridad === "alta" ? "prioridad alta" : null,
         expediente: t.expedientes ?? null, responsable: t.perfiles?.nombre ?? null, prioridad: t.prioridad,
       })),
   ];
   const dias = agruparPorDia(elementos, hoy);
   const sinFecha = tareas.filter((t) => !t.fecha_limite);
   const r = recuento(elementos, hoy);
-  const texto = frase(r);
-  const rojo = textoVencidos(r);
+  const negro = destacado(elementos, hoy);
+  const plazo1 = primero(elementos, "plazo", hoy);
+  const senal1 = primero(elementos, "senalamiento", hoy);
+  const altas = elementos.filter((e) => e.tipo === "tarea" && e.prioridad === "alta" && e.fecha <= sumarDias(hoy, 7)).length;
 
   return (
-    <section className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h1 className="text-4xl leading-none">Hoy</h1>
-          <span className="inline-block text-sm text-lapiz first-letter:uppercase">{fechaLegible(hoy)}</span>
-        </div>
-        <p data-testid="recuento-hoy" className="text-[15px]">
-          {rojo && <span className="font-semibold text-burdeos">{rojo}</span>}
-          {texto.slice(rojo?.length ?? 0)}
-        </p>
-      </header>
-
-      <AvisoRecorrido />
-
-      <div data-testid="hoy" className="overflow-hidden rounded-md border bg-card">
-        {dias.length === 0 && sinFecha.length === 0 ? (
-          <p className="px-5 py-8 text-sm text-lapiz">Nada vence en las dos próximas semanas. Los plazos nuevos aparecerán aquí en cuanto los confirmes.</p>
-        ) : (
-          <>
-            {dias.map((d) => <Dia key={d.fecha} dia={d} hoy={hoy} />)}
-            {sinFecha.length > 0 && (
-              <Margen etiqueta="Sin fecha" pie="tareas tuyas">
-                {sinFecha.map((t) => (
-                  <Asiento
-                    key={t.id}
-                    href={t.expedientes ? `/expedientes/${t.expedientes.id}` : "/tareas"}
-                    tipo={`Tarea${t.prioridad === "alta" ? ", alta" : ""}`}
-                    titulo={t.titulo}
-                    expediente={t.expedientes ?? null}
-                  />
-                ))}
-              </Margen>
-            )}
-          </>
-        )}
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-baseline gap-x-3 text-[30px] leading-tight tracking-[-0.024em]">
+        <h1 className="text-[30px]">Hoy</h1>
+        <span className="font-medium text-[#b3b5ba] first-letter:uppercase">{fechaLegible(hoy)}</span>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <Lista titulo="Leídos por la IA, por revisar" vacio="Nada pendiente de revisar." testid="por-revisar">
-          {porRevisar.map((d) => (
-            <li key={d.id}>
-              <Link href={`/documentos/${d.id}`} className="flex items-baseline gap-3 py-2.5 hover:text-burdeos">
-                <span className="rounded-sm bg-muted px-1.5 py-0.5 text-[11px] font-medium text-foreground">IA</span>
-                <span className="min-w-0 flex-1 truncate">{d.nombre}</span>
-                {d.expedientes && <span className="cifras font-mono text-xs text-lapiz">{d.expedientes.numero}</span>}
-              </Link>
-            </li>
-          ))}
-        </Lista>
-        <Lista titulo="Últimos expedientes" vacio="Sin expedientes." testid="ultimos-expedientes">
-          {recientes.map((e) => (
-            <li key={e.id}>
-              <Link href={`/expedientes/${e.id}`} className="flex items-baseline gap-3 py-2.5 hover:text-burdeos">
-                <span className="min-w-0 flex-1 truncate">{e.titulo}</span>
-                <span className="cifras font-mono text-xs text-lapiz">{e.numero}</span>
-              </Link>
-            </li>
-          ))}
-        </Lista>
+      {/* La frase completa, para lectores de pantalla; a la vista, las tarjetas. */}
+      <div data-testid="recuento-hoy" className="grid grid-cols-2 gap-2.5 lg:grid-cols-[minmax(0,1.55fr)_repeat(3,minmax(0,1fr))]">
+        <p className="sr-only">{frase(r)}</p>
+        {negro && (
+          <Link
+            href={negro.elemento.expediente ? `/expedientes/${negro.elemento.expediente.id}` : "/agenda"}
+            className="col-span-2 flex min-w-0 flex-col rounded-2xl bg-tinta px-4 py-3.5 text-white transition-transform duration-150 active:scale-[0.99] lg:col-span-1"
+          >
+            <span className={cn("text-[12.5px] font-medium", negro.dias <= 0 ? "text-[#ff8a80]" : "text-[#a9adb3]")}>
+              {negro.dias > 1 ? `Próximo plazo, en ${negro.dias} días` : textoDias(negro.dias)}
+            </span>
+            <span className="mt-2 line-clamp-2 text-[15px] leading-snug font-semibold">{negro.elemento.titulo}</span>
+            <span className="mt-auto flex items-center justify-between gap-3 pt-3 text-[13px]">
+              {negro.elemento.expediente ? <NumeroExpediente numero={negro.elemento.expediente.numero} className="text-[#a9adb3] [&>span]:text-white" /> : <span />}
+              <span className="font-medium">Abrir ›</span>
+            </span>
+          </Link>
+        )}
+        <Clave href="/agenda" etiqueta="Plazos esta semana" n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} />
+        <Clave href="/agenda" etiqueta="Señalamientos" n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} />
+        <Clave href="/tareas" etiqueta="Tareas tuyas" n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} />
+      </div>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <div className="mb-1 flex items-baseline">
+            <h2 className="text-[17px]">Próximas dos semanas</h2>
+            <Link href="/agenda" className="ml-auto text-[13px] font-medium text-naranja hover:underline">Ver la agenda ›</Link>
+          </div>
+          <div data-testid="hoy">
+            {dias.length === 0 && sinFecha.length === 0 ? (
+              <p className="py-6 text-sm text-muted-foreground">Nada vence en las dos próximas semanas. Los plazos nuevos aparecerán aquí en cuanto los confirmes.</p>
+            ) : (
+              <>
+                {dias.map((d) => <Dia key={d.fecha} dia={d} hoy={hoy} />)}
+                {sinFecha.length > 0 && (
+                  <Bloque etiqueta="Sin fecha" pie="tareas tuyas">
+                    {sinFecha.map((t) => (
+                      <Asiento
+                        key={t.id}
+                        href={t.expedientes ? `/expedientes/${t.expedientes.id}` : "/tareas"}
+                        titulo={t.titulo}
+                        subtitulo={`Tarea${t.prioridad === "alta" ? ", prioridad alta" : ""}`}
+                        expediente={t.expedientes ?? null}
+                        responsable={t.perfiles?.nombre ?? null}
+                      />
+                    ))}
+                  </Bloque>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-3">
+          <div data-testid="por-revisar" className="rounded-2xl bg-bloque px-[18px] py-4">
+            <h2 className="mb-1.5 text-[17px]">Leídos por la IA</h2>
+            {porRevisar.length === 0 ? (
+              <p className="py-1 text-sm text-muted-foreground">Nada pendiente de revisar.</p>
+            ) : (
+              <>
+                <ul className="text-[13.5px]">
+                  {porRevisar.slice(0, 4).map((d) => (
+                    <li key={d.id}>
+                      <Link href={`/documentos/${d.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-1.5 hover:text-naranja">
+                        <span className="truncate">{d.nombre}</span>
+                        {d.expedientes && <NumeroExpediente numero={d.expedientes.numero} className="text-[12px]" />}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {porRevisar.length > 4 && <p className="pt-1 text-[12.5px] text-muted-foreground">Y {porRevisar.length - 4} más.</p>}
+                <Button asChild size="sm" className="mt-2.5">
+                  <Link href={`/documentos/${porRevisar[0].id}`}>Revisar el primero</Link>
+                </Button>
+              </>
+            )}
+          </div>
+          <AvisoRecorrido />
+        </div>
       </div>
     </section>
   );
 }
 
-const SEMANA = new Intl.DateTimeFormat("es-ES", { weekday: "short", timeZone: "UTC" });
-const MES = new Intl.DateTimeFormat("es-ES", { month: "short", timeZone: "UTC" });
+function Clave({ href, etiqueta, n, pie }: { href: string; etiqueta: string; n: number; pie: string }) {
+  return (
+    <Link href={href} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-4 py-3.5 transition-colors duration-150 hover:bg-bloque-hondo">
+      <span className="text-[12.5px] font-medium text-muted-foreground">{etiqueta}</span>
+      <span className="cifra-grande mt-2 text-[40px]">{n}</span>
+      <span className="mt-1 truncate text-[12.5px] text-muted-foreground">{pie}</span>
+    </Link>
+  );
+}
+
+const CORTA = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "UTC" });
 
 function Dia({ dia, hoy }: { dia: DiaHoy; hoy: string }) {
-  const fecha = new Date(`${dia.fecha}T12:00:00Z`);
-  const roja = dia.urgencia === "vencido" || dia.urgencia === "hoy";
-  const pie = dia.fecha === hoy ? "hoy" : `${SEMANA.format(fecha).replace(".", "")}${fecha.getUTCDate() === 1 || dia.urgencia === "vencido" ? ` · ${MES.format(fecha).replace(".", "")}` : ""}`;
+  const vencido = dia.urgencia === "vencido";
+  const etiqueta = vencido ? "Vencido" : etiquetaDia(dia.fecha, hoy);
+  const fecha = CORTA.format(new Date(`${dia.fecha}T12:00:00Z`)).replace(".", "");
   return (
-    <Margen etiqueta={String(fecha.getUTCDate())} pie={pie} roja={roja} urgencia={dia.urgencia}>
+    <Bloque etiqueta={etiqueta} pie={fecha} roja={vencido || dia.urgencia === "hoy"} urgencia={dia.urgencia}>
       {dia.elementos.map((e) => (
         <Asiento
           key={e.id}
           href={e.expediente ? `/expedientes/${e.expediente.id}` : e.tipo === "tarea" ? "/tareas" : "/agenda"}
           hora={e.hora}
-          tipo={`${TIPO[e.tipo]}${e.tipo === "tarea" && e.prioridad === "alta" ? ", alta" : ""}`}
-          plazo={e.tipo === "plazo"}
-          sello={e.tipo === "plazo" && dia.urgencia === "vencido" ? "Vencido" : e.tipo === "plazo" && dia.urgencia === "hoy" ? "Vence hoy" : null}
           titulo={e.titulo}
-          detalle={e.detalle}
+          subtitulo={[TIPO[e.tipo], e.detalle].filter(Boolean).join(", ")}
+          rojo={e.tipo === "plazo" && (vencido || dia.urgencia === "hoy")}
           expediente={e.expediente}
+          responsable={e.responsable}
         />
       ))}
-    </Margen>
+    </Bloque>
   );
 }
 
-/** Un día del libro: el número en el margen, tras la regla doble roja, y sus asientos a la derecha. */
-function Margen({ etiqueta, pie, roja = false, urgencia, children }: { etiqueta: string; pie: string; roja?: boolean; urgencia?: string; children: React.ReactNode }) {
+/** Un día: su nombre a la izquierda (en rojo si vence o venció) y sus asientos a la derecha. */
+function Bloque({ etiqueta, pie, roja = false, urgencia, children }: { etiqueta: string; pie: string; roja?: boolean; urgencia?: string; children: React.ReactNode }) {
   return (
-    <section data-urgencia={urgencia} className="grid grid-cols-[56px_minmax(0,1fr)] border-t first:border-t-0 sm:grid-cols-[88px_minmax(0,1fr)]">
-      <div className="border-r-[3px] border-double border-burdeos px-2 py-3 text-right sm:px-4">
-        <span className={cn("block font-heading leading-none", etiqueta.length > 2 ? "text-sm" : "text-[28px]", roja && "text-burdeos")}>{etiqueta}</span>
-        <span className="text-[11px] font-medium text-lapiz">{pie}</span>
+    <section data-urgencia={urgencia} className="grid grid-cols-[minmax(0,1fr)] gap-x-3.5 border-t py-3 first:border-t-0 first:pt-1 sm:grid-cols-[78px_minmax(0,1fr)]">
+      <div className="pb-1 sm:pt-2 sm:pb-0">
+        <span className={cn("text-sm font-semibold", roja && "text-rojo")}>{etiqueta}</span>
+        <span className="ml-2 text-[12.5px] text-tercera sm:ml-0 sm:block">{pie}</span>
       </div>
-      <ul className="divide-y divide-linea-suave">{children}</ul>
+      <ul className="flex flex-col">{children}</ul>
     </section>
   );
 }
 
 function Asiento(p: {
-  href: string; hora?: string | null; tipo: string; plazo?: boolean; sello?: string | null; titulo: string; detalle?: string | null;
-  expediente: { numero: string; titulo: string } | null;
+  href: string; hora?: string | null; titulo: string; subtitulo: string; rojo?: boolean;
+  expediente: { numero: string } | null; responsable: string | null;
 }) {
   return (
     <li>
       <Link
         href={p.href}
-        className="grid grid-cols-1 gap-x-4 gap-y-0.5 px-3 py-2.5 transition-colors duration-150 hover:bg-papel/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:grid-cols-[52px_104px_1fr_minmax(0,170px)] sm:items-baseline sm:px-4"
+        className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto_28px] items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-150 hover:bg-bloque focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <span className="cifras hidden font-mono text-xs text-lapiz sm:block">{p.hora}</span>
-        <span className={cn("text-xs text-lapiz", p.plazo && "font-semibold text-burdeos")}>
-          {p.hora && <span className="cifras font-mono sm:hidden">{p.hora} · </span>}
-          {p.tipo}
-        </span>
         <span className="min-w-0">
-          <span className="font-medium">{p.titulo}</span>
-          {p.sello && (
-            <span className={cn("ml-2 inline-block rounded-sm border border-burdeos px-1.5 py-px align-[1px] text-[10.5px] font-semibold text-burdeos", p.sello === "Vencido" && "bg-burdeos text-hoja")}>
-              {p.sello}
-            </span>
-          )}
-          {p.detalle && <span className="block text-[12.5px] text-lapiz">{p.detalle}</span>}
+          <span className="block truncate font-semibold">{p.titulo}</span>
+          <span className={cn("block truncate text-[13px] text-muted-foreground", p.rojo && "text-rojo")}>{p.subtitulo}</span>
         </span>
-        {p.expediente ? (
-          <span className="min-w-0 text-[12.5px]">
-            <span className="cifras font-mono">{p.expediente.numero}</span>
-            <span className="block truncate text-xs text-lapiz">{p.expediente.titulo}</span>
-          </span>
-        ) : (
-          <span />
-        )}
+        <span className="text-right whitespace-nowrap">
+          {p.hora && <span className="cifras block font-semibold">{p.hora}</span>}
+          {p.expediente && <NumeroExpediente numero={p.expediente.numero} className="text-[12px]" />}
+        </span>
+        {p.responsable ? <Iniciales nombre={p.responsable} className="size-[26px]" /> : <span />}
       </Link>
     </li>
-  );
-}
-
-function Lista({ titulo, vacio, testid, children }: { titulo: string; vacio: string; testid: string; children: React.ReactNode[] }) {
-  return (
-    <div data-testid={testid} className="min-w-0">
-      <h2 className="mb-2 text-xl">{titulo}</h2>
-      {children.length === 0 ? (
-        <p className="border-t py-2.5 text-sm text-lapiz">{vacio}</p>
-      ) : (
-        <ul className="divide-y border-y text-sm">{children}</ul>
-      )}
-    </div>
   );
 }

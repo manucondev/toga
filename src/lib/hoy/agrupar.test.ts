@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparPorDia, frase, recuento, urgencia, type ElementoHoy } from "./agrupar";
+import { agruparPorDia, destacado, etiquetaDia, frase, primero, recuento, textoDias, urgencia, type ElementoHoy } from "./agrupar";
 
 const HOY = "2026-12-28";
 const exp = { id: "e1", numero: "2026/0001", titulo: "Reclamación" };
@@ -65,5 +65,54 @@ describe("recuento y frase", () => {
     );
     expect(frase({ plazosVencidos: 0, plazosSemana: 1, senalamientosSemana: 0, tareas: 1 })).toBe("1 plazo esta semana y 1 tarea tuya.");
     expect(frase({ plazosVencidos: 0, plazosSemana: 0, senalamientosSemana: 0, tareas: 0 })).toBe("Nada vence esta semana.");
+  });
+});
+
+describe("destacado", () => {
+  it("elige el plazo vencido más antiguo y cuenta los días", () => {
+    const d = destacado(
+      [el({ id: "v1", tipo: "plazo", fecha: "2026-12-26" }), el({ id: "v2", tipo: "plazo", fecha: "2026-12-20" }), el({ id: "t", tipo: "tarea", fecha: "2026-12-01" })],
+      HOY,
+    );
+    expect(d?.elemento.id).toBe("v2");
+    expect(d?.dias).toBe(-8);
+  });
+  it("si no hay vencidos, el plazo de hoy o el próximo; nunca una tarea ni un señalamiento", () => {
+    expect(destacado([el({ id: "s", tipo: "senalamiento", fecha: HOY }), el({ id: "p", tipo: "plazo", fecha: "2027-01-02" })], HOY)).toEqual({
+      elemento: expect.objectContaining({ id: "p" }),
+      dias: 5,
+    });
+    expect(destacado([el({ id: "t", tipo: "tarea", fecha: HOY })], HOY)).toBeNull();
+  });
+});
+
+describe("textoDias", () => {
+  it("dice cuánto falta o cuánto hace", () => {
+    expect(textoDias(-1)).toBe("Vencido ayer");
+    expect(textoDias(-3)).toBe("Vencido hace 3 días");
+    expect(textoDias(0)).toBe("Vence hoy");
+    expect(textoDias(1)).toBe("Vence mañana");
+    expect(textoDias(9)).toBe("Vence en 9 días");
+  });
+});
+
+describe("etiquetaDia", () => {
+  it("usa hoy y mañana, y el día de la semana para el resto", () => {
+    expect(etiquetaDia(HOY, HOY)).toBe("Hoy");
+    expect(etiquetaDia("2026-12-29", HOY)).toBe("Mañana");
+    expect(etiquetaDia("2026-12-30", HOY)).toBe("Miércoles");
+    expect(etiquetaDia("2026-12-26", HOY)).toBe("Sábado");
+  });
+});
+
+describe("primero", () => {
+  it("da el primer elemento de un tipo desde hoy hasta dentro de 7 días", () => {
+    const lista = [
+      el({ id: "vencido", tipo: "plazo", fecha: "2026-12-20" }),
+      el({ id: "lejos", tipo: "plazo", fecha: "2027-01-10" }),
+      el({ id: "jueves", tipo: "plazo", fecha: "2026-12-31" }),
+    ];
+    expect(primero(lista, "plazo", HOY)?.id).toBe("jueves");
+    expect(primero(lista, "senalamiento", HOY)).toBeNull();
   });
 });
