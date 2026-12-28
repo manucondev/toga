@@ -47,6 +47,8 @@ async function ttfb(page: Page, url: string) {
 
 test("tiempos y capturas de las pantallas principales", async ({ page }) => {
   mkdirSync(DIR, { recursive: true });
+  // Sin movimiento: ninguna captura sale a mitad de una transición (V-1). Las transiciones tienen su propio vídeo.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await entrarComo(page, "socia");
   await page.goto("/expedientes");
   const ficha = await page.locator('a[href^="/expedientes/"]:not([href$="/nuevo"])').first().getAttribute("href");
