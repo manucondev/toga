@@ -313,6 +313,10 @@ un test solo para el cambio de lógica).** La capa está hecha cuando:
   documentos, agenda y el resto del menú; (2) aparición de las propuestas de la IA (lectura de documentos,
   asistente, mapeo de la importación) y su desaparición al aceptarlas o descartarlas; (3) avisos y estados
   (cargando, guardado, error); (4) la pantalla de acceso. Cortas (menos de 300 ms) y sin retrasar la interacción.
+- **CA-6.20** Cuando una página llega después de su esqueleto, el esqueleto se funde en el contenido (view
+  transition de React): lo que es igual en los dos, como el título o las etiquetas, no parpadea. Al cambiar de
+  pestaña o de pantalla la página no se mueve a lo ancho (el hueco de la barra de desplazamiento está reservado).
+  El signo de Toga es una toga abstracta en oro sobre pizarra: en el carril, el acceso y el icono de la pestaña.
 - **CA-6.5** Con `prefers-reduced-motion: reduce` no se mueve nada (como mucho, un fundido instantáneo).
 - **CA-6.6** A 375 px de ancho ninguna de las pantallas tocadas desborda ni tapa controles (CA-6.2).
 - **CA-6.7** Lighthouse (accesibilidad y rendimiento) en el login, el panel y una ficha de expediente no baja
