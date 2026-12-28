@@ -164,11 +164,12 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
   );
 }
 
-function Clave({ href, etiqueta, n, pie }: { href: string; etiqueta: { que: string; de: string; completa: string }; n: number; pie: string }) {
+function Clave({ href, etiqueta, n, pie }: { href: string; etiqueta: { que: string; de: string; semana: boolean; completa: string }; n: number; pie: string }) {
   return (
     <Link href={href} aria-label={`${n} ${etiqueta.completa}`} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-3 py-3 sm:px-4 sm:py-3.5 transition-colors duration-200 hover:bg-bloque-hondo">
-      <span className="truncate text-[12.5px] font-medium text-muted-foreground">{etiqueta.que}</span>
-      <span className="truncate text-[11.5px] text-muted-foreground">{etiqueta.de}</span>
+      {/* En el móvil la tarjeta mide un tercio de la pantalla: la etiqueta parte palabras en vez de cortarse. */}
+      <span className="hyphens-auto break-words text-[12.5px] leading-tight font-medium text-muted-foreground sm:truncate">{etiqueta.que}</span>
+      <span className="text-[11.5px] leading-tight text-muted-foreground sm:truncate">{etiqueta.de}{etiqueta.semana && <span className="hidden sm:inline"> · 7 días</span>}</span>
       <span className="cifra-grande mt-2 text-[34px] sm:text-[40px]">{n}</span>
       <span className="mt-1 hidden truncate text-[12.5px] text-muted-foreground sm:block">{pie}</span>
     </Link>

@@ -87,10 +87,10 @@ test("Hoy y la Agenda: «Míos» por defecto para el abogado, «Despacho» para 
   await entrarComo(page, "abogado");
   const selector = page.getByTestId("selector-alcance");
   await expect(selector.getByRole("link", { name: "Míos" })).toHaveAttribute("aria-current", "true");
-  await expect(page.getByTestId("recuento-hoy")).toContainText("tuyos · 7 días");
+  await expect(page.getByTestId("recuento-hoy")).toContainText("tuyos");
   await selector.getByRole("link", { name: "Despacho" }).click();
   await expect(page).toHaveURL(/\?ver=despacho/);
-  await expect(page.getByTestId("recuento-hoy")).toContainText("del despacho · 7 días");
+  await expect(page.getByTestId("recuento-hoy")).toContainText("del despacho");
   // El alcance viaja a la agenda y se conserva al cambiar de semana.
   await page.getByRole("link", { name: "Ver la agenda ›" }).click();
   await expect(page.getByTestId("selector-alcance").getByRole("link", { name: "Despacho" })).toHaveAttribute("aria-current", "true");

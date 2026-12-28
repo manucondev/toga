@@ -40,8 +40,8 @@ export function fraseAlcance(r: Recuento, alcance: Alcance): string {
 export function etiquetas(alcance: Alcance) {
   const mios = alcance === "mios";
   return {
-    plazos: { que: "Plazos", de: mios ? "tuyos · 7 días" : "del despacho · 7 días", completa: mios ? "plazos tuyos esta semana" : "plazos del despacho esta semana" },
-    senalamientos: { que: "Señalamientos", de: mios ? "tuyos · 7 días" : "del despacho · 7 días", completa: mios ? "señalamientos tuyos esta semana" : "señalamientos del despacho esta semana" },
-    tareas: { que: "Tareas", de: mios ? "tuyas" : "del despacho", completa: mios ? "tareas tuyas pendientes" : "tareas del despacho pendientes" },
+    plazos: { que: "Plazos", de: mios ? "tuyos" : "del despacho", semana: true, completa: mios ? "plazos tuyos esta semana" : "plazos del despacho esta semana" },
+    senalamientos: { que: "Señalamientos", de: mios ? "tuyos" : "del despacho", semana: true, completa: mios ? "señalamientos tuyos esta semana" : "señalamientos del despacho esta semana" },
+    tareas: { que: "Tareas", de: mios ? "tuyas" : "del despacho", semana: false, completa: mios ? "tareas tuyas pendientes" : "tareas del despacho pendientes" },
   };
 }
