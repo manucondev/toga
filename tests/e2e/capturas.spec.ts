@@ -132,3 +132,27 @@ test("capturas de las pantallas con textos de ayuda", async ({ page }) => {
     await page.screenshot({ path: `${DIR}/texto-${nombre}.png`, fullPage: true });
   }
 });
+
+test("formulario de tarea de la ficha: el campo «Tarea» no se encoge a ninguna anchura", async ({ page }) => {
+  mkdirSync(DIR, { recursive: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await entrarComo(page, "socia");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  await expect(page).toHaveURL(/\/expedientes\/[0-9a-f-]{36}/);
+  const ficha = `${page.url().split("?")[0]}?tab=plazos`;
+  for (const ancho of [375, 768, 1280, 1440]) {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    await ir(page, ficha);
+    const campo = page.locator("#tarea-titulo");
+    const caja = (await campo.boundingBox())!;
+    expect(caja.width, `«Tarea» a ${ancho} px`).toBeGreaterThanOrEqual(160);
+    await sinDesborde(page);
+    await campo.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${DIR}/tarea-ficha-${ancho}.png` });
+  }
+  // Y la tarjeta «Señalamientos» de Hoy en el móvil, que partía «Señalamiento / s».
+  await page.setViewportSize({ width: 375, height: 812 });
+  await ir(page, "/");
+  await page.screenshot({ path: `${DIR}/hoy-tarjetas-375.png` });
+});
