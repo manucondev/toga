@@ -375,6 +375,23 @@ Apple como base, con la marca de Derecho Virtual, naranja de acento y el rojo so
   Nada recoloca el layout al animar. Un e2e graba el recorrido en vídeo y otro comprueba que con reducir movimiento la
   duración es 0.
 
+**Arreglos de las auditorías del 28-12-2026** (`docs/auditorias/`, aprobados por Manuel; el código de cada hallazgo
+entre paréntesis):
+- **CA-6.22** Al navegar solo entra el contenido de la página: el menú y la cabecera no se funden (V-3). Las fechas
+  llevan mayúscula solo en la primera letra («Lunes, 28 de diciembre», V-2).
+- **CA-6.23** Los controles nativos pasan por el sistema de diseño: los desplegables con la flecha y el foco de los
+  campos, la fecha y la hora sin la apariencia del navegador (en Safari de iOS no se salen de la tarjeta ni crecen,
+  y vacíos llevan una pista debajo), y el archivo con un botón «Elegir archivo» que muestra el nombre elegido (V-5,
+  V-6, V-21).
+- **CA-6.24** Una página que no existe o que tu rol no puede ver muestra una 404 de Toga, en español y con el menú;
+  un error inesperado, «Algo ha fallado» con «Reintentar» (V-10).
+- **CA-6.25** El texto secundario llega a AA (4,5:1) sobre su fondo y el borde de los campos a 3:1; los estados del
+  expediente se distinguen (abierto y en trámite en tinta, suspendido en ámbar, cerrado solo texto) (V-7, V-9). En el
+  móvil el nombre del cliente ocupa todo el ancho y las filas de Mis tareas no se rompen distintas (V-4, V-8).
+- **CA-6.26** La lectura de documentos con IA pasa por los mismos límites por minuto y por día que el asistente:
+  sin cupo, el documento queda en error con el motivo y sin llamar al modelo, y «Reintentar» la lanza de nuevo
+  (M-1). Test: `lectura_respeta_el_limite_diario`.
+
 ---
 
 ## 7. IA

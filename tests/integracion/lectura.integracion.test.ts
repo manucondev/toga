@@ -7,7 +7,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { leerDocumento } from "@/lib/ai/extraccion/leer";
 import { hoyMadrid } from "@/lib/agenda/fechas";
 import { llamadasHoy } from "@/lib/ai/asistente/servidor";
+import { comprobarLimiteLectura } from "@/lib/ai/extraccion/limite";
 import { leerPendientes } from "@/lib/ai/extraccion/leer-pendientes";
+import { registrarLlamada } from "@/lib/ai/registro";
 import { elegirProveedor, ErrorProveedor, type Peticion, type Proveedor, type Respuesta } from "@/lib/ai/proveedor";
 import { extraccionSimulada } from "@/lib/ai/simulado";
 import { JPEG_1X1, pdfConTexto } from "@/lib/documentos/fixtures";
@@ -356,5 +358,49 @@ describe("lecturas colgadas (CA-2.1)", () => {
     const estado = async (id: string) => (await otro.admin.from("documentos").select("estado_lectura").eq("id", id).single()).data!.estado_lectura;
     expect(await estado(colgada)).toBe("leido");
     expect(await estado(enCurso)).toBe("leyendo");
+  });
+});
+
+describe("la lectura respeta los límites de IA (M-1)", () => {
+  async function preparar() {
+    const otro = await despachoConUsuario("abogado");
+    const { data: c } = await otro.usuario.from("clientes").insert({ tipo: "fisica", nombre: "Cliente Gasto Ficticio" }).select("id").single();
+    const id = crypto.randomUUID();
+    const { error } = await otro.usuario.from("documentos").insert({
+      id, cliente_id: c!.id, nombre: "escaneado.pdf", mime: "application/pdf", tamano: 10,
+      ruta: `${otro.despachoId}/${id}/escaneado.pdf`, texto_extraido: "Escrito ficticio.", estado_lectura: "pendiente",
+    });
+    if (error) throw error;
+    const gastar = (n: number, origen: "app" | "seed" = "app") =>
+      Promise.all(Array.from({ length: n }, () =>
+        registrarLlamada(otro.usuario, { usuarioId: otro.usuarioId, expedienteId: null, documentoId: null, funcion: "asistente", modelo: "simulado", tokensEntrada: 1, tokensSalida: 1, seudonimizado: true, resultado: "ok", origen }),
+      ));
+    return { otro, id, gastar };
+  }
+
+  it("lectura_respeta_el_limite_diario", async () => {
+    const { otro, id, gastar } = await preparar();
+    await gastar(3);
+    const r = await comprobarLimiteLectura(otro.usuario, otro.usuarioId, id, { diario: 3, porMinuto: 100 });
+    expect(r).toEqual({ ok: false, motivo: expect.stringMatching(/límite diario/) });
+    const { data } = await otro.admin.from("documentos").select("estado_lectura, error_lectura").eq("id", id).single();
+    // Queda en error con el motivo: «Reintentar» la vuelve a lanzar cuando haya cupo.
+    expect(data).toEqual({ estado_lectura: "error", error_lectura: expect.stringMatching(/límite diario/) });
+  });
+
+  it("lectura_respeta_el_limite_por_minuto", async () => {
+    const { otro, id, gastar } = await preparar();
+    await gastar(2);
+    const r = await comprobarLimiteLectura(otro.usuario, otro.usuarioId, id, { diario: 100, porMinuto: 2 });
+    expect(r).toEqual({ ok: false, motivo: expect.stringMatching(/minuto/) });
+  });
+
+  it("con_cupo_la_lectura_sigue_y_el_documento_no_cambia", async () => {
+    const { otro, id, gastar } = await preparar();
+    await gastar(2);
+    await gastar(5, "seed"); // las lecturas del seed no cuentan para el límite diario (CA-6.9)
+    expect(await comprobarLimiteLectura(otro.usuario, otro.usuarioId, id, { diario: 3, porMinuto: 100 })).toEqual({ ok: true });
+    const { data } = await otro.admin.from("documentos").select("estado_lectura").eq("id", id).single();
+    expect(data!.estado_lectura).toBe("pendiente");
   });
 });
