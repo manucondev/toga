@@ -17,10 +17,12 @@ hecha con **Claude Code**.
 
 Despacho ficticio en Sevilla con unos 12 clientes, 20 expedientes y 40 documentos inventados. Los datos son
 compartidos entre evaluadores y no se restauran: si algo ha cambiado, puede que lo haya tocado otra persona.
+La portada repite los usuarios en «¿Evalúas la demo?»: al pulsar uno se rellena su correo.
 
 **Recorrido de 2 minutos** (también aparece en «Hoy»):
 
-1. Entra como Javier, pulsa `Ctrl K`, escribe «jimenez» (sin tilde) y abre su expediente de despido.
+1. Entra como Javier, pulsa `Ctrl K`, escribe «jimenez» (sin tilde) y abre su expediente de despido. «Hoy»
+   enseña lo tuyo; con «Míos / Despacho» ves lo de todo el despacho.
 2. En **Documentos**, abre uno: la IA ya lo ha leído y propone datos que aceptas, corriges o descartas.
 3. En **Plazos y tareas**, calcula un plazo y despliega «Cómo se ha calculado».
 4. Pregunta al **asistente** qué vence esta semana y pídele una tarea: solo se guarda si la confirmas.
@@ -39,7 +41,7 @@ Se construyó por capas; cada una se desplegó funcionando antes de empezar la s
 | 1 · Gestión | Clientes, expedientes `2026/0001`, documentos, búsqueda `Ctrl K` sin tildes y en el contenido, conflicto de intereses, bitácora | Cuando llama un cliente, encontrar su asunto en menos de 30 s · numeración de expedientes |
 | 2 · Lectura con IA | Al subir un documento, la IA propone tipo, resumen, fechas, partes, importes, órgano y autos | Pasar a mano cada notificación cuesta tiempo y errores · la IA trabaja sobre el despacho, anonimizada |
 | 3 · Plazos | Calculador con festivos de Sevilla y agosto inhábil, explicado paso a paso; agenda, tareas, «Hoy», `.ics` | Un plazo que se pasa es responsabilidad profesional · plazos calculados y llevados al calendario |
-| 4 · Asistente | Chat con 7 herramientas de lectura y 5 de propuesta; no puede borrar ni enviar | Reconstruir un asunto leyéndolo todo · memoria por expediente, borradores que no se envían |
+| 4 · Asistente | Chat con 7 herramientas de lectura y 5 de propuesta, e historial por expediente; no puede borrar ni enviar | Reconstruir un asunto leyéndolo todo · memoria por expediente, borradores que no se envían |
 | 5 · Importar y MCP | CSV/Excel de otro programa con mapeo por IA, Python y duplicados en SQL; MCP para usar Toga desde Claude | Migrar es lo que frena el cambio de programa · importación con IA y conector para la IA del abogado |
 | 6 · Acabado | Hoja de encargo, personación y suspensión de vista en Word; diseño de marca; móvil a 375 px | Rellenar escritos a mano; consultar un asunto en el juzgado · plantillas y app móvil |
 
@@ -90,7 +92,8 @@ foráneas compuestas `(id, despacho_id)` y el test en verde (`a92d03d`).
 RLS por despacho y por rol en todas las tablas (157 aserciones pgTAP); la app nunca usa la clave de servicio.
 La IA solo propone: su salida se valida con Zod, sus herramientas leen con la sesión del usuario y cada llamada
 queda en un registro que nadie edita. Antes de enviar texto al modelo, los nombres, DNI, correos y teléfonos se
-cambian por fichas como `[CLIENTE_1A2B]`. Datos en la UE, límites de IA por usuario, `gitleaks` en CI, CSP.
+cambian por fichas como `[CLIENTE_1A2B]`. Límites diarios y por minuto de IA por usuario, también al leer
+documentos; los tokens del MCP caducan a los 90 días. Datos en la UE, `gitleaks` en CI, CSP.
 
 | Riesgo conocido | Qué hay hoy | Qué haría después |
 |---|---|---|
@@ -131,5 +134,6 @@ En macOS y Linux añade `TOGA_PYTHON="uv run python"` a `.env.local` (en Windows
   con su cliente) y migrar también los documentos.
 - **Integraciones:** LexNET, facturación con VeriFactu, firma electrónica, portal del cliente, Google Calendar y
   Outlook, correo y WhatsApp por cliente, y webhooks (al confirmar un plazo) para flujos en n8n.
+- Editar y borrar plazos, tareas y anotaciones desde la ficha.
 - Papelera de 30 días, límite diario atómico, OAuth para el MCP y detección de nombres desconocidos (NER local)
   antes de enviar texto al modelo.
