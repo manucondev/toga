@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Tabs } from "@/components/ui/tabs";
 import { PESTANAS, type Pestana } from "./pestanas-lista";
 
@@ -12,11 +13,20 @@ import { PESTANAS, type Pestana } from "./pestanas-lista";
  */
 export function PestanasFicha({ inicial, children }: { inicial: Pestana; children: React.ReactNode }) {
   const tab = useSearchParams().get("tab");
-  const valor = PESTANAS.find((p) => p === tab) ?? (tab === null ? "resumen" : inicial);
+  const deLaUrl = PESTANAS.find((p) => p === tab) ?? (tab === null ? "resumen" : inicial);
+  // El clic cambia la pestaña al momento; la URL (que Next actualiza en una transición) solo manda cuando cambia
+  // por otra vía, como al volver atrás.
+  const [valor, setValor] = useState<string>(deLaUrl);
+  const [ultimaUrl, setUltimaUrl] = useState(deLaUrl);
+  if (deLaUrl !== ultimaUrl) {
+    setUltimaUrl(deLaUrl);
+    setValor(deLaUrl);
+  }
   return (
     <Tabs
       value={valor}
       onValueChange={(nuevo) => {
+        setValor(nuevo);
         const params = new URLSearchParams(window.location.search);
         if (nuevo === "resumen") params.delete("tab");
         else params.set("tab", nuevo);
