@@ -10,9 +10,7 @@ export default function PaginaLogin() {
     <main className="flex flex-1 items-center justify-center bg-muted/40 p-6">
       <Card className="t-aparece w-full max-w-sm">
         <CardHeader>
-          <span aria-hidden className="t-aparece mb-3 grid size-12 place-items-center rounded-[14px] bg-pizarra">
-            <LogoToga className="size-[30px]" />
-          </span>
+          <LogoToga className="t-aparece mb-2 size-10 text-tinta" />
           <CardTitle className="t-aparece text-[22px] font-semibold" style={{ "--i": 1 } as React.CSSProperties}>Toga</CardTitle>
           <CardDescription className="t-aparece" style={{ "--i": 2 } as React.CSSProperties}>Accede con tu email y contraseña del despacho.</CardDescription>
         </CardHeader>

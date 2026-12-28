@@ -83,11 +83,11 @@ function vistasDe(href: string, usuarioId: string): { titulo?: string; enlaces: 
 
 const COOKIE = "toga-lateral";
 
-/** El sello de Toga: la toga abstracta en el oro de Derecho Virtual sobre su pizarra. */
+/** El sello de Toga: el signo, sin fondo, en el color del texto. */
 function Sello({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="Toga, ir a Hoy" className={cn("grid size-9 shrink-0 place-items-center rounded-[10px] bg-pizarra", className)}>
-      <LogoToga className="size-[23px]" />
+    <Link href="/" aria-label="Toga, ir a Hoy" className={cn("grid size-10 shrink-0 place-items-center rounded-full text-tinta", className)}>
+      <LogoToga className="size-[26px]" />
     </Link>
   );
 }
