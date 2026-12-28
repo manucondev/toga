@@ -13,6 +13,9 @@ const DIR = "test-results/capturas";
 async function ir(page: Page, url: string) {
   await page.goto(url);
   await expect(page.getByRole("status", { name: "Cargando" })).toHaveCount(0);
+  // Que termine la entrada de la página (transiciones de hasta 400 ms) antes de la captura.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
+  await page.waitForTimeout(100);
 }
 
 /** Ninguna pantalla desborda a lo ancho (CA-6.2). */
