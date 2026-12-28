@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { agendaEntre, festivosDelDespacho } from "@/lib/datos/agenda";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
-import { diaMadrid, esFechaValida, horaMadrid, hoyMadrid, lunesDe, primeroDeMes, sumarDias, ultimoDeMes } from "@/lib/agenda/fechas";
+import { diaLargo, diaMadrid, esFechaValida, horaMadrid, hoyMadrid, lunesDe, mayusculaInicial, primeroDeMes, sumarDias, ultimoDeMes } from "@/lib/agenda/fechas";
 import { puedeEditar } from "@/lib/vocabulario";
 
 type Entrada = { clave: string; hora?: string; texto: string; tipo: "plazo" | "senalamiento" | "cita" | "tarea"; href?: string };
@@ -36,7 +36,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const siguiente = vista === "semana" ? sumarDias(ref, 7) : sumarDias(ultimoDeMes(ref), 1);
   const titulo = vista === "semana"
     ? `Semana del ${fechaCortaDia(desde)} al ${fechaCortaDia(hasta)}`
-    : new Date(`${ref}T12:00:00Z`).toLocaleDateString("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
+    : mayusculaInicial(new Date(`${ref}T12:00:00Z`).toLocaleDateString("es-ES", { month: "long", year: "numeric", timeZone: "UTC" }));
 
   return (
     <section className="flex flex-col gap-4">
@@ -50,7 +50,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
       </div>
       <div className="flex items-center gap-2 text-sm">
         <Button asChild variant="ghost" size="sm"><Link href={`/agenda?vista=${vista}&fecha=${anterior}`} aria-label="Anterior">←</Link></Button>
-        <span className="font-medium capitalize" data-testid="titulo-agenda">{titulo}</span>
+        <span className="font-medium" data-testid="titulo-agenda">{titulo}</span>
         <Button asChild variant="ghost" size="sm"><Link href={`/agenda?vista=${vista}&fecha=${siguiente}`} aria-label="Siguiente">→</Link></Button>
         {ref !== hoy && <Link href={`/agenda?vista=${vista}`} className="font-medium text-naranja hover:underline">Hoy</Link>}
       </div>
@@ -60,8 +60,8 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
           {dias.map((d) => (
             <Card key={d} className={d === hoy ? "bg-background ring-[1.5px] ring-naranja" : undefined}>
               <CardContent className="flex flex-col gap-1 py-3 text-sm">
-                <p className="font-medium capitalize">
-                  {new Date(`${d}T12:00:00Z`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
+                <p className="font-medium">
+                  {diaLargo(d)}
                   {festivo.has(d) && <span className="ml-2 font-normal text-muted-foreground">· Festivo: {festivo.get(d)}</span>}
                 </p>
                 {(porDia.get(d) ?? []).length === 0 ? <p className="text-muted-foreground">Nada previsto.</p> : <ListaDia entradas={porDia.get(d)!} />}

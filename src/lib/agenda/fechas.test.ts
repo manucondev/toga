@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { horaMadrid, instanteMadrid, lunesDe } from "./fechas";
+import { diaLargo, horaMadrid, instanteMadrid, lunesDe, mayusculaInicial } from "./fechas";
 
 describe("fechas de Madrid", () => {
   it("cambio_de_hora_de_2026", () => {
@@ -14,5 +14,16 @@ describe("fechas de Madrid", () => {
   it("lunes_de_la_semana", () => {
     expect(lunesDe("2026-12-27")).toBe("2026-12-21"); // domingo
     expect(lunesDe("2026-12-21")).toBe("2026-12-21");
+  });
+});
+
+describe("mayúsculas en las fechas (V-2)", () => {
+  it("pone en mayúscula solo la primera letra", () => {
+    expect(mayusculaInicial("semana del 28 dic al 3 ene")).toBe("Semana del 28 dic al 3 ene");
+    expect(mayusculaInicial("")).toBe("");
+  });
+  it("el encabezado del día no lleva mayúsculas inglesas", () => {
+    expect(diaLargo("2026-12-28")).toBe("Lunes, 28 de diciembre");
+    expect(diaLargo("2027-01-03")).toBe("Domingo, 3 de enero");
   });
 });

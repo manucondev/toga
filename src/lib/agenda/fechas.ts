@@ -53,3 +53,13 @@ export function desfaseMadrid(dia: string): "+01:00" | "+02:00" {
 export function instanteMadrid(dia: string, hora: string): string {
   return `${dia}T${hora}:00${desfaseMadrid(dia)}`;
 }
+
+/** Mayúscula solo en la primera letra, como se escribe en castellano («Lunes, 28 de diciembre»), no en cada palabra. */
+export function mayusculaInicial(texto: string): string {
+  return texto.charAt(0).toLocaleUpperCase("es-ES") + texto.slice(1);
+}
+
+/** Encabezado de un día de la agenda: «Lunes, 28 de diciembre». */
+export function diaLargo(dia: string): string {
+  return mayusculaInicial(new Date(`${dia}T12:00:00Z`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }));
+}

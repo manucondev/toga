@@ -1,6 +1,6 @@
 import { Cargando, Esqueleto } from "@/components/esqueleto";
 
-const DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 
 /** Agenda mientras llega: los botones de vista y una tarjeta por día de la semana. */
 export default function CargandoAgenda() {
@@ -18,7 +18,7 @@ export default function CargandoAgenda() {
       <div className="flex flex-col gap-2">
         {DIAS.map((d, i) => (
           <div key={d} className="flex flex-col gap-2 rounded-2xl bg-bloque px-5 py-3.5 text-sm">
-            <span className="font-medium capitalize text-muted-foreground">{d}</span>
+            <span className="font-medium text-muted-foreground">{d}</span>
             <Esqueleto className={i % 3 === 0 ? "h-3.5 w-2/3" : i % 3 === 1 ? "h-3.5 w-1/3" : "h-3.5 w-1/2"} />
           </div>
         ))}
