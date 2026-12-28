@@ -6,6 +6,7 @@ import { EtiquetaLectura } from "@/components/lectura/etiqueta-lectura";
 import { FormularioPlazo } from "@/components/plazos/formulario-plazo";
 import { ListaPlazos } from "@/components/plazos/lista-plazos";
 import { SubirDocumento } from "@/components/subir-documento";
+import { ZonaSoltar } from "./zona-soltar";
 import { FormularioTarea, ListaTareas } from "@/components/tareas/tareas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
   const proximo = pendientes[0] ?? null;
   const urgenciaProximo = proximo ? urgencia(proximo.vencimiento, hoy) : null;
 
-  return (
+  const ficha = (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-5 border-b pb-6">
         <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
@@ -135,7 +136,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
           <Bloque
             titulo="Memoria"
             accion={
-              <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-sm text-lapiz underline decoration-linea underline-offset-4 hover:text-foreground">
+              editor && <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-sm text-lapiz underline decoration-linea underline-offset-4 hover:text-foreground">
                 Actualizar con el asistente
               </Link>
             }
@@ -143,7 +144,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
             {e.memoria ? (
               <p className="max-w-[70ch] text-sm whitespace-pre-line">{e.memoria}</p>
             ) : (
-              <p className="text-sm text-lapiz">Sin memoria todavía. El asistente puede proponer una; solo se guarda si la confirmas.</p>
+              <p className="text-sm text-lapiz">Sin memoria todavía.{editor && " El asistente puede proponer una; solo se guarda si la confirmas."}</p>
             )}
           </Bloque>
 
@@ -217,6 +218,12 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
         </TabsContent>
       </Tabs>
     </section>
+  );
+  // Quien puede subir documentos puede soltarlos en cualquier parte de la ficha (capa 6).
+  return editor && cliente ? (
+    <ZonaSoltar clienteId={cliente.id} expedienteId={e.id} numero={e.numero}>{ficha}</ZonaSoltar>
+  ) : (
+    ficha
   );
 }
 

@@ -3,11 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { prepararSubida, registrarDocumento } from "@/app/(app)/documentos/acciones";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { tipoDeContenidoParaSubir } from "@/lib/documentos/tipo-contenido";
-import { crearClienteNavegador } from "@/lib/supabase/navegador";
+import { subirArchivo } from "@/lib/documentos/subir-navegador";
 
 type Estado = { tipo: "inactivo" } | { tipo: "subiendo" } | { tipo: "error"; mensaje: string } | { tipo: "hecho"; id: string; nombre: string; aviso?: string };
 
@@ -21,23 +19,15 @@ export function SubirDocumento({ clienteId, expedienteId = null }: { clienteId: 
     const archivo = entrada.current?.files?.[0];
     if (!archivo) return setEstado({ tipo: "error", mensaje: "Elige un archivo." });
     setEstado({ tipo: "subiendo" });
-    const preparada = await prepararSubida({ nombre: archivo.name, tamano: archivo.size, clienteId, expedienteId });
-    if (!preparada.ok) return setEstado({ tipo: "error", mensaje: preparada.motivo });
-
-    const { error } = await crearClienteNavegador()
-      .storage.from("documentos")
-      .uploadToSignedUrl(preparada.ruta, preparada.token, archivo, { contentType: tipoDeContenidoParaSubir(archivo.name, archivo.type) });
-    if (error) return setEstado({ tipo: "error", mensaje: "No se ha podido subir el archivo. Comprueba la conexión y vuelve a intentarlo." });
-
-    const registrado = await registrarDocumento({ documentoId: preparada.documentoId, ruta: preparada.ruta, nombre: archivo.name, clienteId, expedienteId });
-    if (!registrado.ok) return setEstado({ tipo: "error", mensaje: registrado.motivo });
-    setEstado({ tipo: "hecho", id: registrado.documentoId, nombre: archivo.name, aviso: registrado.aviso });
+    const r = await subirArchivo(archivo, clienteId, expedienteId);
+    if (!r.ok) return setEstado({ tipo: "error", mensaje: r.mensaje });
+    setEstado({ tipo: "hecho", id: r.id, nombre: r.nombre, aviso: r.aviso });
     if (entrada.current) entrada.current.value = "";
     router.refresh();
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-dashed p-4">
+    <div className="flex flex-col gap-3 rounded-md border border-dashed border-lapiz/50 p-4">
       <label htmlFor="archivo" className="text-sm font-medium">Subir documento</label>
       <input
         id="archivo"
@@ -47,7 +37,7 @@ export function SubirDocumento({ clienteId, expedienteId = null }: { clienteId: 
         className="text-sm"
         onChange={() => setEstado({ tipo: "inactivo" })}
       />
-      <p className="text-xs text-muted-foreground">PDF, Word (DOCX), JPG, PNG o HEIC de hasta 20 MB.</p>
+      <p className="text-xs text-muted-foreground">PDF, Word (DOCX), JPG, PNG o HEIC de hasta 20 MB.{expedienteId && " También puedes soltarlo en cualquier parte de la ficha."}</p>
       <div>
         <Button type="button" onClick={subir} disabled={estado.tipo === "subiendo"}>
           {estado.tipo === "subiendo" ? "Subiendo…" : "Subir"}

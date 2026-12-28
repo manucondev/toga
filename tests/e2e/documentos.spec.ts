@@ -42,4 +42,28 @@ test("la becaria no ve el botón de subir", async ({ page }) => {
   await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
   await page.getByRole("tab", { name: "Documentos" }).click();
   await expect(page.getByLabel("Subir documento")).toHaveCount(0);
+  await expect(page.getByTestId("zona-soltar")).toHaveCount(0);
+});
+
+test("soltar un documento en cualquier parte de la ficha lo sube (capa 6)", async ({ page }) => {
+  await entrarComo(page, "abogado");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  await expect(page.getByTestId("proximo-plazo")).toBeVisible();
+
+  const nombre = `soltado-${Date.now()}.pdf`;
+  const bytes = Array.from(await pdfConTexto("Documento soltado en la ficha"));
+  const datos = await page.evaluateHandle(
+    ({ nombre, bytes }) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([new Uint8Array(bytes)], nombre, { type: "application/pdf" }));
+      return dt;
+    },
+    { nombre, bytes },
+  );
+  const zona = page.getByTestId("zona-soltar");
+  await zona.dispatchEvent("dragenter", { dataTransfer: datos });
+  await expect(page.getByText(/Suelta el archivo para subirlo a/)).toBeVisible();
+  await zona.dispatchEvent("drop", { dataTransfer: datos });
+  await expect(page.getByRole("status").getByRole("link", { name: nombre })).toBeVisible();
 });
