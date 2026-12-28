@@ -41,7 +41,7 @@ export function etiquetas(alcance: Alcance) {
   const mios = alcance === "mios";
   return {
     plazos: { que: "Plazos", de: mios ? "tuyos" : "del despacho", semana: true, completa: mios ? "plazos tuyos esta semana" : "plazos del despacho esta semana" },
-    senalamientos: { que: "Señalamientos", de: mios ? "tuyos" : "del despacho", semana: true, completa: mios ? "señalamientos tuyos esta semana" : "señalamientos del despacho esta semana" },
+    senalamientos: { que: "Señala\u00ADmientos" /* guion blando: en el móvil parte «Señala-mientos», no «Señalamiento-s» */, de: mios ? "tuyos" : "del despacho", semana: true, completa: mios ? "señalamientos tuyos esta semana" : "señalamientos del despacho esta semana" },
     tareas: { que: "Tareas", de: mios ? "tuyas" : "del despacho", semana: false, completa: mios ? "tareas tuyas pendientes" : "tareas del despacho pendientes" },
   };
 }

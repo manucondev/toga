@@ -31,5 +31,8 @@ describe("«Míos / Despacho» en Hoy y en la Agenda (B13)", () => {
     expect(etiquetas("mios").plazos).toEqual({ que: "Plazos", de: "tuyos", semana: true, completa: "plazos tuyos esta semana" });
     expect(etiquetas("mios").tareas.de).toBe("tuyas");
     expect(etiquetas("despacho").senalamientos.completa).toBe("señalamientos del despacho esta semana");
+    // En el móvil la tarjeta mide un tercio de la pantalla: «Señalamientos» solo puede partirse por su guion blando.
+    expect(etiquetas("mios").senalamientos.que).toBe("Señala\u00ADmientos");
+    expect(etiquetas("mios").senalamientos.que.replace("\u00AD", "")).toBe("Señalamientos");
   });
 });
