@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparPorDia, destacado, etiquetaDia, fechaHoy, frase, primero, recuento, textoDias, urgencia, type ElementoHoy } from "./agrupar";
+import { agruparPorDia, destacado, etiquetaDia, fechaHoy, frase, primero, recuento, textoDias, urgencia, transcurrido, type ElementoHoy } from "./agrupar";
 
 const HOY = "2026-12-28";
 const exp = { id: "e1", numero: "2026/0001", titulo: "Reclamación" };
@@ -120,5 +120,19 @@ describe("primero", () => {
 describe("fechaHoy", () => {
   it("da el día de la semana y la fecha sin el año", () => {
     expect(fechaHoy(HOY)).toBe("lunes, 28 de diciembre");
+  });
+});
+
+describe("transcurrido", () => {
+  it("la parte del plazo ya consumida, de 0 a 1", () => {
+    expect(transcurrido("2026-12-01", "2026-12-21", "2026-12-11")).toBe(0.5);
+    expect(transcurrido("2026-12-01", "2026-12-21", "2026-12-01")).toBe(0);
+  });
+  it("no pasa de 1 si ya venció, ni baja de 0 si aún no ha empezado", () => {
+    expect(transcurrido("2026-12-01", "2026-12-21", "2027-01-05")).toBe(1);
+    expect(transcurrido("2026-12-01", "2026-12-21", "2026-11-20")).toBe(0);
+  });
+  it("un plazo que empieza y vence el mismo día está consumido el día que vence", () => {
+    expect(transcurrido("2026-12-21", "2026-12-21", "2026-12-21")).toBe(1);
   });
 });

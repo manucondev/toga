@@ -49,7 +49,7 @@ export function FormularioPlazo({
 
   return (
     // Se mide por su caja, no por la pantalla (como el de tareas): en la ficha va en media columna o a lo ancho.
-    <form action={accion} className="@container flex flex-col gap-3 rounded-2xl bg-bloque p-4" key={estado.ok ? "enviado" : "editando"}>
+    <form action={accion} className="@container tarjeta flex flex-col gap-3 rounded-[20px] bg-denso p-4" key={estado.ok ? "enviado" : "editando"}>
       <input type="hidden" name="expediente_id" value={expedienteId} />
       {propuesta && (
         <>

@@ -5,7 +5,7 @@ import { fechaLegible, type ResultadoPlazo } from "@/lib/plazos/calcular";
 /** Vencimiento, avisos y explicación paso a paso de un plazo (CA-3.2, CA-3.3). */
 export function ExplicacionPlazo({ resultado: r, abierta = false }: { resultado: ResultadoPlazo; abierta?: boolean }) {
   return (
-    <div className="flex flex-col gap-2 rounded-md bg-muted/50 p-3 text-sm" data-testid="calculo-plazo">
+    <div className="flex flex-col gap-2 rounded-xl bg-denso p-3 text-sm" data-testid="calculo-plazo">
       <p className="font-medium">
         Vence el {fechaLegible(r.vencimiento)}
         {r.estado === "en_revision" && <Badge variant="outline" className="ml-2">En revisión</Badge>}

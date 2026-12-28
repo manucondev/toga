@@ -87,6 +87,13 @@ export function diasHasta(fecha: string, hoy: string): number {
   return Math.round((Date.parse(`${fecha}T12:00:00Z`) - Date.parse(`${hoy}T12:00:00Z`)) / 86_400_000);
 }
 
+/** La parte de un plazo ya consumida (de 0 a 1), en días naturales desde que empezó a correr hasta que vence. */
+export function transcurrido(inicio: string, vencimiento: string, hoy: string): number {
+  const total = diasHasta(vencimiento, inicio);
+  if (total <= 0) return hoy >= vencimiento ? 1 : 0;
+  return Math.min(1, Math.max(0, diasHasta(hoy, inicio) / total));
+}
+
 /**
  * Lo único que va en la tarjeta negra de «Hoy»: el plazo vencido más antiguo; si no hay, el de hoy o el siguiente.
  * Solo plazos, que son lo que no se puede dejar pasar.

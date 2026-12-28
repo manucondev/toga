@@ -18,7 +18,7 @@ export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
   const err = (c: string) => estado.errores[c];
   return (
     // Se mide por su caja, no por la pantalla: en la ficha va dentro de la pestaña y con el menú abierto no cabían las cuatro columnas.
-    <form action={accion} className="@container flex flex-col gap-3 rounded-2xl bg-bloque p-4">
+    <form action={accion} className="@container tarjeta flex flex-col gap-3 rounded-[20px] bg-denso p-4">
       {expedienteId && <input type="hidden" name="expediente_id" value={expedienteId} />}
       <div className="grid gap-3 *:min-w-0 @sm:grid-cols-2 @3xl:grid-cols-[10rem_minmax(12rem,1fr)_10rem_8rem]">
         <Campo id="evento-tipo" etiqueta="Tipo" error={err("tipo")}>

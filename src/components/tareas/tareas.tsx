@@ -34,7 +34,7 @@ export function FormularioTarea({
   const err = (c: string) => estado.errores[c];
   return (
     // Se mide por su caja, no por la pantalla: en la ficha va en media columna y a 1280 px no caben las cuatro.
-    <form action={accion} className="@container flex flex-col gap-3 rounded-2xl bg-bloque p-4">
+    <form action={accion} className="@container tarjeta flex flex-col gap-3 rounded-[20px] bg-denso p-4">
       {expedienteId && <input type="hidden" name="expediente_id" value={expedienteId} />}
       <div className="grid gap-3 *:min-w-0 @sm:grid-cols-2 @3xl:grid-cols-[minmax(12rem,1fr)_12rem_8rem_10rem]">
         <Campo id="tarea-titulo" etiqueta="Tarea" error={err("titulo")} className="@sm:col-span-2 @3xl:col-span-1">

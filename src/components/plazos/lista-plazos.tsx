@@ -7,17 +7,20 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Plazo } from "@/lib/datos/agenda";
 import { fechaLegible } from "@/lib/plazos/calcular";
+import { diasHasta, transcurrido } from "@/lib/hoy/agrupar";
+import { BarraTranscurrido } from "@/components/plazos/transcurrido";
 
-export function ListaPlazos({ plazos, puedeEditar }: { plazos: Plazo[]; puedeEditar: boolean }) {
+/** `hoy` (AAAA-MM-DD, del servidor) añade a cada plazo pendiente la barra de lo ya consumido. */
+export function ListaPlazos({ plazos, puedeEditar, hoy }: { plazos: Plazo[]; puedeEditar: boolean; hoy?: string }) {
   if (plazos.length === 0) return <p className="text-sm text-muted-foreground">No hay plazos en este expediente.</p>;
   return (
     <ul className="divide-y">
-      {plazos.map((p) => <FilaPlazo key={p.id} plazo={p} puedeEditar={puedeEditar} />)}
+      {plazos.map((p) => <FilaPlazo key={p.id} plazo={p} puedeEditar={puedeEditar} hoy={hoy} />)}
     </ul>
   );
 }
 
-function FilaPlazo({ plazo: p, puedeEditar }: { plazo: Plazo; puedeEditar: boolean }) {
+function FilaPlazo({ plazo: p, puedeEditar, hoy }: { plazo: Plazo; puedeEditar: boolean; hoy?: string }) {
   const [enviando, iniciar] = useTransition();
   const [aviso, setAviso] = useState<string | null>(null);
   const cumplido = p.estado === "cumplido";
@@ -42,6 +45,7 @@ function FilaPlazo({ plazo: p, puedeEditar }: { plazo: Plazo; puedeEditar: boole
           </Button>
         )}
       </div>
+      {!cumplido && hoy && <BarraTranscurrido fraccion={transcurrido(p.fecha_inicio, p.vencimiento, hoy)} urgente={diasHasta(p.vencimiento, hoy) < 7} />}
       {!cumplido && <ExplicacionPlazo resultado={p.explicacion} />}
       {aviso && <p role="status" className="t-aviso text-destructive">{aviso}</p>}
     </li>

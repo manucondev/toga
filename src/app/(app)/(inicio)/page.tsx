@@ -68,8 +68,8 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 leading-tight tracking-[-0.024em]">
-        <h1 className="text-[30px]">Hoy</h1>
-        <span className="text-[19px] font-medium text-[#a6a8ad] sm:text-[30px]">{fechaHoy(hoy)}</span>
+        <h1 className="text-[34px] sm:text-[40px]">Hoy</h1>
+        <span className="font-serif text-[20px] text-tercera italic sm:text-[30px]">{fechaHoy(hoy)}</span>
         <span className="ml-auto self-center">
           <SelectorAlcance alcance={alcance} href={(a) => `/?ver=${a}`} />
         </span>
@@ -81,14 +81,14 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         {negro && (
           <Link
             href={negro.elemento.expediente ? `/expedientes/${negro.elemento.expediente.id}` : "/agenda"}
-            className="col-span-3 flex min-w-0 flex-col rounded-2xl bg-tinta px-4 py-3.5 text-white transition-transform duration-200 active:scale-[0.99] lg:col-span-1"
+            className="col-span-3 flex min-w-0 flex-col rounded-[20px] bg-granate px-4 py-3.5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_22px_44px_-22px_rgb(86_21_36/0.6)] transition-transform duration-200 active:scale-[0.99] sm:px-5 sm:py-4 lg:col-span-1"
           >
-            <span className={cn("text-[12.5px] font-medium", negro.dias <= 0 ? "text-[#ff8a80]" : "text-[#a9adb3]")}>
+            <span className={cn("text-[12.5px] font-medium", negro.dias <= 0 ? "text-white" : "text-[#ecd3d8]")}>
               {negro.dias > 1 ? `Próximo plazo, en ${negro.dias} días` : textoDias(negro.dias)}
             </span>
             <span className="mt-2 line-clamp-2 text-[15px] leading-snug font-semibold">{negro.elemento.titulo}</span>
             <span className="mt-auto flex items-center justify-between gap-3 pt-3 text-[13px]">
-              {negro.elemento.expediente ? <NumeroExpediente numero={negro.elemento.expediente.numero} className="text-[#a9adb3] [&>span]:text-white" /> : <span />}
+              {negro.elemento.expediente ? <NumeroExpediente numero={negro.elemento.expediente.numero} className="text-[#ecd3d8] [&>span]:text-white" /> : <span />}
               <span className="font-medium">Abrir ›</span>
             </span>
           </Link>
@@ -98,8 +98,8 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         <Clave href="/tareas" etiqueta={etq.tareas} n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <div className="min-w-0">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <div className="tarjeta min-w-0 rounded-[20px] bg-bloque px-4 pt-4 pb-2 sm:px-5">
           <div className="mb-1 flex items-baseline">
             <h2 className="text-[17px]">Próximas dos semanas</h2>
             <Link href={`/agenda?ver=${alcance}`} className="ml-auto text-[13px] font-medium text-naranja hover:underline">Ver la agenda ›</Link>
@@ -130,7 +130,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <div data-testid="por-revisar" className="rounded-2xl bg-bloque px-[18px] py-4">
+          <div data-testid="por-revisar" className="tarjeta rounded-[20px] bg-bloque px-5 py-4">
             {/* La becaria no revisa: para ella es lo que espera a un abogado (B14). */}
             <h2 className="mb-1.5 text-[17px]">{puedeEditar(usuario.rol) ? "Leídos por la IA" : "Pendientes de revisar por un abogado"}</h2>
             {porRevisar.length === 0 ? (
@@ -164,11 +164,11 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
 
 function Clave({ href, etiqueta, n, pie }: { href: string; etiqueta: { que: string; de: string; semana: boolean; completa: string; uno: string }; n: number; pie: string }) {
   return (
-    <Link href={href} aria-label={`${n} ${n === 1 ? etiqueta.uno : etiqueta.completa}`} className="flex min-w-0 flex-col rounded-2xl bg-bloque px-3 py-3 sm:px-4 sm:py-3.5 transition-colors duration-200 hover:bg-bloque-hondo">
+    <Link href={href} aria-label={`${n} ${n === 1 ? etiqueta.uno : etiqueta.completa}`} className="tarjeta flex min-w-0 flex-col rounded-[20px] bg-bloque px-3 py-3 sm:px-4 sm:py-3.5 transition-colors duration-200 hover:bg-bloque-hondo">
       {/* En el móvil la tarjeta mide un tercio de la pantalla: un punto menos y, si aun así no cabe, la etiqueta se parte por su guion blando (nunca por una letra suelta ni con puntos suspensivos). */}
       <span className="hyphens-manual break-words text-[12px] leading-tight font-medium text-muted-foreground sm:truncate sm:text-[12.5px]">{etiqueta.que}</span>
       <span className="text-[11.5px] leading-tight text-muted-foreground sm:truncate">{etiqueta.de}{etiqueta.semana && <span className="hidden sm:inline"> · 7 días</span>}</span>
-      <span className="cifra-grande mt-auto pt-2 text-[34px] sm:text-[40px]">{n}</span>
+      <span className="cifra-grande mt-auto pt-2 text-[38px] sm:text-[48px]">{n}</span>
       <span className="mt-1 hidden truncate text-[12.5px] text-muted-foreground sm:block">{pie}</span>
     </Link>
   );
@@ -219,7 +219,7 @@ function Asiento(p: {
     <li>
       <Link
         href={p.href}
-        className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto_28px] items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-200 hover:bg-bloque focus-visible:outline-2 focus-visible:outline-ring"
+        className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto_28px] items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-200 hover:bg-bloque-hondo focus-visible:outline-2 focus-visible:outline-ring"
       >
         <span className="min-w-0">
           <span className="block truncate font-semibold">{p.titulo}</span>

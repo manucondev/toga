@@ -21,7 +21,8 @@ import { eventosDeExpediente, festivosDelDespacho, personasDelDespacho, plazosDe
 import { obtenerFichaExpediente } from "@/lib/datos/expedientes";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { TIPOS_ESCRITO } from "@/lib/escritos/plantillas";
-import { diasHasta } from "@/lib/hoy/agrupar";
+import { diasHasta, transcurrido } from "@/lib/hoy/agrupar";
+import { AnilloTranscurrido } from "@/components/plazos/transcurrido";
 import type { Jurisdiccion } from "@/lib/plazos/calcular";
 import { fechaLegible } from "@/lib/plazos/calcular";
 import { cn } from "@/lib/utils";
@@ -86,7 +87,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             </div>
           </div>
           {/* El número va también en el título, oculto, para que el encabezado identifique el expediente. */}
-          <h1 className="text-[30px] leading-[1.15]">
+          <h1 className="text-[34px] leading-[1.1] sm:text-[40px]">
             <span className="sr-only">{e.numero} · </span>
             {e.titulo}
           </h1>
@@ -97,7 +98,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
         </div>
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
-          <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-2xl bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))]">
+          <dl className="tarjeta grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[20px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))]">
             <Dato etiqueta="Cliente">
               {cliente ? <Link href={`/clientes/${cliente.id}`} className="underline decoration-input underline-offset-4 hover:decoration-foreground">{cliente.nombre}</Link> : "Sin cliente"}
             </Dato>
@@ -114,28 +115,33 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             <Dato etiqueta="Abierto el">{fechaCorta(e.created_at)}</Dato>
           </dl>
 
-          {/* La cuenta atrás: lo único en negro de la ficha. Ámbar a menos de una semana, rojo si vence hoy o venció. */}
-          <div data-testid="proximo-plazo" className={cn("flex min-w-0 flex-col rounded-2xl px-5 py-4", proximo ? "bg-tinta text-white" : "bg-bloque")}>
-            <span className={cn("text-[12.5px] font-medium", proximo ? "text-[#a9adb3]" : "text-muted-foreground")}>Próximo plazo</span>
+          {/* La cuenta atrás: lo único en granate de la ficha. Ámbar claro a menos de una semana; si vence hoy o venció,
+              lo dice el texto. El anillo es la parte del plazo ya consumida. */}
+          <div
+            data-testid="proximo-plazo"
+            className={cn(
+              "flex min-w-0 flex-col rounded-[20px] px-5 py-4",
+              proximo ? "bg-granate text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_22px_44px_-22px_rgb(86_21_36/0.6)]" : "tarjeta bg-bloque",
+            )}
+          >
+            <span className={cn("text-[12.5px] font-medium", proximo ? "text-[#ecd3d8]" : "text-muted-foreground")}>Próximo plazo</span>
             {proximo && dias !== null ? (
               <>
-                <span
-                  className={cn(
-                    "mt-2.5 flex items-baseline gap-1.5",
-                    dias <= 0 ? "text-[#ff8a80]" : dias < 7 ? "text-[#ffb35c]" : "text-white",
-                  )}
-                >
-                  {dias > 0 ? (
-                    <>
-                      <span className="cifra-grande text-[72px]">{dias}</span>
-                      <span className="text-[17px] font-semibold tracking-[-0.01em]">{dias === 1 ? "día" : "días"}</span>
-                    </>
-                  ) : (
-                    <span className="cifra-grande text-[52px]">{dias === 0 ? "Vence hoy" : `Vencido hace ${-dias} ${dias === -1 ? "día" : "días"}`}</span>
-                  )}
+                <span className="mt-2 flex items-center justify-between gap-3">
+                  <span className={cn("flex items-baseline gap-1.5", dias > 0 && dias < 7 ? "text-[#ffd08a]" : "text-white")}>
+                    {dias > 0 ? (
+                      <>
+                        <span className="cifra-grande text-[72px]">{dias}</span>
+                        <span className="font-serif text-[20px] italic">{dias === 1 ? "día" : "días"}</span>
+                      </>
+                    ) : (
+                      <span className="cifra-grande text-[44px]">{dias === 0 ? "Vence hoy" : `Vencido hace ${-dias} ${dias === -1 ? "día" : "días"}`}</span>
+                    )}
+                  </span>
+                  <AnilloTranscurrido fraccion={transcurrido(proximo.fecha_inicio, proximo.vencimiento, hoy)} className="text-white" />
                 </span>
                 <span className="mt-2 truncate font-semibold">{proximo.descripcion}</span>
-                <span className="mt-0.5 text-[13px] text-[#a9adb3] first-letter:uppercase">{fechaLegible(proximo.vencimiento)}</span>
+                <span className="mt-0.5 text-[13px] text-[#ecd3d8] first-letter:uppercase">{fechaLegible(proximo.vencimiento)}</span>
               </>
             ) : (
               <>
@@ -157,15 +163,16 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
 
         <TabsContent value="resumen" className="flex flex-col gap-8 pt-4">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <Bloque titulo="Últimas actuaciones">
+            <Bloque titulo="Últimas actuaciones" tarjeta>
               <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} limite={5} />
             </Bloque>
-            <Bloque titulo="Plazos pendientes">
-              <ListaPlazos plazos={pendientes.slice(0, 4)} puedeEditar={editor} />
+            <Bloque titulo="Plazos pendientes" tarjeta>
+              <ListaPlazos plazos={pendientes.slice(0, 4)} puedeEditar={editor} hoy={hoy} />
             </Bloque>
           </div>
 
           <Bloque
+            tarjeta
             titulo="Memoria"
             accion={
               editor && <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-[13px] font-medium text-naranja hover:underline">
@@ -181,6 +188,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           </Bloque>
 
           <Bloque
+            tarjeta
             titulo={`Conversaciones sobre este expediente${conversaciones.count ? ` (${conversaciones.count})` : ""}`}
             accion={
               (conversaciones.count ?? 0) > 0 && (
@@ -232,7 +240,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           {documentos.length === 0 ? (
             <p className="text-sm text-muted-foreground">No hay documentos en este expediente.</p>
           ) : (
-            <ul className="divide-y rounded-2xl bg-bloque px-1 text-sm">
+            <ul className="tarjeta divide-y rounded-[20px] bg-denso px-1 text-sm">
               {documentos.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5">
                   <Link href={`/documentos/${d.id}`} className="font-medium hover:underline">{d.nombre}</Link>
@@ -248,7 +256,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           <Bloque titulo="Plazos">
             <div className="flex flex-col gap-4">
               {editor && <FormularioPlazo expedienteId={e.id} jurisdiccion={e.jurisdiccion as Jurisdiccion} festivos={festivos} />}
-              <ListaPlazos plazos={plazos} puedeEditar={editor} />
+              <ListaPlazos plazos={plazos} puedeEditar={editor} hoy={hoy} />
             </div>
           </Bloque>
           <Bloque titulo="Tareas">
@@ -283,7 +291,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
 
         <TabsContent value="bitacora" className="flex flex-col gap-4 pt-4">
           <FormularioAnotacion expedienteId={e.id} />
-          <div className="rounded-2xl bg-bloque px-5">
+          <div className="tarjeta rounded-[20px] bg-denso px-5">
             <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} />
           </div>
         </TabsContent>
@@ -302,9 +310,9 @@ function Cuenta({ n }: { n: number }) {
   return n > 0 ? <span className="cifras ml-1 text-xs font-normal text-tercera">{n}</span> : null;
 }
 
-function Bloque({ titulo, accion, children }: { titulo: string; accion?: React.ReactNode; children: React.ReactNode }) {
+function Bloque({ titulo, accion, tarjeta = false, children }: { titulo: string; accion?: React.ReactNode; tarjeta?: boolean; children: React.ReactNode }) {
   return (
-    <section aria-label={titulo} className="flex min-w-0 flex-col gap-3">
+    <section aria-label={titulo} className={cn("flex min-w-0 flex-col gap-3", tarjeta && "tarjeta rounded-[20px] bg-bloque px-5 pt-4 pb-3")}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px]">{titulo}</h2>
         {accion}
