@@ -101,3 +101,34 @@ test("capturas de la becaria: no ve lo que no puede hacer", async ({ page }) => 
     await page.screenshot({ path: `${DIR}/lucia-${nombre}.png`, fullPage: true });
   }
 });
+
+test("capturas de las pantallas con textos de ayuda", async ({ page }) => {
+  mkdirSync(DIR, { recursive: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ir(page, "/login");
+  await page.screenshot({ path: `${DIR}/texto-portada.png`, fullPage: true });
+  await entrarComo(page, "socia");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  await expect(page).toHaveURL(/\/expedientes\/[0-9a-f-]{36}/);
+  const ficha = page.url().split("?")[0];
+  for (const tab of ["documentos", "plazos"]) {
+    await ir(page, `${ficha}?tab=${tab}`);
+    await page.screenshot({ path: `${DIR}/texto-ficha-${tab}.png`, fullPage: true });
+  }
+  await ir(page, ficha);
+  await page.getByTestId("salgo-del-juzgado").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${DIR}/texto-salgo-del-juzgado.png` });
+  await page.keyboard.press("Escape");
+  await ir(page, `${ficha}?tab=documentos`);
+  await page.getByRole("tabpanel").getByRole("link").first().click();
+  await expect(page.getByRole("link", { name: "Descargar" })).toBeVisible();
+  await ir(page, page.url());
+  await page.screenshot({ path: `${DIR}/texto-documento.png`, fullPage: true });
+  for (const [nombre, url] of Object.entries({ asistente: "/asistente", conecta: "/conecta-tu-ia", importar: "/importar", actividad: "/actividad-ia" })) {
+    await ir(page, url);
+    await page.screenshot({ path: `${DIR}/texto-${nombre}.png`, fullPage: true });
+  }
+});
