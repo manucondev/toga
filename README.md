@@ -41,9 +41,28 @@ Se construyó por capas; cada una se desplegó funcionando antes de empezar la s
 | 1 · Gestión | Clientes, expedientes `2026/0001`, documentos, búsqueda `Ctrl K` sin tildes y en el contenido, conflicto de intereses, bitácora | Cuando llama un cliente, encontrar su asunto en menos de 30 s · numeración de expedientes |
 | 2 · Lectura con IA | Al subir un documento, la IA propone tipo, resumen, fechas, partes, importes, órgano y autos | Pasar a mano cada notificación cuesta tiempo y errores · la IA trabaja sobre el despacho, anonimizada |
 | 3 · Plazos | Calculador con festivos de Sevilla y agosto inhábil, explicado paso a paso; agenda, tareas, «Hoy», `.ics` | Un plazo que se pasa es responsabilidad profesional · plazos calculados y llevados al calendario |
-| 4 · Asistente | Chat con 7 herramientas de lectura y 5 de propuesta, e historial por expediente; no puede borrar ni enviar | Reconstruir un asunto leyéndolo todo · memoria por expediente, borradores que no se envían |
+| 4 · Asistente | Chat con 8 herramientas de lectura y 6 de propuesta, e historial por expediente; no puede borrar ni enviar | Reconstruir un asunto leyéndolo todo · memoria por expediente, borradores que no se envían |
 | 5 · Importar y MCP | CSV/Excel de otro programa con mapeo por IA, Python y duplicados en SQL; MCP para usar Toga desde Claude | Migrar es lo que frena el cambio de programa · importación con IA y conector para la IA del abogado |
 | 6 · Acabado | Hoja de encargo, personación y suspensión de vista en Word; diseño de marca; móvil a 375 px | Rellenar escritos a mano; consultar un asunto en el juzgado · plantillas y app móvil |
+
+### Lo que añade Toga: «Salgo del juzgado»
+
+Esta no sale de Despachator: es idea mía. Al salir de una vista, el abogado pulsa **Salgo del juzgado** en la ficha
+(o el micro del asistente) y lo cuenta en voz alta: *«Vista del 2026/0007: el juez la ha suspendido, nueva fecha
+el 15 de febrero a las diez; hay que pedir el informe pericial y avisar al cliente.»* Toga lo convierte en
+propuestas, cada una con **Confirmar** o **Descartar**: la anotación en la bitácora, el señalamiento movido en la
+agenda, las tareas con su fecha y un correo en lenguaje llano para el cliente. No se guarda nada hasta que confirma.
+
+- **Reutiliza el asistente**: el mismo flujo de propuestas, la seudonimización, el registro y los límites de IA.
+  Lo nuevo es la herramienta `proponer_evento` (crear o mover un señalamiento), con la RLS de eventos decidiendo
+  quién confirma: a la becaria no se le ofrece.
+- **Las fechas no se le creen al modelo**: da la fecha en ISO y las palabras que se dijeron, y el servidor
+  comprueba que cuadran en hora de Madrid; rechaza lo pasado y lo ambiguo
+  ([`fechas-dictado.ts`](src/lib/ai/asistente/fechas-dictado.ts), con sus tests).
+- **La voz la transcribe el navegador** (Web Speech API, `es-ES`): Safari y Chrome, también en el móvil; en
+  Safari hace falta Siri activado. El aviso junto al micro dice que Chrome puede enviar el audio a Google y Safari a
+  Apple; a Toga solo llega el texto, que se revisa antes de enviar. Sin soporte de voz, se escribe o se pega.
+- Criterios CA-6.36 a CA-6.41 en la [spec](docs/spec.md).
 
 **El SQL de la migración.** [`importacion_analizar`](supabase/migrations/20261229000018_importacion_mcp.sql)
 (PL/pgSQL, con la RLS del usuario) marca como el mismo cliente las filas con el mismo DNI normalizado o un nombre
@@ -89,7 +108,7 @@ foráneas compuestas `(id, despacho_id)` y el test en verde (`a92d03d`).
 
 ## Seguridad y privacidad
 
-RLS por despacho y por rol en todas las tablas (161 aserciones pgTAP); la app nunca usa la clave de servicio.
+RLS por despacho y por rol en todas las tablas (166 aserciones pgTAP); la app nunca usa la clave de servicio.
 La IA solo propone: su salida se valida con Zod, sus herramientas leen con la sesión del usuario y cada llamada
 queda en un registro que nadie edita. Antes de enviar texto al modelo, los nombres, DNI, correos y teléfonos se
 cambian por fichas como `[CLIENTE_1A2B]`. Límites diarios y por minuto de IA por usuario, también al leer

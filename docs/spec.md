@@ -424,6 +424,46 @@ entre paréntesis):
   y, quien puede editar, añade uno ya asociado a él (B16). Editar y borrar plazos, tareas y anotaciones queda fuera
   de esta entrega.
 
+#### «Salgo del juzgado» (idea propia de Toga, 28-12-2026)
+El abogado sale de una vista, pulsa el micro en el móvil y cuenta lo que ha pasado; Toga lo convierte en
+propuestas que confirma una a una. No viene de Despachator.
+- **CA-6.36** La ficha del expediente tiene «Salgo del juzgado» (un diálogo con micro y cuadro de texto) y la caja
+  del asistente tiene micro. Se dicta en `es-ES` con la Web Speech API del navegador: lo que se oye aparece en vivo
+  y lo definitivo queda en el cuadro, que se puede corregir antes de enviar. Si el navegador no tiene
+  reconocimiento de voz (Firefox de Android; Safari sin Siri activado), el micro no aparece y se escribe o se pega.
+  Junto al micro se dice quién transcribe: el navegador, que puede enviar el audio a Google (Chrome) o a Apple
+  (Safari); si Chrome puede hacerlo en el dispositivo (`processLocally`), se le pide y se dice. A Toga solo llega
+  el texto. La cabecera `Permissions-Policy` permite el micrófono solo al propio origen (`microphone=(self)`).
+- **CA-6.37** El dictado va al asistente como un mensaje marcado (`Dictado al salir del juzgado:`), con la
+  seudonimización, el registro de IA y los límites diario y por minuto de siempre, y vuelve como propuestas: una
+  anotación con lo ocurrido, el señalamiento movido o nuevo, una tarea por cada cosa pendiente y un borrador de
+  correo en lenguaje llano para el cliente. Dictado desde la ficha, el expediente queda fijado en el código: una
+  propuesta a otro expediente (o sin expediente) se rechaza. Desde el asistente, el modelo busca el expediente por
+  el número o el nombre y cada tarjeta dice a cuál va. En el hilo, el mensaje lleva la etiqueta «Dictado al salir
+  del juzgado».
+- **CA-6.38** Herramienta `proponer_evento`: crear un señalamiento o una cita, o mover uno existente (con el id de
+  la nueva `listar_eventos`). Mismo patrón que el resto: argumentos validados con Zod, la propuesta no se reescribe
+  (trigger de `propuestas_ia`), confirmar reclama primero y no crea dos veces, y lo crea la sesión del usuario, así
+  que la RLS de eventos decide: socio y abogado sí; a la becaria no se le ofrece porque no podría confirmarla. Al
+  mover se guarda cuándo estaba el evento; si ha cambiado desde la propuesta, no se pisa, y se conserva la
+  duración. Migración 22 (`propuestas_ia.tipo` admite `evento`). Tests: `herramientas.test.ts`,
+  `propuestas.test.ts`, `asistente.test.sql`, `asistente.integracion.test.ts`.
+- **CA-6.39** Nada de un dictado se guarda sin pulsar Confirmar en su tarjeta; Descartar no escribe nada. Lo
+  prueban los tests unitarios (ninguna escritura fuera de `propuestas_ia` al proponer), la integración contra
+  Postgres y el e2e `salgo-del-juzgado.spec.ts`.
+- **CA-6.40** Fechas: el modelo las da en ISO (AAAA-MM-DD y HH:MM, hora de Madrid) junto con las palabras que se
+  dijeron (`fecha_dicha`), y el servidor comprueba que cuadran: día, mes, año, día de la semana, «mañana» y hora
+  («a las diez» son las 10:00 o las 22:00; «y media», «menos cuarto»). Una fecha sin año es la próxima vez que
+  llega; un día sin mes, el próximo día con ese número. Se rechaza lo pasado, lo de más de dos años vista, lo que
+  no dice un día concreto («la semana que viene») y un señalamiento sin hora; el modelo recibe el motivo y
+  pregunta. La tarjeta enseña la fecha en castellano («lunes 15 de febrero de 2027, a las 10:00»). Tests:
+  `fechas-dictado.test.ts`. Las tareas propuestas tampoco admiten una fecha límite pasada.
+- **CA-6.41** Movimiento con transitions.dev: micro ↔ parar con «icon swap», anillo que late mientras graba,
+  transcripción palabra a palabra («streaming text») y tarjetas que entran con `.t-aparece`; con «reducir
+  movimiento», todo quieto. El e2e escribe el texto en vez de usar el micro (abogado: cuatro propuestas, confirma
+  el señalamiento y aparece en la ficha; becaria: tres, sin la de agenda). Dos casos nuevos en la eval del asistente
+  (D1 vista suspendida, D2 tarea con fecha), sin ejecutar en esta entrega.
+
 ---
 
 ## 7. IA
