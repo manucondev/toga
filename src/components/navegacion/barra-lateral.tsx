@@ -8,7 +8,6 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { UsuarioActual } from "@/lib/datos/usuario";
 
@@ -96,47 +95,46 @@ function Sello({ className }: { className?: string }) {
   );
 }
 
-/** Carril de iconos: la navegación principal en escritorio, siempre visible. */
+/**
+ * Carril de iconos: la navegación principal en escritorio. Al pasar el ratón (o al llegar con el teclado) se
+ * despliega por encima del árbol con el nombre de cada sección. El carril mide siempre 64 px: el fondo
+ * desplegado y los nombres son capas encima, así que nada de alrededor se recoloca (globals.css, «.carril»).
+ */
 function Carril({ rol, pie, plegada, alternar }: { rol: Rol; pie: React.ReactNode; plegada: boolean; alternar: () => void }) {
   const ruta = usePathname();
+  const icono =
+    "relative grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-bloque-hondo hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
   return (
-    <nav aria-label="Principal" className="flex w-16 shrink-0 flex-col items-center gap-1.5 overflow-y-auto pt-4 pb-3 [scrollbar-width:none]">
-      <Sello className="mb-4" />
+    <nav aria-label="Principal" className="carril relative z-40 flex w-16 shrink-0 flex-col items-center gap-1.5 pt-4 pb-3">
+      <span aria-hidden className="carril-fondo" />
+      <div className="relative mb-4">
+        <Sello />
+        <span aria-hidden className="carril-etiqueta text-[15px] font-semibold tracking-[-0.01em] text-foreground">Toga</span>
+      </div>
       {gruposPara(rol).map((g) => (
         <div key={g.titulo} className={cn("flex flex-col items-center gap-1.5", g.abajo && "mt-auto")}>
           {g.entradas.map((e) => {
             const actual = activa(ruta, e.href);
             return (
-              <Tooltip key={e.href}>
-                <TooltipTrigger asChild>
-                  <Link
-                    href={e.href}
-                    aria-current={actual ? "page" : undefined}
-                    className={cn(
-                      "grid size-10 place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-bloque-hondo hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
-                      actual && "bg-naranja text-white hover:bg-naranja hover:text-white",
-                    )}
-                  >
-                    <e.icono aria-hidden className="size-[19px]" strokeWidth={1.6} />
-                    <span className="sr-only">{e.texto}</span>
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent side="right">{e.texto}</TooltipContent>
-              </Tooltip>
+              <Link
+                key={e.href}
+                href={e.href}
+                aria-label={e.texto}
+                aria-current={actual ? "page" : undefined}
+                className={cn(icono, actual && "bg-naranja text-white hover:bg-naranja hover:text-white")}
+              >
+                <e.icono aria-hidden className="size-[19px]" strokeWidth={1.6} />
+                <span aria-hidden className={cn("carril-etiqueta", actual ? "font-medium text-foreground" : "text-muted-foreground")}>{e.texto}</span>
+              </Link>
             );
           })}
         </div>
       ))}
       <div className="mt-3 flex flex-col items-center gap-1.5">
         {plegada && pie}
-        <button
-          type="button"
-          onClick={alternar}
-          aria-label={plegada ? "Desplegar el menú" : "Plegar el menú"}
-          aria-expanded={!plegada}
-          className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-bloque-hondo hover:text-foreground"
-        >
+        <button type="button" onClick={alternar} aria-label={plegada ? "Desplegar el menú" : "Plegar el menú"} aria-expanded={!plegada} className={icono}>
           {plegada ? <PanelLeftOpen className="size-[18px]" aria-hidden /> : <PanelLeftClose className="size-[18px]" aria-hidden />}
+          <span aria-hidden className="carril-etiqueta text-muted-foreground">{plegada ? "Mostrar el árbol" : "Ocultar el árbol"}</span>
         </button>
       </div>
     </nav>
@@ -144,7 +142,7 @@ function Carril({ rol, pie, plegada, alternar }: { rol: Rol; pie: React.ReactNod
 }
 
 const claseRama =
-  "block truncate rounded-lg px-2.5 py-1.5 text-[13.5px] text-muted-foreground transition-colors duration-150 hover:bg-bloque-hondo/70 hover:text-foreground";
+  "block truncate rounded-lg px-2.5 py-1.5 text-[13.5px] text-muted-foreground transition-colors duration-200 hover:bg-bloque-hondo/70 hover:text-foreground";
 const claseRamaActual = "bg-background font-medium text-foreground shadow-[0_1px_2px_rgba(60,45,30,0.06)] hover:bg-background";
 
 function Vistas({ href, usuarioId }: { href: string; usuarioId: string }) {
@@ -215,13 +213,13 @@ export function BarraLateral({
     document.cookie = `${COOKIE}=${nueva ? "plegada" : "abierta"}; path=/; max-age=31536000; samesite=lax`;
   }
   return (
-    <TooltipProvider delayDuration={200}>
+    <>
       <aside data-plegada={plegada || undefined} className="group/lateral sticky top-0 hidden h-dvh shrink-0 md:flex">
         <Carril rol={usuario.rol} pie={pie} plegada={plegada} alternar={alternar} />
         {/* Sin animar el ancho (recalcula el layout en cada fotograma): el árbol aparece con opacidad. */}
         {!plegada && <Arbol usuario={usuario} recientes={recientes} pie={pie} />}
       </aside>
-    </TooltipProvider>
+    </>
   );
 }
 
