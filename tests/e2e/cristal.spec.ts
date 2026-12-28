@@ -42,13 +42,24 @@ async function contraste(page: Page): Promise<Medida[]> {
       if (cs.visibility !== "visible" || Number(cs.opacity) === 0 || el.closest(".sr-only,[aria-hidden=true] .sr-only")) continue;
       const r = document.createRange();
       r.selectNodeContents(n);
-      const caja = r.getBoundingClientRect();
-      if (caja.width < 2 || caja.height < 2 || caja.bottom < 0 || caja.top > window.innerHeight) continue;
+      // La caja del texto recortada por los antepasados que ocultan lo que desborda (un título truncado no se mide
+      // sobre lo que hay detrás de sus puntos suspensivos) y por la ventana.
+      const c = r.getBoundingClientRect();
+      const caja = { left: Math.max(0, c.left), top: Math.max(0, c.top), right: Math.min(window.innerWidth, c.right), bottom: Math.min(window.innerHeight, c.bottom) };
+      for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
+        const ea = getComputedStyle(a);
+        if (ea.overflowX === "visible" && ea.overflowY === "visible") continue;
+        const ra = a.getBoundingClientRect();
+        caja.left = Math.max(caja.left, ra.left); caja.top = Math.max(caja.top, ra.top);
+        caja.right = Math.min(caja.right, ra.right); caja.bottom = Math.min(caja.bottom, ra.bottom);
+      }
+      const ancho = caja.right - caja.left, altura = caja.bottom - caja.top;
+      if (ancho < 2 || altura < 2) continue;
       const tam = parseFloat(cs.fontSize);
       const peso = Number(cs.fontWeight);
       salida.push({
         texto: n.textContent.trim().slice(0, 40),
-        x: caja.left, y: caja.top, w: caja.width, h: caja.height,
+        x: caja.left, y: caja.top, w: ancho, h: altura,
         color: rgba(cs.color),
         grande: tam >= 24 || (tam >= 18.66 && peso >= 700),
       });
@@ -82,17 +93,19 @@ async function contraste(page: Page): Promise<Medida[]> {
         const x0 = Math.max(0, Math.floor(t.x * escala)), y0 = Math.max(0, Math.floor(t.y * escala));
         const w = Math.max(1, Math.min(c.width - x0, Math.ceil(t.w * escala))), h = Math.max(1, Math.min(c.height - y0, Math.ceil(t.h * escala)));
         const datos = ctx.getImageData(x0, y0, w, h).data;
-        let peor = 1, peorFondo = [0, 0, 0];
-        for (let i = 0; i < datos.length; i += 4 * 3) {
+        const muestras: { ratio: number; fondo: number[] }[] = [];
+        for (let i = 0; i < datos.length; i += 4 * 2) {
           // El color del texto, compuesto con su alfa sobre este píxel de fondo.
           const fondo = [datos[i], datos[i + 1], datos[i + 2]];
           const a = t.color[3] / 255;
           const tinta = fondo.map((f, k) => Math.round(t.color[k] * a + f * (1 - a)));
           const [l1, l2] = [lum(tinta), lum(fondo)].sort((p, q) => q - p);
-          const ratio = (l1 + 0.05) / (l2 + 0.05);
-          if (i === 0 || ratio < peor) { peor = ratio; peorFondo = fondo; }
+          muestras.push({ ratio: (l1 + 0.05) / (l2 + 0.05), fondo });
         }
-        return { texto: t.texto, ratio: Math.round(peor * 100) / 100, grande: t.grande, color: hex(t.color), fondo: hex(peorFondo) };
+        // El percentil 5 de su caja: el fondo más desfavorable, sin que una línea de 1 px o un borde lo decidan.
+        muestras.sort((p, q) => p.ratio - q.ratio);
+        const peor = muestras[Math.floor(muestras.length * 0.05)];
+        return { texto: t.texto, ratio: Math.round(peor.ratio * 100) / 100, grande: t.grande, color: hex(t.color), fondo: hex(peor.fondo) };
       });
     },
     { png, textos },
@@ -110,7 +123,7 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
   const ficha = page.url().split("?")[0];
   const pantallas = { hoy: "/", "ficha-resumen": ficha, "ficha-plazos": `${ficha}?tab=plazos` };
 
-  const informe: Record<string, { minimo: number; bajoAA: Medida[] }> = {};
+  const informe: Record<string, { minimo: number; mediana: number; textos: number; bajoAA: Medida[] }> = {};
   for (const [ancho, alto] of [[1440, 900], [375, 812]]) {
     await page.setViewportSize({ width: ancho, height: alto });
     for (const [nombre, url] of Object.entries(pantallas)) {
@@ -128,10 +141,12 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
       const bajo = medidas.filter((m) => m.ratio < (m.grande ? 3 : 4.5));
       informe[`${nombre}-${ancho}`] = {
         minimo: Math.min(...medidas.map((m) => m.ratio)),
+        mediana: medidas.map((m) => m.ratio).sort((p, q) => p - q)[Math.floor(medidas.length / 2)],
+        textos: medidas.length,
         bajoAA: bajo.filter((m, i) => bajo.findIndex((o) => o.texto === m.texto) === i),
       };
     }
   }
   writeFileSync(`${DIR}/cristal-contraste.json`, JSON.stringify(informe, null, 2));
-  console.log("Contraste medido:", JSON.stringify(Object.fromEntries(Object.entries(informe).map(([k, v]) => [k, { minimo: v.minimo, bajoAA: v.bajoAA.length }]))));
+  console.log("Contraste medido:", JSON.stringify(Object.fromEntries(Object.entries(informe).map(([k, v]) => [k, { minimo: v.minimo, bajoAA: v.bajoAA.map((m) => `${m.texto} ${m.ratio}`) }]))));
 });
