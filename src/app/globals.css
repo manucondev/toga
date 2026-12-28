@@ -7,9 +7,20 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-caslon);
+  --font-heading: var(--font-sans);
+  --font-cifra: var(--font-barlow), var(--font-geist-sans), sans-serif;
+  --color-marco: var(--marco);
+  --color-bloque: var(--bloque);
+  --color-bloque-hondo: var(--bloque-hondo);
+  --color-pizarra: var(--pizarra);
+  --color-naranja: var(--naranja);
+  --color-naranja-suave: var(--naranja-suave);
+  --color-rojo: var(--rojo);
+  --color-rojo-suave: var(--rojo-suave);
+  --color-tinta: var(--tinta);
+  --color-tercera: var(--tercera);
   --color-papel: var(--papel);
   --color-papel-hondo: var(--papel-hondo);
   --color-hoja: var(--hoja);
@@ -59,54 +70,73 @@
 }
 
 /*
- * Dirección «Libro registro» (elegida por Manuel el 28-12-2026). Papel de libro registro gris verdoso, tinta casi
- * negra y fría, y una sola tinta roja (burdeos) reservada para lo que vence y para la selección. Sin modo oscuro.
+ * Dirección «propuesta 5» (elegida por Manuel el 28-12-2026): la web de Apple como base, la marca de Derecho Virtual
+ * (naranja de acento, pizarra de su logotipo, oro de la columna solo en el sello) y un panel blanco que flota sobre un
+ * marco cálido. El rojo es solo urgencia (vencido u hoy). Sin modo oscuro.
+ *
+ * Los nombres antiguos (papel, hoja, lapiz, burdeos…) se mantienen como alias de los nuevos para que las pantallas
+ * que aún los usan tomen la paleta nueva sin tocarlas una a una.
  */
 :root {
-  --papel: #ecede5;
-  --papel-hondo: #e2e4da;
-  --hoja: #f7f8f3;
-  --linea: #cdd1c3;
-  --linea-suave: #e3e6dc;
-  --tinta: #1e221e;
-  --lapiz: #545b52;
-  --burdeos: #7a1f2b;
-  --burdeos-suave: #f3e4e2;
-  --ambar: #85560f;
-  --ambar-suave: #f6ecd9;
+  --marco: #efebe6;
+  --panel: #ffffff;
+  --bloque: #f6f3ef;
+  --bloque-hondo: #ece7e1;
+  --pizarra: #3a3f45;
+  --tinta: #1f2226;
+  --segunda: #686c73;
+  --tercera: #8f9399;
+  --separador: #ebe7e1;
+  --naranja: #c4500a;
+  --naranja-suave: #fdeadb;
+  --oro: #d9b56a;
+  --rojo: #d1242f;
+  --rojo-suave: #fdecec;
+  --ambar: #9a5b00;
+  --ambar-suave: #fdf3e2;
 
-  --background: var(--papel);
+  /* Alias de la dirección anterior */
+  --papel: var(--bloque);
+  --papel-hondo: var(--bloque-hondo);
+  --hoja: var(--bloque);
+  --linea: var(--separador);
+  --linea-suave: var(--separador);
+  --lapiz: var(--segunda);
+  --burdeos: var(--rojo);
+  --burdeos-suave: var(--rojo-suave);
+
+  --background: var(--panel);
   --foreground: var(--tinta);
-  --card: var(--hoja);
+  --card: var(--bloque);
   --card-foreground: var(--tinta);
-  --popover: var(--hoja);
+  --popover: var(--panel);
   --popover-foreground: var(--tinta);
-  --primary: var(--tinta);
-  --primary-foreground: var(--hoja);
-  --secondary: var(--papel-hondo);
+  --primary: var(--naranja);
+  --primary-foreground: #ffffff;
+  --secondary: var(--bloque);
   --secondary-foreground: var(--tinta);
-  --muted: var(--papel-hondo);
-  --muted-foreground: var(--lapiz);
-  --accent: var(--papel-hondo);
+  --muted: var(--bloque);
+  --muted-foreground: var(--segunda);
+  --accent: var(--bloque);
   --accent-foreground: var(--tinta);
-  --destructive: var(--burdeos);
-  --border: var(--linea);
-  --input: #c2c7b7;
-  --ring: var(--burdeos);
-  --chart-1: #c2c7b7;
-  --chart-2: var(--lapiz);
+  --destructive: var(--rojo);
+  --border: var(--separador);
+  --input: #d8d2ca;
+  --ring: var(--naranja);
+  --chart-1: #d8d2ca;
+  --chart-2: var(--segunda);
   --chart-3: var(--tinta);
-  --chart-4: var(--burdeos);
-  --chart-5: var(--ambar);
-  --radius: 0.4rem;
-  --sidebar: var(--papel-hondo);
+  --chart-4: var(--naranja);
+  --chart-5: var(--rojo);
+  --radius: 0.625rem;
+  --sidebar: var(--marco);
   --sidebar-foreground: var(--tinta);
-  --sidebar-primary: var(--burdeos);
-  --sidebar-primary-foreground: var(--hoja);
-  --sidebar-accent: #d8dbcf;
+  --sidebar-primary: var(--naranja);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--panel);
   --sidebar-accent-foreground: var(--tinta);
-  --sidebar-border: var(--linea);
-  --sidebar-ring: var(--burdeos);
+  --sidebar-border: var(--separador);
+  --sidebar-ring: var(--naranja);
 }
 
 @layer base {
@@ -119,15 +149,29 @@
   html {
     @apply font-sans;
   }
-  /* Los títulos en Caslon, la letra de los escritos; todo lo demás (datos, controles) en Geist. */
-  h1, h2 {
-    font-family: var(--font-heading);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+  body {
+    letter-spacing: -0.006em;
+  }
+  /* Títulos de la misma familia, con peso y tracking negativo (más cerrado cuanto más grande). */
+  h1 {
+    font-weight: 600;
+    letter-spacing: -0.024em;
+  }
+  h2 {
+    font-weight: 600;
+    letter-spacing: -0.016em;
   }
   /* Números de expediente, fechas y horas alineados en columna. */
   .cifras {
     font-variant-numeric: tabular-nums;
+  }
+  /* Cifras grandes (recuentos, cuenta atrás) en condensada, como las portadas de Derecho Virtual. Solo cifras. */
+  .cifra-grande {
+    font-family: var(--font-cifra);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.9;
+    letter-spacing: 0.005em;
   }
 }
 /*

@@ -16,5 +16,6 @@ export const TEXTO_ESTADO_LECTURA: Record<EstadoLecturaIa, string> = {
 export function EtiquetaLectura({ estado }: { estado: string }) {
   const e = (estado in TEXTO_ESTADO_LECTURA ? estado : "pendiente") as EstadoLecturaIa;
   const variante = e === "error" ? "destructive" : e === "leido" ? "default" : "secondary";
-  return <Badge variant={variante}>{e === "leyendo" ? <TextoEsperando texto={TEXTO_ESTADO_LECTURA[e]} /> : TEXTO_ESTADO_LECTURA[e]}</Badge>;
+  // «Leído, pendiente de revisar» pide una acción: va en el naranja de los detalles.
+  return <Badge variant={variante} className={e === "leido" ? "bg-naranja-suave text-naranja" : undefined}>{e === "leyendo" ? <TextoEsperando texto={TEXTO_ESTADO_LECTURA[e]} /> : TEXTO_ESTADO_LECTURA[e]}</Badge>;
 }
