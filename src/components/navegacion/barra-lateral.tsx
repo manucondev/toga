@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { UsuarioActual } from "@/lib/datos/usuario";
@@ -15,6 +15,7 @@ import type { UsuarioActual } from "@/lib/datos/usuario";
 type Rol = UsuarioActual["rol"];
 type Entrada = { href: string; texto: string; icono: LucideIcon; roles?: Rol[] };
 type Grupo = { titulo: string; entradas: Entrada[]; abajo?: boolean };
+export type Reciente = { id: string; numero: string; titulo: string };
 
 /**
  * Menú principal. Trabajo arriba, IA, y lo del despacho más abajo; cada entrada se muestra solo a los roles que
@@ -53,58 +54,158 @@ function activa(ruta: string, href: string) {
   return href === "/" ? ruta === "/" : ruta === href || ruta.startsWith(`${href}/`);
 }
 
-const COOKIE = "toga-lateral";
-
-function Navegacion({ rol, plegada, alNavegar }: { rol: Rol; plegada: boolean; alNavegar?: () => void }) {
-  const ruta = usePathname();
-  return (
-    <nav aria-label="Principal" className="flex flex-1 flex-col gap-5">
-      {gruposPara(rol).map((g) => (
-        <div key={g.titulo} className={cn("flex flex-col gap-0.5", g.abajo && "mt-3")}>
-          <h2 className={cn("px-2.5 pb-1 font-sans text-[11px] font-medium tracking-normal text-lapiz", plegada && "sr-only")}>{g.titulo}</h2>
-          {g.entradas.map((e) => {
-            const actual = activa(ruta, e.href);
-            const enlace = (
-              <Link
-                href={e.href}
-                onClick={alNavegar}
-                aria-current={actual ? "page" : undefined}
-                className={cn(
-                  "group/enlace flex h-8 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors duration-150 hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-ring",
-                  actual && "bg-hoja font-medium shadow-[inset_2px_0_0_var(--burdeos)] hover:bg-hoja",
-                  plegada && "justify-center px-0",
-                )}
-              >
-                <e.icono aria-hidden className={cn("size-4 shrink-0 text-lapiz", actual && "text-burdeos")} strokeWidth={1.75} />
-                <span className={cn(plegada ? "sr-only" : "t-pestana")}>{e.texto}</span>
-              </Link>
-            );
-            return plegada ? (
-              <Tooltip key={e.href}>
-                <TooltipTrigger asChild>{enlace}</TooltipTrigger>
-                <TooltipContent side="right">{e.texto}</TooltipContent>
-              </Tooltip>
-            ) : (
-              <div key={e.href}>{enlace}</div>
-            );
-          })}
-        </div>
-      ))}
-    </nav>
-  );
+/** Las vistas de cada sección que muestra el árbol: solo filtros que la página ya entiende por la URL. */
+function vistasDe(href: string, usuarioId: string): { titulo?: string; enlaces: { href: string; texto: string }[] }[] {
+  if (href !== "/expedientes") return [];
+  return [
+    {
+      enlaces: [
+        { href: "/expedientes", texto: "Todos" },
+        { href: `/expedientes?responsable=${usuarioId}`, texto: "Míos" },
+        { href: "/expedientes?estado=abierto", texto: "Abiertos" },
+        { href: "/expedientes?estado=en_tramite", texto: "En trámite" },
+        { href: "/expedientes?estado=suspendido", texto: "Suspendidos" },
+        { href: "/expedientes?estado=cerrado", texto: "Cerrados" },
+      ],
+    },
+    {
+      titulo: "Por jurisdicción",
+      enlaces: [
+        { href: "/expedientes?jurisdiccion=civil", texto: "Civil" },
+        { href: "/expedientes?jurisdiccion=penal", texto: "Penal" },
+        { href: "/expedientes?jurisdiccion=social", texto: "Social" },
+        { href: "/expedientes?jurisdiccion=contencioso", texto: "Contencioso" },
+        { href: "/expedientes?jurisdiccion=administrativo", texto: "Administrativo" },
+      ],
+    },
+  ];
 }
 
-function Marca({ despacho, plegada }: { despacho: string; plegada: boolean }) {
+const COOKIE = "toga-lateral";
+
+/** El sello de Toga: la «T» en el oro de la columna de Derecho Virtual sobre su pizarra. */
+function Sello({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("flex flex-col px-2.5 pt-1", plegada && "items-center px-0")}>
-      <span className="font-heading text-[22px] leading-none font-bold">{plegada ? "T" : "Toga"}</span>
-      {!plegada && <span className="mt-1.5 text-xs text-lapiz">{despacho}</span>}
+    <Link
+      href="/"
+      aria-label="Toga, ir a Hoy"
+      className={cn("grid size-9 shrink-0 place-items-center rounded-[10px] bg-pizarra text-[17px] font-bold text-[var(--oro)]", className)}
+    >
+      T
     </Link>
   );
 }
 
-/** Barra lateral en escritorio, plegable a iconos (con tooltip); su estado se guarda en una cookie. */
-export function BarraLateral({ usuario, plegadaInicial, pie }: { usuario: UsuarioActual; plegadaInicial: boolean; pie: React.ReactNode }) {
+/** Carril de iconos: la navegación principal en escritorio, siempre visible. */
+function Carril({ rol, pie, plegada, alternar }: { rol: Rol; pie: React.ReactNode; plegada: boolean; alternar: () => void }) {
+  const ruta = usePathname();
+  return (
+    <nav aria-label="Principal" className="flex w-16 shrink-0 flex-col items-center gap-1.5 pt-4 pb-3">
+      <Sello className="mb-4" />
+      {gruposPara(rol).map((g) => (
+        <div key={g.titulo} className={cn("flex flex-col items-center gap-1.5", g.abajo && "mt-auto")}>
+          {g.entradas.map((e) => {
+            const actual = activa(ruta, e.href);
+            return (
+              <Tooltip key={e.href}>
+                <TooltipTrigger asChild>
+                  <Link
+                    href={e.href}
+                    aria-current={actual ? "page" : undefined}
+                    className={cn(
+                      "grid size-10 place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-bloque-hondo hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                      actual && "bg-naranja text-white hover:bg-naranja hover:text-white",
+                    )}
+                  >
+                    <e.icono aria-hidden className="size-[19px]" strokeWidth={1.6} />
+                    <span className="sr-only">{e.texto}</span>
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent side="right">{e.texto}</TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </div>
+      ))}
+      <div className="mt-3 flex flex-col items-center gap-1.5">
+        {plegada && pie}
+        <button
+          type="button"
+          onClick={alternar}
+          aria-label={plegada ? "Desplegar el menú" : "Plegar el menú"}
+          aria-expanded={!plegada}
+          className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-bloque-hondo hover:text-foreground"
+        >
+          {plegada ? <PanelLeftOpen className="size-[18px]" aria-hidden /> : <PanelLeftClose className="size-[18px]" aria-hidden />}
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+const claseRama =
+  "block truncate rounded-lg px-2.5 py-1.5 text-[13.5px] text-muted-foreground transition-colors duration-150 hover:bg-bloque-hondo/70 hover:text-foreground";
+const claseRamaActual = "bg-background font-medium text-foreground shadow-[0_1px_2px_rgba(60,45,30,0.06)] hover:bg-background";
+
+function Vistas({ href, usuarioId }: { href: string; usuarioId: string }) {
+  const ruta = usePathname();
+  const parametros = useSearchParams().toString();
+  const aqui = parametros ? `${ruta}?${parametros}` : ruta;
+  return vistasDe(href, usuarioId).map((grupo, i) => (
+    <div key={i} className="flex flex-col gap-px">
+      {grupo.titulo && <h3 className="px-2.5 pt-3 pb-1 text-[12.5px] font-normal text-tercera">{grupo.titulo}</h3>}
+      <div className={cn("flex flex-col gap-px", grupo.titulo && "ml-3.5 border-l border-input pl-1.5")}>
+        {grupo.enlaces.map((e) => (
+          <Link key={e.href} href={e.href} aria-current={aqui === e.href ? "page" : undefined} className={cn(claseRama, aqui === e.href && claseRamaActual)}>
+            {e.texto}
+          </Link>
+        ))}
+      </div>
+    </div>
+  ));
+}
+
+/** Árbol de la sección: sus vistas y los expedientes tocados hace poco. Se pliega y deja solo el carril. */
+function Arbol({ usuario, recientes, pie }: { usuario: UsuarioActual; recientes: Reciente[]; pie: React.ReactNode }) {
+  const ruta = usePathname();
+  const seccion = gruposPara(usuario.rol).flatMap((g) => g.entradas).find((e) => activa(ruta, e.href));
+  return (
+    <div className="t-pestana flex w-[212px] shrink-0 flex-col gap-1 py-4 pr-3.5 pl-1">
+      <p className="truncate px-2.5 text-[12.5px] text-tercera">{usuario.despacho}</p>
+      <p className="truncate px-2.5 pb-3 text-[15px] font-semibold">{seccion?.texto ?? "Toga"}</p>
+      <Suspense>
+        <Vistas href={seccion?.href ?? ""} usuarioId={usuario.id} />
+      </Suspense>
+      {recientes.length > 0 && (
+        <nav aria-label="Expedientes recientes" className="flex flex-col gap-px">
+          <h3 className="px-2.5 pt-3 pb-1 text-[12.5px] font-normal text-tercera">Recientes</h3>
+          <div className="ml-3.5 flex flex-col gap-px border-l border-input pl-1.5">
+            {recientes.map((r) => {
+              const actual = ruta === `/expedientes/${r.id}`;
+              return (
+                <Link
+                  key={r.id}
+                  href={`/expedientes/${r.id}`}
+                  aria-current={actual ? "page" : undefined}
+                  title={`${r.numero} ${r.titulo}`}
+                  className={cn(claseRama, actual && claseRamaActual)}
+                >
+                  {r.titulo}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+      <div className="mt-auto pt-4">{pie}</div>
+    </div>
+  );
+}
+
+/** En escritorio: carril de iconos y, al lado, el árbol de la sección (plegable; el estado va en una cookie). */
+export function BarraLateral({
+  usuario, plegadaInicial, pie, recientes,
+}: { usuario: UsuarioActual; plegadaInicial: boolean; pie: React.ReactNode; recientes: Reciente[] }) {
   const [plegada, setPlegada] = useState(plegadaInicial);
   function alternar() {
     const nueva = !plegada;
@@ -113,58 +214,60 @@ export function BarraLateral({ usuario, plegadaInicial, pie }: { usuario: Usuari
   }
   return (
     <TooltipProvider delayDuration={200}>
-      <aside
-        data-plegada={plegada || undefined}
-        className={cn(
-          "group/lateral sticky top-0 hidden h-dvh shrink-0 flex-col gap-6 overflow-y-auto border-r bg-sidebar px-3 py-4 md:flex",
-          plegada ? "w-[60px] px-2" : "w-[232px]",
-        )}
-      >
-        <Marca despacho={usuario.despacho} plegada={plegada} />
-        {/* El ancho cambia sin animar (animarlo recalcula el layout en cada fotograma); las etiquetas entran con
-            opacidad al desplegar, porque la `key` vuelve a montar el menú. */}
-        <Navegacion key={String(plegada)} rol={usuario.rol} plegada={plegada} />
-        <div className="flex flex-col gap-2 border-t pt-3">
-          {pie}
-          <button
-            type="button"
-            onClick={alternar}
-            aria-label={plegada ? "Desplegar el menú" : "Plegar el menú"}
-            aria-expanded={!plegada}
-            className={cn("flex h-8 items-center gap-2.5 rounded-md px-2.5 text-xs text-lapiz hover:bg-sidebar-accent", plegada && "justify-center px-0")}
-          >
-            {plegada ? <PanelLeftOpen className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />}
-            {!plegada && "Plegar el menú"}
-          </button>
-        </div>
+      <aside data-plegada={plegada || undefined} className="group/lateral sticky top-0 hidden h-dvh shrink-0 overflow-y-auto md:flex">
+        <Carril rol={usuario.rol} pie={pie} plegada={plegada} alternar={alternar} />
+        {/* Sin animar el ancho (recalcula el layout en cada fotograma): el árbol aparece con opacidad. */}
+        {!plegada && <Arbol usuario={usuario} recientes={recientes} pie={pie} />}
       </aside>
     </TooltipProvider>
   );
 }
 
-/** En móvil, el mismo menú en un cajón que entra por la izquierda. */
+/** En móvil, el menú completo con nombres en un cajón que entra por la izquierda. */
 export function CajonMovil({ usuario, pie }: { usuario: UsuarioActual; pie: React.ReactNode }) {
   const [abierto, setAbierto] = useState(false);
+  const ruta = usePathname();
   return (
     <DialogPrimitive.Root open={abierto} onOpenChange={setAbierto}>
       <DialogPrimitive.Trigger asChild>
-        <button type="button" aria-label="Abrir el menú" className="grid size-9 place-items-center rounded-md hover:bg-muted md:hidden">
+        <button type="button" aria-label="Abrir el menú" className="grid size-9 place-items-center rounded-full hover:bg-bloque md:hidden">
           <Menu className="size-5" aria-hidden />
         </button>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-tinta/30 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
-        <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-6 overflow-y-auto border-r bg-sidebar px-3 py-4 duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left motion-reduce:animate-none">
+        <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-5 overflow-y-auto bg-marco px-3 py-4 duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left motion-reduce:animate-none">
           <DialogPrimitive.Title className="sr-only">Menú</DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">Secciones de Toga</DialogPrimitive.Description>
-          <div className="flex items-start justify-between">
-            <Marca despacho={usuario.despacho} plegada={false} />
-            <DialogPrimitive.Close aria-label="Cerrar el menú" className="grid size-8 place-items-center rounded-md hover:bg-sidebar-accent">
+          <div className="flex items-center gap-3 px-1">
+            <Sello />
+            <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{usuario.despacho}</span>
+            <DialogPrimitive.Close aria-label="Cerrar el menú" className="grid size-8 place-items-center rounded-full hover:bg-bloque-hondo">
               <X className="size-4" aria-hidden />
             </DialogPrimitive.Close>
           </div>
-          <Navegacion rol={usuario.rol} plegada={false} alNavegar={() => setAbierto(false)} />
-          <div className="border-t pt-3">{pie}</div>
+          <nav aria-label="Principal" className="flex flex-1 flex-col gap-4">
+            {gruposPara(usuario.rol).map((g) => (
+              <div key={g.titulo} className={cn("flex flex-col gap-0.5", g.abajo && "mt-auto")}>
+                {g.entradas.map((e) => {
+                  const actual = activa(ruta, e.href);
+                  return (
+                    <Link
+                      key={e.href}
+                      href={e.href}
+                      onClick={() => setAbierto(false)}
+                      aria-current={actual ? "page" : undefined}
+                      className={cn("flex h-10 items-center gap-3 rounded-full px-3 text-[15px] hover:bg-bloque-hondo", actual && "bg-naranja font-medium text-white hover:bg-naranja")}
+                    >
+                      <e.icono aria-hidden className="size-[18px] shrink-0" strokeWidth={1.6} />
+                      {e.texto}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+          <div>{pie}</div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
