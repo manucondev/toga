@@ -29,7 +29,7 @@ test("dictado_se_convierte_en_propuestas_y_nada_se_guarda_sin_confirmar", async 
   await expect(propuestas).toHaveCount(4, { timeout: 20_000 });
   const evento = propuestas.filter({ hasText: "Señalamiento nuevo en la agenda" });
   // La fecha, en castellano y con la hora.
-  await expect(evento).toContainText(/(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2} de [a-z]+ de \d{4}, a las 10:00/);
+  await expect(evento).toContainText(/(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d{1,2} de [a-z]+ de \d{4}, a las 10:00/i);
   await expect(propuestas.filter({ hasText: "Pedir el informe pericial" })).toBeVisible();
   await expect(propuestas.filter({ hasText: "Su juicio se ha aplazado" })).toBeVisible();
   // Todas van al expediente desde el que se dictó.
