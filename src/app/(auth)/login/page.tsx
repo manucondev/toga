@@ -46,7 +46,7 @@ export default function PaginaLogin() {
           <div className="flex flex-col gap-6 xl:pt-6">
             <h1 className={`${titulo} t-aparece text-[50px] leading-[1.02] sm:text-[66px] xl:text-[56px]`}>Tu despacho, bajo control.</h1>
             <p className="t-aparece max-w-[26rem] text-[19px] leading-snug text-segunda" style={{ "--i": 1 } as React.CSSProperties}>
-              Clientes, expedientes, plazos y documentos en un solo lugar. La IA lee los escritos y propone; tú decides qué se guarda.
+              Clientes, expedientes, plazos y documentos. La IA propone; tú decides.
             </p>
             <div className="t-aparece flex flex-col items-start gap-5" style={{ "--i": 2 } as React.CSSProperties}>
               <a
@@ -79,7 +79,7 @@ export default function PaginaLogin() {
             style={{ "--i": 3 } as React.CSSProperties}
           >
             <h2 className={`${titulo} text-[28px] leading-tight`}>Entra en tu despacho</h2>
-            <p className="mt-1.5 mb-6 text-sm text-muted-foreground">Con el email y la contraseña que te ha dado el despacho, o con un usuario de la demo.</p>
+            <p className="mt-1.5 mb-6 text-sm text-muted-foreground">Con tu email o con un usuario de la demo.</p>
             <FormularioLogin />
           </div>
         </section>
@@ -92,7 +92,7 @@ export default function PaginaLogin() {
               <div className="flex max-w-md flex-col gap-3">
                 <h3 className={`${titulo} text-[30px] leading-tight`}>Ningún plazo se te pasa</h3>
                 <p className="text-[16px] leading-relaxed text-white/70">
-                  Toga calcula el vencimiento en días hábiles, sin agosto ni Navidad, y te enseña cómo lo ha calculado.
+                  Días hábiles, sin agosto ni Navidad, con el cálculo a la vista.
                 </p>
               </div>
               {/* Caso real del cálculo (src/lib/plazos/calcular.test.ts, «social_ordinario_agosto_inhabil»). */}
@@ -124,7 +124,7 @@ export default function PaginaLogin() {
               <div className="flex flex-col gap-3">
                 <h3 className={`${titulo} text-[26px] leading-tight`}>La IA lee, tú decides</h3>
                 <p className="text-[15px] leading-relaxed text-muted-foreground">
-                  Sube un escrito y Toga propone las partes, el juzgado y el plazo. Nada se guarda hasta que lo aceptas.
+                  Propone partes, juzgado y plazo. Nada se guarda sin ti.
                 </p>
               </div>
               <ul aria-hidden className="flex flex-col gap-2 text-[14px]">
@@ -148,7 +148,7 @@ export default function PaginaLogin() {
               <div className="flex flex-col gap-3">
                 <h3 className={`${titulo} text-[26px] leading-tight`}>Los nombres no salen del despacho</h3>
                 <p className="text-[15px] leading-relaxed text-segunda">
-                  Antes de llamar al modelo, Toga cambia los nombres, DNI y teléfonos que conoce por fichas, y los devuelve al responder.
+                  Nombres, DNI y teléfonos viajan al modelo cambiados por códigos.
                 </p>
               </div>
               <div aria-hidden className="flex flex-col gap-2 font-mono text-[13.5px]">

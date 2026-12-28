@@ -47,7 +47,7 @@ export function FormularioLogin() {
     <section aria-labelledby="demo-titulo" className="flex flex-col gap-2.5 border-t pt-5" data-testid="acceso-demo">
       <h3 id="demo-titulo" className="text-sm font-semibold">¿Evalúas la demo?</h3>
       <p className="text-[13px] leading-snug text-muted-foreground">
-        Elige un usuario ficticio y escribe la contraseña <code className="rounded bg-bloque px-1 py-0.5 text-[12.5px] text-tinta">{CONTRASENA_DEMO}</code>.
+        Contraseña: <code className="rounded bg-bloque px-1 py-0.5 text-[12.5px] text-tinta">{CONTRASENA_DEMO}</code>.
       </p>
       <ul className="flex flex-col gap-1.5">
         {DEMO.map((u) => (
