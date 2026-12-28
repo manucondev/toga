@@ -36,7 +36,7 @@ export default async function Importar() {
               {(data ?? []).map((i) => (
                 <li key={i.id}>
                   <Link href={`/importar/${i.id}`} className="text-naranja hover:underline">{i.nombre_archivo}</Link>{" "}
-                  <span className="text-muted-foreground">· {ESTADOS[i.estado as keyof typeof ESTADOS]} · {new Date(i.created_at).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}</span>
+                  <span className="text-muted-foreground">{ESTADOS[i.estado as keyof typeof ESTADOS]}, {new Date(i.created_at).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}</span>
                 </li>
               ))}
             </ul>

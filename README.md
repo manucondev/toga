@@ -32,7 +32,7 @@ compartidos entre evaluadores y no se restauran: si algo ha cambiado, puede que 
 
 | «Hoy» | Ficha del expediente | En el móvil |
 |---|---|---|
-| ![«Hoy»: plazos, señalamientos y tareas por días](docs/capturas/hoy.png) | ![Ficha del expediente con su cabecera y pestañas](docs/capturas/ficha.png) | ![Ficha del expediente a 375 px](docs/capturas/movil.png) |
+| ![«Hoy»: el plazo urgente en negro, la semana y la lista por días](docs/capturas/hoy.png) | ![Ficha del expediente con la cuenta atrás del próximo plazo](docs/capturas/ficha.png) | ![Ficha del expediente a 375 px](docs/capturas/movil.png) |
 
 ## Qué hace cada capa
 
@@ -46,7 +46,7 @@ Se construyó por capas desplegables; cada una se cerró con tests, CI en verde 
 | 3 · Plazos y agenda | Calculador de plazos procesales con festivos y agosto inhábil, explicación visible del cómputo, agenda, tareas, «Hoy» y exportación `.ics`. La IA propone el plazo que detecta en una notificación |
 | 4 · Asistente | Chat sobre el despacho con herramientas de lectura y de propuesta (anotación, plazo, tarea, borrador, memoria). Nunca borra ni envía: todo lo que cambia datos es una propuesta que se confirma |
 | 5 · Importar y MCP | Importación de la exportación de otro programa (CSV/Excel) con mapeo propuesto por la IA, normalización en Python e informe de duplicados antes de importar. Servidor MCP para usar Toga desde Claude con un token personal |
-| 6 · Acabado | Transiciones cortas al navegar, al aparecer las propuestas de la IA y en los estados de espera (skill [transitions.dev](https://github.com/Jakubantalik/transitions.dev), CSS puro, respeta «reducir movimiento»), corrección de la fuente y tres escritos en Word (hoja de encargo, personación y suspensión de vista) rellenos con los datos del expediente. Rediseño «Libro registro»: menú lateral plegable, «Hoy» como lista única por urgencia, ficha del expediente con cabecera y cuatro pestañas, ficha del cliente con lo urgente arriba, soltar documentos en la ficha, funciones en Dublín junto a la base de datos y la sesión verificada una vez por petición |
+| 6 · Acabado | Transiciones cortas al navegar, al aparecer las propuestas de la IA y en los estados de espera (skill [transitions.dev](https://github.com/Jakubantalik/transitions.dev), CSS puro, respeta «reducir movimiento»), corrección de la fuente y tres escritos en Word (hoja de encargo, personación y suspensión de vista) rellenos con los datos del expediente. Rediseño con la marca de Derecho Virtual (naranja de acento, el rojo solo para lo urgente): carril de iconos con el árbol de cada sección, «Hoy» con el plazo que no se puede pasar en negro y una lista única por urgencia, ficha del expediente con la cuenta atrás del próximo plazo y cuatro pestañas, ficha del cliente con lo urgente arriba, soltar documentos en la ficha, funciones en Dublín junto a la base de datos y la sesión verificada una vez por petición |
 
 ## Arquitectura
 

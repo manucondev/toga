@@ -35,7 +35,7 @@ export default async function ConectaTuIa() {
                 <li key={t.id} className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{t.nombre}</span>
                   <code className="text-xs text-muted-foreground">{t.prefijo}…</code>
-                  <span className="text-muted-foreground">· creado {fecha(t.created_at)} · último uso {fecha(t.ultimo_uso)}</span>
+                  <span className="text-muted-foreground">creado {fecha(t.created_at)}, último uso {fecha(t.ultimo_uso)}</span>
                   {t.revocado_at ? <Badge variant="outline">Revocado</Badge> : <BotonRevocar id={t.id} />}
                   <Link href={`/asistente?c=${t.conversacion_id}`} className="text-naranja hover:underline">Propuestas</Link>
                 </li>

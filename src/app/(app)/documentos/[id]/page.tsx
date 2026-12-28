@@ -46,12 +46,15 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="text-[30px] leading-[1.15] break-all">{d.nombre}</h1>
-          <p className="text-sm text-muted-foreground">
-            {cliente && <Link href={`/clientes/${cliente.id}`} className="text-naranja hover:underline">{cliente.nombre}</Link>}
+          {/* De quién es y a qué asunto pertenece, en una línea; el tamaño y la fecha, debajo. */}
+          <p className="text-[15px] font-medium text-tercera">
+            {cliente && <Link href={`/clientes/${cliente.id}`} className="hover:text-naranja">{cliente.nombre}</Link>}
             {expediente && (
-              <> · <Link href={`/expedientes/${expediente.id}`} className="text-naranja hover:underline">{expediente.numero} · {expediente.titulo}</Link></>
+              <>, <Link href={`/expedientes/${expediente.id}`} className="hover:text-naranja">{expediente.numero} · {expediente.titulo}</Link></>
             )}
-            {" · "}{tamanoLegible(d.tamano)} · subido el {fechaCorta(d.created_at)}
+          </p>
+          <p className="text-[13px] text-muted-foreground">
+            {tamanoLegible(d.tamano)}, subido el {fechaCorta(d.created_at)}
           </p>
         </div>
         {urlDescarga && (
