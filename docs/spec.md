@@ -361,8 +361,8 @@ Apple como base, con la marca de Derecho Virtual, naranja de acento y el rojo so
   última actividad; debajo, la lista de expedientes, los datos y los documentos.
 - **CA-6.15** Lo que un rol no puede hacer no aparece (no se muestra deshabilitado): la becaria no ve Importar,
   Actividad de la IA, Editar, Generar escrito, Añadir parte, subir documentos ni «Actualizar con el asistente».
-- **CA-6.16** En «Hoy» hay un aviso «Recorrido de 2 minutos» con cuatro pasos; se cierra y no vuelve en ese
-  navegador.
+- **CA-6.16** ~~En «Hoy» hay un aviso «Recorrido de 2 minutos»~~. Retirado el 28-12-2026: los pasos los cuenta
+  el vídeo de la demo, no un aviso en la app (CA-6.42).
 - **CA-6.17** Quien puede subir documentos puede soltarlos en cualquier parte de la ficha del expediente; se
   validan igual que con el formulario y la IA los lee al subirlos.
 - **CA-6.19** El asistente se usa como un chat: la lista de conversaciones a la izquierda, el hilo que se desplaza
@@ -381,7 +381,7 @@ entre paréntesis):
   llevan mayúscula solo en la primera letra («Lunes, 28 de diciembre», V-2).
 - **CA-6.23** Los controles nativos pasan por el sistema de diseño: los desplegables con la flecha y el foco de los
   campos, la fecha y la hora sin la apariencia del navegador (en Safari de iOS no se salen de la tarjeta ni crecen,
-  y vacíos llevan una pista debajo), y el archivo con un botón «Elegir archivo» que muestra el nombre elegido (V-5,
+  y vacíos se ven como una caja con su etiqueta), y el archivo con un botón «Elegir archivo» que muestra el nombre elegido (V-5,
   V-6, V-21).
 - **CA-6.24** Una página que no existe o que tu rol no puede ver muestra una 404 de Toga, en español y con el menú;
   un error inesperado, «Algo ha fallado» con «Reintentar» (V-10).
@@ -394,14 +394,14 @@ entre paréntesis):
 - **CA-6.27** Los tokens del MCP caducan a los 90 días: un token caducado no identifica a nadie, nadie crea uno
   más largo y la caducidad no se alarga. «Conecta tu IA» muestra la fecha (y los días que quedan en las dos
   últimas semanas) y «Caducado» cuando pasa (M-4, migración 21). Test pgTAP: `un token caducado no sirve`.
-- **CA-6.28** La portada dice arriba qué hace la IA («lee los escritos y propone; tú decides») y, junto al acceso,
+- **CA-6.28** La portada dice arriba qué hace la IA («La IA propone; tú decides») y, junto al acceso,
   cómo entrar en la demo: los tres usuarios ficticios con su rol y la contraseña; pulsar uno solo escribe su email
   (B9).
 - **CA-6.29** Historial del asistente: cada conversación muestra su título, el número del expediente (o «General»)
   y una fecha corta; las que tienen propuestas pendientes van primero, con un punto naranja. En el móvil, el botón
   «Conversaciones» abre la lista en un panel lateral. La ficha del expediente tiene «Conversaciones sobre este
   expediente» con las dos últimas y «Ver todas», que abre el asistente con la lista filtrada a ese expediente. Bajo
-  la caja del chat, la nota de privacidad es una línea con «Más información» (B10).
+  la caja del chat, la nota de privacidad es una línea con el detalle tras el icono de información (B10, CA-6.42).
 - **CA-6.30** Cada propuesta del asistente dice a qué expediente va (número y título). La de un plazo enseña el
   vencimiento calculado antes de confirmar, con el mismo calculador y los festivos del despacho (al confirmar se
   vuelve a calcular en el servidor), y todas las fechas salen en castellano, no en AAAA-MM-DD (B11).
@@ -431,8 +431,8 @@ propuestas que confirma una a una. No viene de Despachator.
   del asistente tiene micro. Se dicta en `es-ES` con la Web Speech API del navegador: lo que se oye aparece en vivo
   y lo definitivo queda en el cuadro, que se puede corregir antes de enviar. Si el navegador no tiene
   reconocimiento de voz (Firefox de Android; Safari sin Siri activado), el micro no aparece y se escribe o se pega.
-  Junto al micro se dice quién transcribe: el navegador, que puede enviar el audio a Google (Chrome) o a Apple
-  (Safari). A Toga solo llega el texto. No se pide el reconocimiento en el dispositivo
+  Junto al micro, una línea dice que transcribe el navegador; tras el icono de información, que puede enviar el
+  audio a Google (Chrome) o a Apple (Safari) y que a Toga solo llega el texto. No se pide el reconocimiento en el dispositivo
   (`SpeechRecognition.available()`, Chrome 139+): en el Chromium de los e2e tumbaba la pestaña. La cabecera `Permissions-Policy` permite el micrófono solo al propio origen (`microphone=(self)`).
 - **CA-6.37** El dictado va al asistente como un mensaje marcado (`Dictado al salir del juzgado:`), con la
   seudonimización, el registro de IA y los límites diario y por minuto de siempre, y vuelve como propuestas: una
@@ -463,6 +463,12 @@ propuestas que confirma una a una. No viene de Despachator.
   movimiento», todo quieto. El e2e escribe el texto en vez de usar el micro (abogado: cuatro propuestas, confirma
   el señalamiento y aparece en la ficha; becaria: tres, sin la de agenda). Dos casos nuevos en la eval del asistente
   (D1 vista suspendida, D2 tarea con fecha), sin ejecutar en esta entrega.
+- **CA-6.42** En la app no hay párrafos que expliquen cómo se usa una pantalla o qué decir (lo cuentan la interfaz y
+  el vídeo de la demo): solo etiquetas, ejemplos cortos dentro de los campos, errores y vacíos de una línea y la
+  confirmación de lo que no tiene vuelta atrás. Los avisos que no pueden faltar (el navegador transcribe la voz y
+  puede enviar el audio a Google o a Apple; los datos llegan a la IA cambiados por códigos, salvo las imágenes; la
+  IA solo propone) ocupan una línea y el resto queda tras el icono de información (`Detalles`). En la portada, cada
+  bloque dice lo suyo en una línea y el acceso a la demo sigue con sus tres usuarios y la contraseña.
 
 ---
 
