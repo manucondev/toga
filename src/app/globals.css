@@ -84,8 +84,8 @@
   --bloque-hondo: #ece7e1;
   --pizarra: #3a3f45;
   --tinta: #1f2226;
-  --segunda: #686c73;
-  --tercera: #8f9399;
+  --segunda: #62666d; /* 5,8:1 sobre blanco y 4,9:1 sobre el marco (V-7) */
+  --tercera: #6b6f75; /* 5,1:1 sobre blanco y 4,6:1 sobre el bloque; sobre el marco se usa --segunda (V-7) */
   --separador: #ebe7e1;
   --naranja: #c4500a;
   --naranja-suave: #fdeadb;
@@ -121,7 +121,7 @@
   --accent-foreground: var(--tinta);
   --destructive: var(--rojo);
   --border: var(--separador);
-  --input: #d8d2ca;
+  --input: #9c9389; /* borde de campo a 3:1 sobre blanco (WCAG 1.4.11, V-7) */
   --ring: var(--naranja);
   --chart-1: #d8d2ca;
   --chart-2: var(--segunda);

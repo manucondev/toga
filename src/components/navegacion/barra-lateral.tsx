@@ -148,7 +148,7 @@ function Vistas({ href, usuarioId }: { href: string; usuarioId: string }) {
   const aqui = parametros ? `${ruta}?${parametros}` : ruta;
   return vistasDe(href, usuarioId).map((grupo, i) => (
     <div key={i} className="flex flex-col gap-px">
-      {grupo.titulo && <h3 className="px-2.5 pt-3 pb-1 text-[12.5px] font-normal text-tercera">{grupo.titulo}</h3>}
+      {grupo.titulo && <h3 className="px-2.5 pt-3 pb-1 text-[12.5px] font-normal text-muted-foreground">{grupo.titulo}</h3>}
       <div className={cn("flex flex-col gap-px", grupo.titulo && "ml-3.5 border-l border-input pl-1.5")}>
         {grupo.enlaces.map((e) => (
           <Link key={e.href} href={e.href} aria-current={aqui === e.href ? "page" : undefined} className={cn(claseRama, aqui === e.href && claseRamaActual)}>
@@ -166,7 +166,7 @@ function Arbol({ usuario, recientes, pie }: { usuario: UsuarioActual; recientes:
   const seccion = gruposPara(usuario.rol).flatMap((g) => g.entradas).find((e) => activa(ruta, e.href));
   return (
     <div className="t-pestana flex h-full w-[212px] shrink-0 flex-col py-4 pr-3.5 pl-1">
-      <p className="truncate px-2.5 text-[12.5px] text-tercera">{usuario.despacho}</p>
+      <p className="truncate px-2.5 text-[12.5px] text-muted-foreground">{usuario.despacho}</p>
       <p className="truncate px-2.5 pb-3 text-[15px] font-semibold">{seccion?.texto ?? "Toga"}</p>
       <div className="-mr-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-2 [scrollbar-width:thin]">
       <Suspense>
@@ -174,7 +174,7 @@ function Arbol({ usuario, recientes, pie }: { usuario: UsuarioActual; recientes:
       </Suspense>
       {recientes.length > 0 && (
         <nav aria-label="Expedientes recientes" className="flex flex-col gap-px">
-          <h3 className="px-2.5 pt-3 pb-1 text-[12.5px] font-normal text-tercera">Recientes</h3>
+          <h3 className="px-2.5 pt-3 pb-1 text-[12.5px] font-normal text-muted-foreground">Recientes</h3>
           <div className="ml-3.5 flex flex-col gap-px border-l border-input pl-1.5">
             {recientes.map((r) => {
               const actual = ruta === `/expedientes/${r.id}`;
