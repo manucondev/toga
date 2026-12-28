@@ -130,11 +130,18 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
   // la cuenta atrás con su anillo. Se crea con el formulario real, como lo haría el abogado.
   await page.goto(`${ficha}?tab=plazos`);
   const notificado = new Date(Date.now() - 9 * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
-  await page.getByLabel("Plazo", { exact: true }).fill("Proponer prueba para el juicio");
-  await page.getByLabel("Fecha de notificación").fill(notificado);
-  await page.getByLabel("Duración").fill("20");
+  await page.waitForLoadState("networkidle");
+  // Si se escribe antes de que React hidrate, el formulario se queda en blanco: se reescribe hasta que lo conserva.
+  await expect(async () => {
+    await page.getByLabel("Plazo", { exact: true }).fill("Proponer prueba para el juicio");
+    await page.getByLabel("Fecha de notificación").fill(notificado);
+    await page.getByLabel("Duración").fill("20");
+    await page.waitForTimeout(300);
+    await expect(page.getByLabel("Fecha de notificación")).toHaveValue(notificado, { timeout: 500 });
+    await expect(page.getByLabel("Plazo", { exact: true })).toHaveValue("Proponer prueba para el juicio", { timeout: 500 });
+  }).toPass({ timeout: 20_000 });
   await page.getByRole("button", { name: "Guardar plazo" }).click();
-  await expect(page.getByTestId("plazo").filter({ hasText: "Proponer prueba para el juicio" })).toBeVisible();
+  await expect(page.getByTestId("plazo").filter({ hasText: "Proponer prueba para el juicio" })).toBeVisible({ timeout: 15_000 });
   const pantallas = { hoy: "/", "ficha-resumen": ficha, "ficha-plazos": `${ficha}?tab=plazos` };
 
   const informe: Record<string, { minimo: number; mediana: number; textos: number; bajoAA: Medida[] }> = {};
