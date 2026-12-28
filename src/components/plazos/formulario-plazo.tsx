@@ -13,7 +13,7 @@ import { calcularPlazo, type Jurisdiccion, type Unidad } from "@/lib/plazos/calc
 import { VARIANTES } from "@/lib/plazos/variantes";
 import { JURISDICCIONES } from "@/lib/vocabulario";
 
-const SELECT = "h-9 rounded-lg border border-input bg-background px-3 text-sm";
+const SELECT = "h-9 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm";
 
 /**
  * Alta de un plazo (CA-3.1 a CA-3.3): el vencimiento y su explicación se ven mientras se escribe, con el mismo
@@ -48,7 +48,8 @@ export function FormularioPlazo({
   }, [jurisdiccion, variante, opcionVariante, fechaInicio, duracion, unidad, festivos]);
 
   return (
-    <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4" key={estado.ok ? "enviado" : "editando"}>
+    // Se mide por su caja, no por la pantalla (como el de tareas): en la ficha va en media columna o a lo ancho.
+    <form action={accion} className="@container flex flex-col gap-3 rounded-2xl bg-bloque p-4" key={estado.ok ? "enviado" : "editando"}>
       <input type="hidden" name="expediente_id" value={expedienteId} />
       {propuesta && (
         <>
@@ -56,7 +57,7 @@ export function FormularioPlazo({
           <input type="hidden" name="origen" value="ia_confirmada" />
         </>
       )}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 *:min-w-0 @md:grid-cols-2">
         <Campo id="plazo-descripcion" etiqueta="Plazo" error={err("descripcion")}>
           <Input id="plazo-descripcion" name="descripcion" placeholder="Contestar a la demanda" defaultValue={propuesta?.descripcion} />
         </Campo>
@@ -68,7 +69,7 @@ export function FormularioPlazo({
         <Campo id="plazo-inicio" etiqueta="Fecha de notificación" error={err("fecha_inicio")}>
           <Input id="plazo-inicio" name="fecha_inicio" type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} />
         </Campo>
-        <div className="grid grid-cols-[1fr_9rem] gap-2">
+        <div className="grid grid-cols-[minmax(4rem,1fr)_minmax(0,9rem)] gap-2 *:min-w-0">
           <Campo id="plazo-duracion" etiqueta="Duración" error={err("duracion")}>
             <Input id="plazo-duracion" name="duracion" type="number" min={1} max={3650} value={duracion} onChange={(e) => setDuracion(e.target.value)} />
           </Campo>

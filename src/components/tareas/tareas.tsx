@@ -17,7 +17,7 @@ import { diaCorto } from "@/lib/agenda/fechas";
 
 export const PRIORIDADES = { alta: "Alta", media: "Media", baja: "Baja" } as const;
 export const ESTADOS_TAREA = { pendiente: "Pendiente", en_curso: "En curso", hecha: "Hecha" } as const;
-const SELECT = "h-9 rounded-lg border border-input bg-background px-3 text-sm";
+const SELECT = "h-9 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm";
 
 /** Alta de una tarea (CA-3.8). Cualquier rol crea tareas (spec §4). */
 export function FormularioTarea({
@@ -36,7 +36,7 @@ export function FormularioTarea({
     // Se mide por su caja, no por la pantalla: en la ficha va en media columna y a 1280 px no caben las cuatro.
     <form action={accion} className="@container flex flex-col gap-3 rounded-2xl bg-bloque p-4">
       {expedienteId && <input type="hidden" name="expediente_id" value={expedienteId} />}
-      <div className="grid gap-3 @sm:grid-cols-2 @3xl:grid-cols-[minmax(12rem,1fr)_12rem_8rem_10rem]">
+      <div className="grid gap-3 *:min-w-0 @sm:grid-cols-2 @3xl:grid-cols-[minmax(12rem,1fr)_12rem_8rem_10rem]">
         <Campo id="tarea-titulo" etiqueta="Tarea" error={err("titulo")} className="@sm:col-span-2 @3xl:col-span-1">
           <Input id="tarea-titulo" name="titulo" placeholder="Llamar al procurador" />
         </Campo>
