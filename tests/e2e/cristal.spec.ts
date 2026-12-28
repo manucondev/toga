@@ -168,6 +168,23 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
       };
     }
   }
+  // Variante para comparar (solo en la captura, la app no cambia): la receta A, tarjeta blanca con canto fino, sobre
+  // fondo blanco.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [nombre, url] of Object.entries({ hoy: "/", "ficha-resumen": ficha })) {
+    await ir(page, url);
+    await page.addStyleTag({
+      content: `.cristal{background:#fff!important;--bloque:rgb(255 255 255/.62)}
+        .cristal .tarjeta{background-image:linear-gradient(180deg,rgb(255 255 255/.55),rgb(255 255 255/0) 55%)!important;box-shadow:inset 0 1px 1px rgb(255 255 255/.95),inset 0 -1px 2px rgb(0 0 0/.03),0 1px 2px rgb(40 30 20/.05),0 14px 34px -14px rgb(40 30 20/.16)!important}
+        .cristal .tarjeta::after,.vidrio::after{padding:1px!important;background:linear-gradient(140deg,#fff 0%,rgb(255 255 255/.6) 18%,rgb(0 0 0/.07) 45%,rgb(0 0 0/.05) 75%,rgb(255 255 255/.85) 100%)!important}
+        .vidrio::before{background:linear-gradient(180deg,rgb(255 255 255/.82),rgb(255 255 255/.56))!important;box-shadow:inset 0 1px 1px rgb(255 255 255/.95),0 1px 2px rgb(40 30 20/.05),0 14px 34px -14px rgb(40 30 20/.16)!important}`,
+    });
+    const alto0 = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: 1440, height: Math.max(900, alto0) });
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: `${DIR}/cristal-${nombre}-1440-variante-a-blanco.png` });
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
   writeFileSync(`${DIR}/cristal-contraste.json`, JSON.stringify(informe, null, 2));
   console.log("Contraste medido:", JSON.stringify(Object.fromEntries(Object.entries(informe).map(([k, v]) => [k, { minimo: v.minimo, bajoAA: v.bajoAA.map((m) => `${m.texto} ${m.ratio}`) }]))));
 });
