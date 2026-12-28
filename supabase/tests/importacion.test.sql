@@ -92,9 +92,8 @@ insert into tokens_mcp (nombre, hash, prefijo, conversacion_id, caduca_at) value
 select pruebas.como_anonimo();
 select is((select count(*)::int from mcp_identificar(repeat('c', 64))), 0, 'un token caducado no sirve');
 select pruebas.como(:'ana');
-select throws_ok($insert into tokens_mcp (nombre, hash, prefijo, conversacion_id, caduca_at) values ('Eterno', repeat('d', 64), 'toga_ddd', (select id from conversaciones_ia limit 1), now() + interval '1 year')$,
-  '42501', null, 'nadie crea un token de más de 90 días');
-select throws_ok(format($update tokens_mcp set caduca_at = now() + interval '1 year' where id = %L$, :'tok2'), '42501', null, 'la caducidad no se alarga');
+select throws_ok(format($$insert into tokens_mcp (nombre, hash, prefijo, conversacion_id, caduca_at) values ('Eterno', repeat('d', 64), 'toga_ddd', %L, now() + interval '1 year')$$, :'conv'), '42501', null, 'nadie crea un token de más de 90 días');
+select throws_ok(format($$update tokens_mcp set caduca_at = now() + interval '1 year' where id = %L$$, :'tok2'), '42501', null, 'la caducidad no se alarga');
 
 -- Quien deja el despacho deja de poder usar sus tokens (CA-5.8).
 select pruebas.como_admin();
