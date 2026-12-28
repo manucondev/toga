@@ -13,7 +13,7 @@ import { NumeroExpediente } from "@/components/numero-expediente";
 import { ZonaSoltar } from "./zona-soltar";
 import { FormularioTarea, ListaTareas } from "@/components/tareas/tareas";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { hoyMadrid } from "@/lib/agenda/fechas";
 import { festivosDelDespacho, personasDelDespacho, plazosDeExpediente, tareasDeExpediente } from "@/lib/datos/agenda";
 import { obtenerFichaExpediente } from "@/lib/datos/expedientes";
@@ -26,6 +26,8 @@ import { cn } from "@/lib/utils";
 import { ESTADOS_EXPEDIENTE, JURISDICCIONES, ROLES_PARTE, fechaCorta, puedeEditar } from "@/lib/vocabulario";
 import { FormularioParte } from "./formulario-parte";
 import { MenuEscritos } from "./menu-escritos";
+import { PestanasFicha } from "./pestanas";
+import { PESTANAS } from "./pestanas-lista";
 
 const PIDE_MEMORIA = "Actualiza la memoria de este expediente con lo último de la bitácora y los documentos.";
 
@@ -33,8 +35,9 @@ const PIDE_MEMORIA = "Actualiza la memoria de este expediente con lo último de 
  * Ficha del expediente (capa 6): cabecera con lo esencial y el próximo plazo, y cuatro pestañas (Resumen,
  * Documentos, Plazos y tareas, Bitácora). Los escritos son un menú y la memoria se actualiza con el asistente.
  */
-export default async function FichaExpediente({ params }: PageProps<"/expedientes/[id]">) {
-  const { id } = await params;
+export default async function FichaExpediente({ params, searchParams }: PageProps<"/expedientes/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const pestana = PESTANAS.find((x) => x === sp.tab) ?? "resumen";
   const supabase = await crearClienteServidor();
   const [{ expediente: e, partes, documentos, actuaciones, cambios, nombres }, usuario, plazos, tareas, festivos, personas, conversaciones] = await Promise.all([
     obtenerFichaExpediente(id),
@@ -140,7 +143,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
         </div>
       </header>
 
-      <Tabs defaultValue="resumen">
+      <PestanasFicha inicial={pestana}>
         <TabsList>
           <TabsTrigger value="resumen">Resumen</TabsTrigger>
           <TabsTrigger value="documentos">Documentos <Cuenta n={documentos.length} /></TabsTrigger>
@@ -258,7 +261,7 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
             <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} />
           </div>
         </TabsContent>
-      </Tabs>
+      </PestanasFicha>
     </section>
   );
   // Quien puede subir documentos puede soltarlos en cualquier parte de la ficha (capa 6).

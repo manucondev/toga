@@ -417,6 +417,9 @@ entre paréntesis):
   el MCP no le ofrecen proponer plazos ni memorias, que no podría confirmar; en Hoy, los documentos leídos se
   titulan «Pendientes de revisar por un abogado», sin «Revisar el primero», y la propuesta de un documento le dice
   que la revisa un abogado o un socio (B14).
+- **CA-6.34** La pestaña de la ficha del expediente va en la URL (`?tab=documentos`, `plazos`, `bitacora`): se puede
+  enlazar y, al volver atrás desde otra pantalla, la ficha abre en la pestaña en la que estabas. Cambiar de pestaña
+  no añade entradas al historial (B15).
 
 ---
 

@@ -79,3 +79,15 @@ test("la becaria no ve en la ficha lo que no puede hacer (capa 6)", async ({ pag
   await expect(page.getByRole("button", { name: "Añadir parte" })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Importar" })).toHaveCount(0);
 });
+
+test("la pestaña de la ficha va en la URL y se conserva al volver atrás (B15)", async ({ page }) => {
+  await entrarComo(page, "abogado");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  await page.getByRole("tab", { name: /Plazos y tareas/ }).click();
+  await expect(page).toHaveURL(/\?tab=plazos$/);
+  await page.getByRole("link", { name: "Agenda", exact: true }).click();
+  await expect(page.getByTestId("titulo-agenda")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("tab", { name: /Plazos y tareas/ })).toHaveAttribute("aria-selected", "true");
+});
