@@ -1,0 +1,161 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { entrarComo } from "./ayudas";
+
+/**
+ * Capturas de la propuesta «cristal» (Hoy y la ficha del despido de Jiménez, a 1440 y 375 px) y el
+ * contraste MEDIDO de cada texto contra lo que de verdad hay detrás: se oculta el texto, se hace una captura y,
+ * para cada elemento con texto, se toma el píxel de fondo más desfavorable de su caja (vidrio + fondo + desenfoque
+ * ya compuestos por el navegador). Se guarda en test-results/capturas/cristal-contraste.json.
+ */
+const DIR = "test-results/capturas";
+
+async function ir(page: Page, url: string) {
+  await page.goto(url);
+  await expect(page.getByRole("status", { name: "Cargando" })).toHaveCount(0);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
+  await page.waitForTimeout(150);
+}
+
+type Medida = { texto: string; ratio: number; grande: boolean; color: string; fondo: string };
+
+/** Contraste medido de todos los textos visibles de la pantalla (ver arriba). */
+async function contraste(page: Page): Promise<Medida[]> {
+  // Cajas y colores de los textos, con la página tal cual.
+  const textos = await page.evaluate(() => {
+    const lienzo = document.createElement("canvas").getContext("2d")!;
+    const rgba = (c: string) => {
+      lienzo.clearRect(0, 0, 1, 1);
+      lienzo.fillStyle = "#000";
+      lienzo.fillStyle = c;
+      lienzo.fillRect(0, 0, 1, 1);
+      return Array.from(lienzo.getImageData(0, 0, 1, 1).data);
+    };
+    const salida: { texto: string; x: number; y: number; w: number; h: number; color: number[]; grande: boolean }[] = [];
+    const recorrido = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const vistos = new Set<Element>();
+    for (let n = recorrido.nextNode(); n; n = recorrido.nextNode()) {
+      const el = n.parentElement;
+      if (!el || vistos.has(el) || !n.textContent?.trim()) continue;
+      vistos.add(el);
+      const cs = getComputedStyle(el);
+      if (cs.visibility !== "visible" || Number(cs.opacity) === 0 || el.closest(".sr-only,[aria-hidden=true] .sr-only")) continue;
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      // La caja del texto recortada por los antepasados que ocultan lo que desborda (un título truncado no se mide
+      // sobre lo que hay detrás de sus puntos suspensivos) y por la ventana.
+      const c = r.getBoundingClientRect();
+      const caja = { left: Math.max(0, c.left), top: Math.max(0, c.top), right: Math.min(window.innerWidth, c.right), bottom: Math.min(window.innerHeight, c.bottom) };
+      for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
+        const ea = getComputedStyle(a);
+        if (ea.overflowX === "visible" && ea.overflowY === "visible") continue;
+        const ra = a.getBoundingClientRect();
+        caja.left = Math.max(caja.left, ra.left); caja.top = Math.max(caja.top, ra.top);
+        caja.right = Math.min(caja.right, ra.right); caja.bottom = Math.min(caja.bottom, ra.bottom);
+      }
+      const ancho = caja.right - caja.left, altura = caja.bottom - caja.top;
+      if (ancho < 2 || altura < 2) continue;
+      const tam = parseFloat(cs.fontSize);
+      const peso = Number(cs.fontWeight);
+      salida.push({
+        texto: n.textContent.trim().slice(0, 40),
+        x: caja.left, y: caja.top, w: ancho, h: altura,
+        color: rgba(cs.color),
+        grande: tam >= 24 || (tam >= 18.66 && peso >= 700),
+      });
+    }
+    return salida;
+  });
+  // La misma pantalla sin texto ni iconos: solo los fondos.
+  const estilo = await page.addStyleTag({
+    content: "*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;text-decoration-color:transparent!important}svg,img{visibility:hidden!important}",
+  });
+  await page.waitForTimeout(50);
+  const png = (await page.screenshot()).toString("base64");
+  await estilo.evaluate((e) => (e as Element).remove());
+  return page.evaluate(
+    async ({ png, textos }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${png}`;
+      await img.decode();
+      const escala = img.width / window.innerWidth;
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext("2d")!;
+      ctx.drawImage(img, 0, 0);
+      const lum = ([r, g, b]: number[]) => {
+        const f = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const hex = (p: number[]) => `#${p.slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+      return textos.map((t) => {
+        const x0 = Math.max(0, Math.floor(t.x * escala)), y0 = Math.max(0, Math.floor(t.y * escala));
+        const w = Math.max(1, Math.min(c.width - x0, Math.ceil(t.w * escala))), h = Math.max(1, Math.min(c.height - y0, Math.ceil(t.h * escala)));
+        const datos = ctx.getImageData(x0, y0, w, h).data;
+        const muestras: { ratio: number; fondo: number[] }[] = [];
+        for (let i = 0; i < datos.length; i += 4 * 2) {
+          // El color del texto, compuesto con su alfa sobre este píxel de fondo.
+          const fondo = [datos[i], datos[i + 1], datos[i + 2]];
+          const a = t.color[3] / 255;
+          const tinta = fondo.map((f, k) => Math.round(t.color[k] * a + f * (1 - a)));
+          const [l1, l2] = [lum(tinta), lum(fondo)].sort((p, q) => q - p);
+          muestras.push({ ratio: (l1 + 0.05) / (l2 + 0.05), fondo });
+        }
+        // El percentil 5 de su caja: el fondo más desfavorable, sin que una línea de 1 px o un borde lo decidan.
+        muestras.sort((p, q) => p.ratio - q.ratio);
+        const peor = muestras[Math.floor(muestras.length * 0.05)];
+        return { texto: t.texto, ratio: Math.round(peor.ratio * 100) / 100, grande: t.grande, color: hex(t.color), fondo: hex(peor.fondo) };
+      });
+    },
+    { png, textos },
+  );
+}
+
+test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
+  test.setTimeout(180_000);
+  mkdirSync(DIR, { recursive: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await entrarComo(page, "socia");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  await expect(page).toHaveURL(/\/expedientes\/[0-9a-f-]{36}/);
+  const ficha = page.url().split("?")[0];
+  // El seed de CI no deja plazos pendientes en este expediente: uno de 20 días, notificado hace 9, para que se vea
+  // la cuenta atrás con su anillo. Se crea con el formulario real, como lo haría el abogado.
+  await page.goto(`${ficha}?tab=plazos`);
+  const notificado = new Date(Date.now() - 9 * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+  await page.getByLabel("Plazo", { exact: true }).fill("Proponer prueba para el juicio");
+  await page.getByLabel("Fecha de notificación").fill(notificado);
+  await page.getByLabel("Duración").fill("20");
+  await page.getByRole("button", { name: "Guardar plazo" }).click();
+  await expect(page.getByTestId("plazo").filter({ hasText: "Proponer prueba para el juicio" })).toBeVisible();
+  const pantallas = { hoy: "/", "ficha-resumen": ficha, "ficha-plazos": `${ficha}?tab=plazos` };
+
+  const informe: Record<string, { minimo: number; mediana: number; textos: number; bajoAA: Medida[] }> = {};
+  for (const [ancho, alto] of [[1440, 900], [375, 812]]) {
+    await page.setViewportSize({ width: ancho, height: alto });
+    for (const [nombre, url] of Object.entries(pantallas)) {
+      await ir(page, url);
+      await page.screenshot({ path: `${DIR}/cristal-${nombre}-${ancho}.png`, fullPage: true });
+      // El contraste se mide en la primera pantalla y, desplazando, en el resto de la página.
+      const medidas: Medida[] = [];
+      const total = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < total; y += alto - 100) {
+        await page.evaluate((y) => window.scrollTo(0, y), y);
+        await page.waitForTimeout(80);
+        medidas.push(...(await contraste(page)));
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const bajo = medidas.filter((m) => m.ratio < (m.grande ? 3 : 4.5));
+      informe[`${nombre}-${ancho}`] = {
+        minimo: Math.min(...medidas.map((m) => m.ratio)),
+        mediana: medidas.map((m) => m.ratio).sort((p, q) => p - q)[Math.floor(medidas.length / 2)],
+        textos: medidas.length,
+        bajoAA: bajo.filter((m, i) => bajo.findIndex((o) => o.texto === m.texto) === i),
+      };
+    }
+  }
+  writeFileSync(`${DIR}/cristal-contraste.json`, JSON.stringify(informe, null, 2));
+  console.log("Contraste medido:", JSON.stringify(Object.fromEntries(Object.entries(informe).map(([k, v]) => [k, { minimo: v.minimo, bajoAA: v.bajoAA.map((m) => `${m.texto} ${m.ratio}`) }]))));
+});
