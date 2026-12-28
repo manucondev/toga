@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PNG_1X1, pdfConTexto } from "../../src/lib/documentos/fixtures";
-import { entrarComo } from "./ayudas";
+import { entrarComo, elegirArchivo } from "./ayudas";
 
 /**
  * Capa 2 · lectura con IA de punta a punta, con el proveedor simulado (TOGA_IA_SIMULADA=1, nunca en producción).
@@ -11,7 +11,7 @@ async function subirAlExpediente(page: Page, nombre: string, mimeType: string, b
   await page.goto("/expedientes");
   await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
   await page.getByRole("tab", { name: "Documentos" }).click();
-  await page.getByLabel("Subir documento").setInputFiles({ name: nombre, mimeType, buffer });
+  await elegirArchivo(page, { name: nombre, mimeType, buffer });
   await page.getByRole("button", { name: "Subir", exact: true }).click();
   await page.getByRole("link", { name: nombre }).first().click();
   await expect(page.getByRole("heading", { name: nombre })).toBeVisible();

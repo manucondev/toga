@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { pdfConTexto } from "../../src/lib/documentos/fixtures";
-import { entrarComo } from "./ayudas";
+import { entrarComo, elegirArchivo } from "./ayudas";
 
 /** Capa 3 · plazos, agenda, tareas y panel de punta a punta (proveedor de IA simulado). */
 
@@ -29,7 +29,7 @@ test("plazo_propuesto_por_la_ia (CA-3.6)", async ({ page }) => {
   await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
   await page.getByRole("tab", { name: "Documentos" }).click();
   const nombre = `sentencia-plazo-${Date.now()}.pdf`;
-  await page.getByLabel("Subir documento").setInputFiles({
+  await elegirArchivo(page, {
     name: nombre,
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfConTexto("Sentencia. Cabe recurso en el plazo de veinte días: plazo de 20 días hábiles.")),

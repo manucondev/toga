@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { pdfConTexto } from "../../src/lib/documentos/fixtures";
-import { entrarComo } from "./ayudas";
+import { entrarComo, elegirArchivo } from "./ayudas";
 
 test("subir_y_abrir_documento (CA-1.6, CA-1.7)", async ({ page }) => {
   await entrarComo(page, "abogado");
@@ -9,7 +9,7 @@ test("subir_y_abrir_documento (CA-1.6, CA-1.7)", async ({ page }) => {
   await page.getByRole("tab", { name: "Documentos" }).click();
 
   const nombre = `escrito-prueba-${Date.now()}.pdf`;
-  await page.getByLabel("Subir documento").setInputFiles({
+  await elegirArchivo(page, {
     name: nombre,
     mimeType: "application/pdf",
     buffer: Buffer.from(await pdfConTexto("Escrito de prueba ficticio para el expediente")),
@@ -31,7 +31,7 @@ test("un archivo que no es lo que dice se rechaza con un mensaje claro (CA-1.6)"
   await page.goto("/expedientes");
   await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
   await page.getByRole("tab", { name: "Documentos" }).click();
-  await page.getByLabel("Subir documento").setInputFiles({ name: "demanda.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ esto no es un PDF") });
+  await elegirArchivo(page, { name: "demanda.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ esto no es un PDF") });
   await page.getByRole("button", { name: "Subir", exact: true }).click();
   await expect(page.getByText("Solo se admiten PDF, Word (DOCX), JPG, PNG y HEIC.")).toBeVisible();
 });
