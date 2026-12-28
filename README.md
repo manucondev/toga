@@ -63,7 +63,7 @@ Todo el proyecto, con un rigor que depende del riesgo:
 5. **`/spec-review`** al cerrar cada capa: dos subagentes revisan el diff contra la spec y contra las normas.
 6. **Evals en GitHub Actions** con umbral para cerrar la capa.
 
-Varias sesiones en paralelo: una por capa, cuatro auditorías a la vez ([`docs/auditorias/`](docs/auditorias/))
+Varias sesiones en paralelo: una por capa, cuatro auditorías a la vez (visual, UX, seguridad y requisitos)
 y otra para los arreglos. Las skills de terceros (transitions.dev, *impeccable*) se leyeron enteras antes de
 instalarlas. Revisé yo las reglas de plazos contra el BOE, cada diff, cada paquete nuevo y cada migración a
 producción. La capa 6 (riesgo bajo) fue en modo rápido: lista de comprobación y tests solo para la lógica.
@@ -91,7 +91,6 @@ RLS por despacho y por rol en todas las tablas (157 aserciones pgTAP); la app nu
 La IA solo propone: su salida se valida con Zod, sus herramientas leen con la sesión del usuario y cada llamada
 queda en un registro que nadie edita. Antes de enviar texto al modelo, los nombres, DNI, correos y teléfonos se
 cambian por fichas como `[CLIENTE_1A2B]`. Datos en la UE, límites de IA por usuario, `gitleaks` en CI, CSP.
-Detalle en [`docs/auditorias/seguridad.md`](docs/auditorias/seguridad.md).
 
 | Riesgo conocido | Qué hay hoy | Qué haría después |
 |---|---|---|
