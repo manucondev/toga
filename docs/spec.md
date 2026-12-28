@@ -331,11 +331,11 @@ Apple como base, con la marca de Derecho Virtual, naranja de acento y el rojo so
   empieza con 200 y ya no podría ser 404 (CA-4.10). Medido en CI con el build local (mediana de 5, TTFB): Hoy
   81 → 45 ms, ficha 76 → 65 ms, agenda 64 → 46 ms. La ganancia del cambio de región solo se ve en producción.
 - **CA-6.11** Un carril de iconos sustituye al menú superior: Hoy, Expedientes, Clientes, Agenda, Mis tareas,
-  Asistente y, abajo, Importar (socio y abogado), Conecta tu IA y Actividad de la IA (solo socio), con su nombre
-  al pasar por encima. Al lado, el árbol de la sección: en Expedientes, sus vistas (todos, míos, por estado y por
+  Asistente y, abajo, Importar (socio y abogado), Conecta tu IA y Actividad de la IA (solo socio); al pasar el
+  ratón (o llegar con el teclado) se despliega por encima del árbol con el nombre de cada sección. Al lado, el árbol de la sección: en Expedientes, sus vistas (todos, míos, por estado y por
   jurisdicción); en todas, los expedientes tocados hace poco. «Plegar el menú» oculta el árbol y recuerda el
-  estado en una cookie; en el móvil, un cajón con el menú completo. Arriba, la búsqueda con `Ctrl K`; al pie del
-  árbol, el usuario, su rol y «Salir».
+  estado en una cookie; en el móvil, un cajón con el menú completo. La caja de búsqueda se ve en Hoy, Expedientes y
+  Clientes; `Ctrl K` la abre en cualquier pantalla. Al pie del árbol, el usuario, su rol y «Salir».
 - **CA-6.12** «Hoy» sustituye al panel. Arriba, el título corto con la fecha y cuatro tarjetas: en negro el plazo
   que no se puede dejar pasar (el vencido más antiguo, o el de hoy, o el próximo) y en gris cuántos plazos y
   señalamientos hay esta semana y cuántas tareas mías, con el primero de cada uno. Debajo, una sola lista por
@@ -356,10 +356,14 @@ Apple como base, con la marca de Derecho Virtual, naranja de acento y el rojo so
   navegador.
 - **CA-6.17** Quien puede subir documentos puede soltarlos en cualquier parte de la ficha del expediente; se
   validan igual que con el formulario y la IA los lee al subirlos.
+- **CA-6.19** El asistente se usa como un chat: la lista de conversaciones a la izquierda, el hilo que se desplaza
+  por dentro y baja al último mensaje, y la caja de pregunta fija abajo; la pregunta enviada se ve en el hilo
+  mientras responde. Sin conversación, unas sugerencias que rellenan la caja (no se envían solas).
 - **CA-6.18** Transiciones (CA-6.4 y CA-6.5, con las recetas de transitions.dev): entrada de página, panel de
   cada pestaña, avisos, propuestas de la IA (los botones se van al decidir y la propuesta resuelta se apaga),
-  esqueletos que aparecen tras 120 ms; todas de 250 ms o menos, solo con transform y opacidad. El ancho del menú
-  lateral cambia sin animar. Un e2e graba el recorrido en vídeo y otro comprueba que con reducir movimiento la
+  esqueletos que aparecen tras 120 ms y el contenido que entra con un fundido al sustituirlos, y el carril que se
+  despliega; todas de 400 ms o menos, con una curva de salida larga y solo con transform, opacidad y clip-path.
+  Nada recoloca el layout al animar. Un e2e graba el recorrido en vídeo y otro comprueba que con reducir movimiento la
   duración es 0.
 
 ---

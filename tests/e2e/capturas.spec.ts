@@ -59,6 +59,14 @@ test("tiempos y capturas de las pantallas principales", async ({ page }) => {
     await ir(page, url);
     await page.screenshot({ path: `${DIR}/ana-${nombre}.png`, fullPage: true });
   }
+  await ir(page, "/asistente");
+  await page.screenshot({ path: `${DIR}/ana-asistente.png` });
+  // El carril desplegado al pasar el ratón por encima.
+  await ir(page, "/");
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Expedientes" }).hover();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${DIR}/ana-carril.png` });
+  await page.mouse.move(900, 400);
   // Menú plegado a iconos (se guarda en una cookie) y vuelta a desplegarlo.
   await ir(page, "/");
   await page.getByRole("button", { name: "Plegar el menú" }).click();
