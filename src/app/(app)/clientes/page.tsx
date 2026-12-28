@@ -26,7 +26,7 @@ export default async function ListaClientes({ searchParams }: PageProps<"/client
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">Clientes</h1>
+        <h1 className="text-3xl leading-tight">Clientes</h1>
         {puedeEditar(usuario.rol) && (
           <Button asChild className="ml-auto">
             <Link href="/clientes/nuevo">Nuevo cliente</Link>

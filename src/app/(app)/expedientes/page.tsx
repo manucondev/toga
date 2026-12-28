@@ -17,7 +17,7 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">Expedientes</h1>
+        <h1 className="text-3xl leading-tight">Expedientes</h1>
         {puedeEditar(usuario.rol) && (
           <Button asChild className="ml-auto">
             <Link href="/expedientes/nuevo">Nuevo expediente</Link>

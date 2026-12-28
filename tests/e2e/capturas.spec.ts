@@ -43,6 +43,7 @@ test("tiempos y capturas de las pantallas principales", async ({ page }) => {
   // Menú plegado a iconos (se guarda en una cookie) y vuelta a desplegarlo.
   await page.goto("/");
   await page.getByRole("button", { name: "Plegar el menú" }).click();
+  await page.waitForTimeout(400); // que acabe la transición de ancho
   await page.screenshot({ path: `${DIR}/ana-menu-plegado.png` });
   await page.getByRole("button", { name: "Desplegar el menú" }).click();
 
@@ -53,6 +54,7 @@ test("tiempos y capturas de las pantallas principales", async ({ page }) => {
   }
   await page.goto("/");
   await page.getByRole("button", { name: "Abrir el menú" }).click();
+  await page.waitForTimeout(400);
   await page.screenshot({ path: `${DIR}/movil-menu.png` });
 });
 

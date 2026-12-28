@@ -45,7 +45,7 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold break-all">{d.nombre}</h1>
+          <h1 className="text-3xl leading-tight break-all">{d.nombre}</h1>
           <p className="text-sm text-muted-foreground">
             {cliente && <Link href={`/clientes/${cliente.id}`} className="underline">{cliente.nombre}</Link>}
             {expediente && (

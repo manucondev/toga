@@ -35,7 +35,7 @@ export default async function Importacion({ params, searchParams }: PageProps<"/
     <section className="flex flex-col gap-4">
       <div>
         <Link href="/importar" className="text-sm text-muted-foreground underline">← Importaciones</Link>
-        <h1 className="text-2xl font-semibold">{imp.nombre_archivo}</h1>
+        <h1 className="text-3xl leading-tight">{imp.nombre_archivo}</h1>
       </div>
 
       {imp.estado === "importada" && (

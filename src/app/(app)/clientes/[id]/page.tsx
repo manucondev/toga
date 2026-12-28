@@ -18,7 +18,7 @@ export default async function FichaCliente({ params }: PageProps<"/clientes/[id]
       <div className="flex flex-wrap items-start gap-3">
         <div>
           <p className="text-sm text-muted-foreground">{TIPOS_CLIENTE[cliente.tipo as keyof typeof TIPOS_CLIENTE]}</p>
-          <h1 className="text-2xl font-semibold">{cliente.nombre}</h1>
+          <h1 className="text-3xl leading-tight">{cliente.nombre}</h1>
         </div>
         {editor && (
           <div className="ml-auto flex gap-2">

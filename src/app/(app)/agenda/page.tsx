@@ -41,7 +41,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-semibold">Agenda</h1>
+        <h1 className="text-3xl leading-tight">Agenda</h1>
         <div className="ml-auto flex flex-wrap gap-2">
           <Button asChild variant={vista === "semana" ? "default" : "outline"} size="sm"><Link href={`/agenda?vista=semana&fecha=${ref}`}>Semana</Link></Button>
           <Button asChild variant={vista === "mes" ? "default" : "outline"} size="sm"><Link href={`/agenda?vista=mes&fecha=${ref}`}>Mes</Link></Button>

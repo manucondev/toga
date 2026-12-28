@@ -16,7 +16,7 @@ export default async function ConectaTuIa() {
   return (
     <section className="flex max-w-3xl flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold">Conecta tu IA</h1>
+        <h1 className="text-3xl leading-tight">Conecta tu IA</h1>
         <p className="text-sm text-muted-foreground">
           Usa Toga desde tu propio Claude: consulta clientes, expedientes, documentos, plazos y tareas, y deja propuestas que confirmas aquí. Funciona
           con tus permisos: tu IA no ve nada que tú no veas en Toga.

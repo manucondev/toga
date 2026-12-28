@@ -88,7 +88,7 @@ export function PaletaBusqueda() {
         className="ml-auto h-9 w-auto max-w-lg justify-start gap-2.5 bg-hoja px-3 font-normal text-muted-foreground md:ml-0 md:flex-1"
       >
         <Search className="size-4" aria-hidden />
-        Buscar<span className="hidden md:inline"> cliente, DNI, expediente o documento</span>
+        <span>Buscar<span className="hidden md:inline"> cliente, DNI, expediente o documento</span></span>
         <kbd className="ml-auto hidden rounded border px-1.5 font-mono text-[11px] sm:inline">Ctrl K</kbd>
       </Button>
       <Dialog open={abierta} onOpenChange={cambiarAbierta}>

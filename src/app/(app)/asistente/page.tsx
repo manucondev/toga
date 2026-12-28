@@ -26,6 +26,8 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
       ? supabase.from("conversaciones_ia").select("id, expediente_id, mensajes, mapa, expedientes(id, numero, titulo)").eq("id", conversacionId).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
+  // ?pregunta= deja escrita una petición (por ejemplo, «Actualiza la memoria», desde la ficha). No se envía sola.
+  const pregunta = typeof sp.pregunta === "string" ? sp.pregunta.slice(0, 300) : "";
   const expedienteParam = typeof sp.expediente === "string" && UUID.test(sp.expediente) ? sp.expediente : null;
   const expedienteId = conv?.expediente_id ?? expedienteParam;
   const { data: expediente } = expedienteId
@@ -59,7 +61,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
       </aside>
       <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Asistente</h1>
+          <h1 className="text-3xl leading-tight">Asistente</h1>
           <p className="text-sm text-muted-foreground">
             {expediente ? (
               <>Sobre el expediente <Link href={`/expedientes/${expediente.id}`} className="underline">{expediente.numero} · {expediente.titulo}</Link>. </>
@@ -84,7 +86,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
             ))}
           </CardContent>
         </Card>
-        <Chat conversacionId={conv?.id ?? null} expedienteId={conv ? null : (expediente?.id ?? null)} />
+        <Chat conversacionId={conv?.id ?? null} expedienteId={conv ? null : (expediente?.id ?? null)} inicial={pregunta} />
         <p className="text-xs text-muted-foreground">
           Antes de enviar nada al modelo, Toga sustituye por fichas los nombres, DNI, correos, teléfonos y direcciones que conoce. Los nombres de
           personas que no están en Toga no se detectan, y las imágenes y los escaneos se envían sin seudonimizar. Límite: {limiteDiario()} llamadas de IA por persona y día.

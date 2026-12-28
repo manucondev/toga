@@ -20,7 +20,7 @@ export default async function Importar() {
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold">Importar desde otro programa</h1>
+        <h1 className="text-3xl leading-tight">Importar desde otro programa</h1>
         <p className="text-sm text-muted-foreground">
           Sube la exportación de clientes y asuntos de tu programa anterior. La IA propone qué columna va a cada campo (ve las cabeceras y una
           muestra enmascarada), tú lo revisas, Toga normaliza y valida cada fila, detecta duplicados y te enseña un informe antes de importar.
