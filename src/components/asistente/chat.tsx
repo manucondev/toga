@@ -85,7 +85,7 @@ export function Chat({
               <button type="button" className="font-medium text-naranja hover:underline" onClick={() => setDictado(false)}>Enviar como pregunta</button>
             </p>
           )}
-          <AvisoVoz local={voz.local} />
+          <AvisoVoz />
         </div>
       )}
       <form

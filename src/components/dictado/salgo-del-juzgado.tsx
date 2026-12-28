@@ -84,7 +84,7 @@ export function SalgoDelJuzgado({ expedienteId, numero }: { expedienteId: string
           </div>
           {voz.error && <p role="alert" className="t-aviso text-sm text-muted-foreground">{voz.error}</p>}
           {motivo && <p role="alert" className="t-aviso text-sm text-rojo">{motivo}</p>}
-          {voz.soportado && <AvisoVoz local={voz.local} />}
+          {voz.soportado && <AvisoVoz />}
           <DialogFooter className="items-center gap-3">
             {enviando && <TextoEsperando texto="Preparando las propuestas…" className="text-sm text-muted-foreground" />}
             <Button type="submit" disabled={enviando || !texto.trim()}>Convertir en propuestas</Button>

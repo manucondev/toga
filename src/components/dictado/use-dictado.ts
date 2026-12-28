@@ -7,8 +7,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * mdn/browser-compat-data): Safari y Safari de iOS desde 14.1 con prefijo webkit (exige Siri activado), Chrome y
  * Edge (webkit desde 33, sin prefijo desde 139), Firefox de escritorio sin prefijo desde 160; Firefox de Android,
  * no. Se detecta en tiempo de ejecución: sin soporte, el micro no se pinta y queda el cuadro de texto.
- * Dónde se transcribe lo decide el navegador; si Chrome dice que puede hacerlo en el dispositivo
- * (`processLocally`, Chrome 139+), se le pide y se avisa de ello.
+ * Dónde se transcribe lo decide el navegador. No se consulta `SpeechRecognition.available()` (reconocimiento en el
+ * dispositivo, Chrome 139+): en el Chromium de los e2e tumbaba la pestaña al montar la página.
  */
 
 type Alternativa = { transcript: string };
@@ -18,7 +18,6 @@ type Reconocedor = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
-  processLocally?: boolean;
   onresult: ((e: EventoResultado) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -26,10 +25,7 @@ type Reconocedor = {
   stop(): void;
   abort(): void;
 };
-type Constructor = {
-  new (): Reconocedor;
-  available?: (o: { langs: string[]; processLocally: boolean }) => Promise<string>;
-};
+type Constructor = new () => Reconocedor;
 
 export const IDIOMA = "es-ES";
 
@@ -51,8 +47,6 @@ const ERRORES: Record<string, string> = {
 export type Dictado = {
   /** null mientras se comprueba (primer render, también en el servidor). */
   soportado: boolean | null;
-  /** El navegador ha dicho que transcribe en el dispositivo. */
-  local: boolean;
   grabando: boolean;
   /** Lo que se está oyendo y aún puede cambiar. */
   provisional: string;
@@ -64,7 +58,6 @@ export type Dictado = {
 /** `alFinal` recibe cada trozo ya definitivo, para añadirlo al cuadro de texto (que sigue siendo editable). */
 export function useDictado(alFinal: (texto: string) => void): Dictado {
   const [soportado, setSoportado] = useState<boolean | null>(null);
-  const [local, setLocal] = useState(false);
   const [grabando, setGrabando] = useState(false);
   const [provisional, setProvisional] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -79,9 +72,6 @@ export function useDictado(alFinal: (texto: string) => void): Dictado {
     let vivo = true;
     // Se decide tras montar: el servidor no sabe qué navegador hay al otro lado.
     queueMicrotask(() => vivo && setSoportado(!!C));
-    C?.available?.({ langs: [IDIOMA], processLocally: true })
-      .then((r) => vivo && setLocal(r === "available"))
-      .catch(() => undefined);
     return () => {
       vivo = false;
       rec.current?.abort();
@@ -95,7 +85,6 @@ export function useDictado(alFinal: (texto: string) => void): Dictado {
     r.lang = IDIOMA;
     r.interimResults = true;
     r.continuous = true;
-    if (local) r.processLocally = true;
     r.onresult = (e) => {
       let oido = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -123,9 +112,9 @@ export function useDictado(alFinal: (texto: string) => void): Dictado {
       rec.current = null;
       setError("No se ha podido empezar a dictar. Escribe o pega el texto.");
     }
-  }, [local]);
+  }, []);
 
   const parar = useCallback(() => rec.current?.stop(), []);
 
-  return { soportado, local, grabando, provisional, error, empezar, parar };
+  return { soportado, grabando, provisional, error, empezar, parar };
 }

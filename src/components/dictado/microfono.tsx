@@ -58,12 +58,10 @@ export function TranscripcionEnVivo({ texto }: { texto: string }) {
 }
 
 /** Lo que pasa con la voz, dicho junto al micro (CA-6.36). */
-export function AvisoVoz({ local }: { local: boolean }) {
+export function AvisoVoz() {
   return (
     <p className="text-xs leading-snug text-muted-foreground" data-testid="aviso-voz">
-      {local
-        ? "Tu navegador transcribe la voz en el propio dispositivo. A Toga solo llega el texto, que revisas antes de enviar."
-        : "La voz la transcribe tu navegador, no Toga: Chrome puede enviar el audio a Google y Safari a Apple para pasarlo a texto. A Toga solo llega el texto, que revisas antes de enviar."}
+      {"La voz la transcribe tu navegador, no Toga: Chrome puede enviar el audio a Google y Safari a Apple para pasarlo a texto. A Toga solo llega el texto, que revisas antes de enviar."}
     </p>
   );
 }
