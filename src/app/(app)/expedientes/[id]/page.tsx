@@ -1,3 +1,5 @@
+import { fechaRelativa } from "@/lib/ai/asistente/historial";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { EtiquetaConfidencial } from "@/components/estado-expediente";
 import Link from "next/link";
 import { FormularioAnotacion } from "@/components/bitacora/formulario-anotacion";
@@ -33,13 +35,16 @@ const PIDE_MEMORIA = "Actualiza la memoria de este expediente con lo último de 
  */
 export default async function FichaExpediente({ params }: PageProps<"/expedientes/[id]">) {
   const { id } = await params;
-  const [{ expediente: e, partes, documentos, actuaciones, cambios, nombres }, usuario, plazos, tareas, festivos, personas] = await Promise.all([
+  const supabase = await crearClienteServidor();
+  const [{ expediente: e, partes, documentos, actuaciones, cambios, nombres }, usuario, plazos, tareas, festivos, personas, conversaciones] = await Promise.all([
     obtenerFichaExpediente(id),
     obtenerUsuarioActual(),
     plazosDeExpediente(id),
     tareasDeExpediente(id),
     festivosDelDespacho(),
     personasDelDespacho(),
+    // Las conversaciones del asistente sobre este expediente (solo las tuyas, por la RLS) (B10).
+    supabase.from("conversaciones_ia").select("id, titulo, updated_at", { count: "exact" }).eq("expediente_id", id).order("updated_at", { ascending: false }).limit(2),
   ]);
   const cliente = e.clientes as unknown as { id: string; nombre: string } | null;
   const responsable = e.perfiles as unknown as { nombre: string } | null;
@@ -165,6 +170,31 @@ export default async function FichaExpediente({ params }: PageProps<"/expediente
               <p className="max-w-[70ch] text-sm whitespace-pre-line">{e.memoria}</p>
             ) : (
               <p className="text-sm text-muted-foreground">Sin memoria todavía.{editor && " El asistente puede proponer una; solo se guarda si la confirmas."}</p>
+            )}
+          </Bloque>
+
+          <Bloque
+            titulo={`Conversaciones sobre este expediente${conversaciones.count ? ` (${conversaciones.count})` : ""}`}
+            accion={
+              (conversaciones.count ?? 0) > 0 && (
+                <Link href={`/asistente?expediente=${e.id}`} className="text-[13px] font-medium text-naranja hover:underline">Ver todas ›</Link>
+              )
+            }
+          >
+            {(conversaciones.data ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Aún no has preguntado al asistente por este expediente.{" "}
+                <Link href={`/asistente?expediente=${e.id}`} className="font-medium text-naranja hover:underline">Preguntar ›</Link>
+              </p>
+            ) : (
+              <ul className="flex flex-col divide-y text-sm" data-testid="conversaciones-expediente">
+                {(conversaciones.data ?? []).map((c) => (
+                  <li key={c.id} className="flex items-baseline gap-3 py-2">
+                    <Link href={`/asistente?c=${c.id}`} className="min-w-0 truncate font-medium hover:text-naranja">{c.titulo}</Link>
+                    <span className="cifras ml-auto shrink-0 text-muted-foreground">{fechaRelativa(c.updated_at)}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </Bloque>
 

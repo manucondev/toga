@@ -397,6 +397,11 @@ entre paréntesis):
 - **CA-6.28** La portada dice arriba qué hace la IA («lee los escritos y propone; tú decides») y, junto al acceso,
   cómo entrar en la demo: los tres usuarios ficticios con su rol y la contraseña; pulsar uno solo escribe su email
   (B9).
+- **CA-6.29** Historial del asistente: cada conversación muestra su título, el número del expediente (o «General»)
+  y una fecha corta; las que tienen propuestas pendientes van primero, con un punto naranja. En el móvil, el botón
+  «Conversaciones» abre la lista en un panel lateral. La ficha del expediente tiene «Conversaciones sobre este
+  expediente» con las dos últimas y «Ver todas», que abre el asistente con la lista filtrada a ese expediente. Bajo
+  la caja del chat, la nota de privacidad es una línea con «Más información» (B10).
 
 ---
 

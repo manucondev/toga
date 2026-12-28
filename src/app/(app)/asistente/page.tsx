@@ -3,6 +3,8 @@ import { Chat } from "@/components/asistente/chat";
 import { TarjetaPropuesta } from "@/components/asistente/tarjeta-propuesta";
 import { TextoConEnlaces } from "@/components/asistente/texto-con-enlaces";
 import { Hilo } from "@/components/asistente/hilo";
+import { HistorialLateral, HistorialMovil } from "@/components/asistente/historial";
+import { historial } from "@/lib/ai/asistente/historial";
 import type { Propuesta } from "@/lib/ai/asistente/propuestas";
 import { limiteDiario } from "@/lib/ai/asistente/conversar";
 import { vistaConversacion } from "@/lib/ai/asistente/vista";
@@ -19,16 +21,23 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export default async function Asistente({ searchParams }: PageProps<"/asistente">) {
   const sp = await searchParams;
   const conversacionId = typeof sp.c === "string" && UUID.test(sp.c) ? sp.c : null;
+  const expedienteParam = typeof sp.expediente === "string" && UUID.test(sp.expediente) ? sp.expediente : null;
   const supabase = await crearClienteServidor();
-  const [{ data: lista }, { data: conv }] = await Promise.all([
-    supabase.from("conversaciones_ia").select("id, titulo, updated_at, expedientes(numero)").order("updated_at", { ascending: false }).limit(15),
+  // Con ?expediente= (desde la ficha), la lista se queda con las conversaciones de ese expediente (B10).
+  let consultaLista = supabase.from("conversaciones_ia").select("id, titulo, updated_at, expedientes(numero)").order("updated_at", { ascending: false }).limit(40);
+  if (expedienteParam && !conversacionId) consultaLista = consultaLista.eq("expediente_id", expedienteParam);
+  const [{ data: lista }, { data: conv }, { data: pendientes }] = await Promise.all([
+    consultaLista,
     conversacionId
       ? supabase.from("conversaciones_ia").select("id, expediente_id, mensajes, mapa, expedientes(id, numero, titulo)").eq("id", conversacionId).maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.from("propuestas_ia").select("conversacion_id").eq("estado", "pendiente"),
   ]);
+  const porConversacion = new Map<string, number>();
+  for (const p of pendientes ?? []) porConversacion.set(p.conversacion_id, (porConversacion.get(p.conversacion_id) ?? 0) + 1);
+  const filas = historial(lista ?? [], porConversacion);
   // ?pregunta= deja escrita una petición (por ejemplo, «Actualiza la memoria», desde la ficha). No se envía sola.
   const pregunta = typeof sp.pregunta === "string" ? sp.pregunta.slice(0, 300) : "";
-  const expedienteParam = typeof sp.expediente === "string" && UUID.test(sp.expediente) ? sp.expediente : null;
   const expedienteId = conv?.expediente_id ?? expedienteParam;
   const { data: expediente } = expedienteId
     ? await supabase.from("expedientes").select("id, numero, titulo").eq("id", expedienteId).maybeSingle()
@@ -46,45 +55,24 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
   const sueltas = [...porId.values()].filter((p) => !enElChat.has(p.id));
 
   const vacia = vista.length === 0 && sueltas.length === 0;
+  const nueva = expediente ? `/asistente?expediente=${expediente.id}` : "/asistente";
+  const filtro = expedienteParam && !conversacionId && expediente ? { numero: expediente.numero, todas: "/asistente" } : null;
+  const historialProps = { filas, actual: conversacionId, nueva, filtro };
 
   // Como un chat: la lista de conversaciones a la izquierda; a la derecha el hilo, que se desplaza por dentro, y
   // la caja de pregunta fija abajo. La sección ocupa el alto del panel (sin la cabecera ni los márgenes).
   return (
     <section className="grid h-[calc(100dvh-6rem)] min-h-[28rem] grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[13rem_minmax(0,1fr)]">
-      <aside className="hidden min-h-0 flex-col gap-1 text-[13.5px] md:flex">
-        <Link
-          href={expediente ? `/asistente?expediente=${expediente.id}` : "/asistente"}
-          className="mb-2 flex h-9 items-center justify-center rounded-full bg-tinta px-4 text-sm font-medium text-white transition-colors duration-200 hover:bg-tinta/90"
-        >
-          Nueva conversación
-        </Link>
-        <h2 className="px-2.5 pt-2 pb-1 text-[12.5px] font-normal text-tercera">Conversaciones</h2>
-        <ul className="-mr-2 flex min-h-0 flex-col gap-px overflow-y-auto pr-2">
-          {(lista ?? []).map((c) => (
-            <li key={c.id}>
-              <Link
-                href={`/asistente?c=${c.id}`}
-                aria-current={c.id === conversacionId ? "page" : undefined}
-                className={
-                  c.id === conversacionId
-                    ? "block truncate rounded-lg bg-bloque px-2.5 py-1.5 font-medium"
-                    : "block truncate rounded-lg px-2.5 py-1.5 text-muted-foreground transition-colors duration-200 hover:bg-bloque hover:text-foreground"
-                }
-              >
-                {c.titulo}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </aside>
+      <HistorialLateral {...historialProps} />
 
       <div className="flex min-h-0 flex-col">
         <div className="mx-auto flex w-full max-w-3xl flex-col pb-3">
           <div className="flex items-baseline gap-3">
             <h1 className="text-[22px]">Asistente</h1>
-            <Link href={expediente ? `/asistente?expediente=${expediente.id}` : "/asistente"} className="ml-auto text-[13px] font-medium text-naranja hover:underline md:hidden">
-              Nueva conversación
-            </Link>
+            <span className="ml-auto flex items-center gap-4 md:hidden">
+              <HistorialMovil {...historialProps} />
+              <Link href={nueva} className="text-[13px] font-medium text-naranja hover:underline">Nueva conversación</Link>
+            </span>
           </div>
           {expediente && (
             <p className="text-sm text-muted-foreground">
@@ -128,10 +116,19 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
 
         <div className="mx-auto w-full max-w-3xl pt-3">
           <Chat conversacionId={conv?.id ?? null} expedienteId={conv ? null : (expediente?.id ?? null)} inicial={pregunta} sugerencias={vacia} />
-          <p className="mt-2 text-center text-xs leading-snug text-tercera">
-            Antes de enviar nada al modelo, Toga sustituye por fichas los nombres, DNI, correos, teléfonos y direcciones que conoce; los nombres que
-            no están en Toga no se detectan y las imágenes se envían sin seudonimizar. Límite: {limiteDiario()} llamadas de IA por persona y día.
-          </p>
+          {/* Nota de privacidad en una línea y el detalle a un clic (B10, auditoría de UX). */}
+          <details className="group mt-2 text-xs leading-snug text-muted-foreground" data-testid="nota-privacidad">
+            <summary className="cursor-pointer list-none text-left md:text-center [&::-webkit-details-marker]:hidden">
+              Los nombres, DNI y teléfonos de tus clientes se ocultan antes de llegar a la IA.{" "}
+              <span className="font-medium text-naranja group-open:hidden">Más información</span>
+            </summary>
+            <ul className="mt-2 flex list-disc flex-col gap-1 rounded-xl bg-bloque py-3 pr-3 pl-7 text-left">
+              <li>Toga cambia por un código los nombres, DNI, correos, teléfonos y direcciones que tiene guardados. Los datos reales no salen del despacho.</li>
+              <li>Un nombre que no está en Toga (por ejemplo, un testigo que nombras por primera vez) no se oculta.</li>
+              <li>Las fotos y los PDF escaneados se envían tal cual.</li>
+              <li>Puedes hacer {limiteDiario()} consultas al día.</li>
+            </ul>
+          </details>
         </div>
       </div>
     </section>

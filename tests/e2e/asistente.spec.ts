@@ -43,3 +43,28 @@ test("actividad_de_la_ia_solo_para_el_socio (CA-4.10)", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No encontramos esta página" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Volver a Hoy" })).toBeVisible();
 });
+
+test("historial: en el móvil se vuelve a una conversación y la ficha enlaza las suyas (B10)", async ({ page }) => {
+  await entrarComo(page, "abogado");
+  await page.goto("/expedientes");
+  await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
+  const ficha = page.url();
+  await page.getByRole("link", { name: "Preguntar al asistente" }).click();
+  const pregunta = `¿Qué plazos tiene? e2e ${Date.now()}`;
+  await page.getByLabel("Mensaje para el asistente").fill(pregunta);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByTestId("mensaje-asistente").last()).toBeVisible({ timeout: 20_000 });
+
+  // La ficha del expediente enseña la conversación.
+  await page.goto(ficha);
+  await expect(page.getByTestId("conversaciones-expediente")).toContainText(pregunta.slice(0, 30));
+
+  // En el móvil, «Conversaciones» abre el panel con la lista: título, número del expediente y fecha.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/asistente");
+  await page.getByRole("button", { name: "Conversaciones" }).click();
+  const fila = page.getByRole("dialog").getByRole("link", { name: new RegExp(pregunta.slice(0, 20).replace(/[?¿]/g, ".")) });
+  await expect(fila).toContainText(/\d{4}\/\d{4}/);
+  await fila.click();
+  await expect(page.getByTestId("mensaje-usuario").first()).toContainText(pregunta);
+});
