@@ -76,7 +76,7 @@ function Navegacion({ rol, plegada, alNavegar }: { rol: Rol; plegada: boolean; a
                 )}
               >
                 <e.icono aria-hidden className={cn("size-4 shrink-0 text-lapiz", actual && "text-burdeos")} strokeWidth={1.75} />
-                <span className={cn(plegada && "sr-only")}>{e.texto}</span>
+                <span className={cn(plegada ? "sr-only" : "t-pestana")}>{e.texto}</span>
               </Link>
             );
             return plegada ? (
@@ -116,12 +116,14 @@ export function BarraLateral({ usuario, plegadaInicial, pie }: { usuario: Usuari
       <aside
         data-plegada={plegada || undefined}
         className={cn(
-          "group/lateral sticky top-0 hidden h-dvh shrink-0 flex-col gap-6 overflow-y-auto border-r bg-sidebar px-3 py-4 transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
+          "group/lateral sticky top-0 hidden h-dvh shrink-0 flex-col gap-6 overflow-y-auto border-r bg-sidebar px-3 py-4 md:flex",
           plegada ? "w-[60px] px-2" : "w-[232px]",
         )}
       >
         <Marca despacho={usuario.despacho} plegada={plegada} />
-        <Navegacion rol={usuario.rol} plegada={plegada} />
+        {/* El ancho cambia sin animar (animarlo recalcula el layout en cada fotograma); las etiquetas entran con
+            opacidad al desplegar, porque la `key` vuelve a montar el menú. */}
+        <Navegacion key={String(plegada)} rol={usuario.rol} plegada={plegada} />
         <div className="flex flex-col gap-2 border-t pt-3">
           {pie}
           <button

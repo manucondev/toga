@@ -73,7 +73,7 @@ export function EstadoLectura({
           <AlertDescription>{motivo}</AlertDescription>
         </Alert>
       )}
-      {aviso && <p className="text-sm text-destructive">{aviso}</p>}
+      {aviso && <p role="status" className="t-aviso text-sm text-destructive">{aviso}</p>}
     </div>
   );
 }

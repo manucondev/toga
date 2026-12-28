@@ -137,6 +137,7 @@
  */
 :root {
   --duration-stagger: 40ms;
+  --duration-quick: 150ms;
   --duration-fast: 250ms;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --distance-base: 8px;
@@ -212,8 +213,86 @@
   100% { background-position: 0% 0; }
 }
 
+/*
+ * Contenido de una pestaña al cambiar (receta «panel reveal», sin desenfoque y más corta): Radix monta el panel
+ * nuevo, así que basta @starting-style.
+ */
+.t-pestana {
+  transition:
+    opacity var(--duration-quick) var(--ease-smooth-out),
+    transform var(--duration-quick) var(--ease-smooth-out);
+}
+@starting-style {
+  .t-pestana {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/*
+ * Avisos (guardado, error, conflicto, resultado de una propuesta). Receta «toast open», adaptada a avisos en
+ * línea: suben 4 px y aparecen; no hay toasts flotantes en Toga.
+ */
+.t-aviso {
+  transition:
+    opacity var(--duration-fast) var(--ease-smooth-out),
+    transform var(--duration-fast) var(--ease-smooth-out);
+}
+@starting-style {
+  .t-aviso {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/*
+ * Lo que se va (botones de una propuesta ya decidida): receta «list row exit» sin plegar el hueco, para no
+ * animar el layout. Se desvanece y sube 4 px en 150 ms; el componente lo desmonta después.
+ */
+.t-sale {
+  transition:
+    opacity var(--duration-quick) var(--ease-smooth-out),
+    transform var(--duration-quick) var(--ease-smooth-out);
+}
+.t-sale[data-saliendo] {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+
+/* Una propuesta ya decidida se apaga un poco: lo pendiente destaca sobre lo resuelto. */
+.t-resuelta {
+  transition: opacity var(--duration-fast) var(--ease-smooth-out);
+}
+.t-resuelta[data-resuelta] {
+  opacity: 0.72;
+}
+
+/*
+ * Esqueleto de carga (receta «skeleton loader»): aparece con un retraso de 120 ms para no parpadear cuando los
+ * datos llegan enseguida, y luego late con la opacidad.
+ */
+.t-esqueleto {
+  animation:
+    t-esqueleto-entra var(--duration-quick) var(--ease-smooth-out) 120ms both,
+    t-esqueleto-late 1000ms linear 270ms infinite alternate;
+}
+@keyframes t-esqueleto-entra {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes t-esqueleto-late {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .t-pagina,
-  .t-aparece { transition: none !important; }
+  .t-aparece,
+  .t-pestana,
+  .t-aviso,
+  .t-sale,
+  .t-resuelta { transition: none !important; }
+  .t-esqueleto { animation: none !important; }
   .t-shimmer::before { animation: none !important; display: none; }
 }

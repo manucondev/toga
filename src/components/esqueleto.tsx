@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
-/** Bloque gris de carga. Sin animación de movimiento: solo un pulso de opacidad, que reduced-motion apaga. */
+/** Bloque de carga. Sin movimiento: entra tras 120 ms y late con la opacidad (.t-esqueleto, globals.css). */
 export function Esqueleto({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("rounded-md bg-muted motion-safe:animate-pulse", className)} />;
+  return <div aria-hidden className={cn("t-esqueleto rounded-md bg-muted", className)} />;
 }
 
 /** Página genérica mientras llega el contenido: título y unas filas, para que el clic responda al instante. */

@@ -100,7 +100,7 @@ function FilaTarea({ tarea: t, conExpediente }: { tarea: Tarea; conExpediente: b
       >
         {Object.entries(ESTADOS_TAREA).map(([v, txt]) => <option key={v} value={v}>{txt}</option>)}
       </select>
-      {aviso && <p className="w-full text-destructive">{aviso}</p>}
+      {aviso && <p role="status" className="t-aviso w-full text-destructive">{aviso}</p>}
     </li>
   );
 }

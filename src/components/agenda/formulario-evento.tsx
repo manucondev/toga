@@ -42,7 +42,7 @@ export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
           <AlertDescription>{err("general")}</AlertDescription>
         </Alert>
       )}
-      {estado.ok && <p className="text-sm text-muted-foreground">Añadido a la agenda.</p>}
+      {estado.ok && <p role="status" className="t-aviso text-sm text-muted-foreground">Añadido a la agenda.</p>}
       <div>
         <Button type="submit" disabled={enviando}>{enviando ? "Guardando…" : "Añadir a la agenda"}</Button>
       </div>

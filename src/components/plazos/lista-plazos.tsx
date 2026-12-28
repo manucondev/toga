@@ -43,7 +43,7 @@ function FilaPlazo({ plazo: p, puedeEditar }: { plazo: Plazo; puedeEditar: boole
         )}
       </div>
       {!cumplido && <ExplicacionPlazo resultado={p.explicacion} />}
-      {aviso && <p className="text-destructive">{aviso}</p>}
+      {aviso && <p role="status" className="t-aviso text-destructive">{aviso}</p>}
     </li>
   );
 }

@@ -33,16 +33,22 @@ export function TarjetaPropuesta({ propuesta: p }: { propuesta: Propuesta }) {
   const router = useRouter();
   const [enviando, iniciar] = useTransition();
   const [mensaje, setMensaje] = useState<string | null>(null);
+  const [decidida, setDecidida] = useState(false);
   const texto = cuerpoPropuesta(p);
   const decidir = (d: "confirmar" | "descartar") =>
     iniciar(async () => {
       const r = await decidirPropuesta(p.id, d);
       setMensaje(r.ok ? r.mensaje : r.motivo);
+      setDecidida(r.ok);
       router.refresh();
     });
 
   return (
-    <div className="t-aparece flex flex-col gap-2 rounded-lg border border-dashed p-3 text-sm" data-testid="propuesta">
+    <div
+      className="t-aparece t-resuelta flex flex-col gap-2 rounded-md border border-dashed border-lapiz/50 bg-card p-3 text-sm"
+      data-resuelta={p.estado !== "pendiente" || undefined}
+      data-testid="propuesta"
+    >
       <div className="flex items-center gap-2">
         <span className="font-medium">Propuesta: {TITULO[p.tipo]}</span>
         {p.estado !== "pendiente" && <Badge variant={p.estado === "confirmada" ? "secondary" : "outline"}>{p.estado === "confirmada" ? "Confirmada" : "Descartada"}</Badge>}
@@ -53,13 +59,17 @@ export function TarjetaPropuesta({ propuesta: p }: { propuesta: Propuesta }) {
           <Button size="sm" variant="outline" type="button" onClick={() => navigator.clipboard.writeText(String(p.datos.texto))}>Copiar el texto</Button>
         </div>
       )}
-      {p.estado === "pendiente" && (
-        <div className="flex gap-2">
-          <Button size="sm" disabled={enviando} onClick={() => decidir("confirmar")}>Confirmar</Button>
-          <Button size="sm" variant="outline" disabled={enviando} onClick={() => decidir("descartar")}>Descartar</Button>
+      {p.estado === "pendiente" && !decidida && (
+        <div className="flex items-center gap-2">
+          {/* Al decidir, los botones se van (.t-sale) y queda «Guardando…» hasta que llega el resultado. */}
+          <div className="t-sale flex gap-2" data-saliendo={enviando || undefined}>
+            <Button size="sm" disabled={enviando} onClick={() => decidir("confirmar")}>Confirmar</Button>
+            <Button size="sm" variant="outline" disabled={enviando} onClick={() => decidir("descartar")}>Descartar</Button>
+          </div>
+          {enviando && <span className="t-aviso t-shimmer text-lapiz" data-text="Guardando…">Guardando…</span>}
         </div>
       )}
-      {(mensaje ?? p.resultado) && <p className="text-muted-foreground">{mensaje ?? p.resultado}</p>}
+      {(mensaje ?? p.resultado) && <p role="status" className="t-aviso text-muted-foreground">{mensaje ?? p.resultado}</p>}
     </div>
   );
 }

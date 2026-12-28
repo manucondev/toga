@@ -144,10 +144,10 @@ function Dato({
     });
 
   return (
-    <div className="flex flex-col gap-2 rounded border p-3" data-testid={`dato-${clave}`}>
+    <div className="t-resuelta flex flex-col gap-2 rounded-md border bg-card p-3" data-resuelta={resuelto || undefined} data-testid={`dato-${clave}`}>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="font-medium">{titulo(clave, datos)}</span>
-        {resuelto && <span className="ml-auto text-muted-foreground">{resuelto === "aceptado" ? "Aceptado" : "Descartado"}</span>}
+        {resuelto && <span role="status" className="t-aviso ml-auto text-muted-foreground">{resuelto === "aceptado" ? "Aceptado" : "Descartado"}</span>}
       </div>
       <Comparacion clave={clave} datos={datos} actuales={actuales} />
       {esParte && parte && <p>Rol propuesto: {ROLES_PARTE[rolSugerido(parte.rol)]} (en el documento: {parte.rol})</p>}
@@ -172,7 +172,7 @@ function Dato({
       )}
 
       {puedeEditar && !resuelto && !conflictos && (
-        <div className="flex flex-wrap gap-2">
+        <div className="t-sale flex flex-wrap gap-2" data-saliendo={enviando || undefined}>
           <Button size="sm" onClick={() => enviar("aceptar")} disabled={enviando}>
             {corrigiendo ? "Guardar corrección" : "Aceptar"}
           </Button>
@@ -182,7 +182,7 @@ function Dato({
           <Button size="sm" variant="ghost" onClick={() => enviar("descartar")} disabled={enviando}>Descartar</Button>
         </div>
       )}
-      {error && <p className="text-destructive">{error}</p>}
+      {error && <p role="status" className="t-aviso text-destructive">{error}</p>}
     </div>
   );
 }
