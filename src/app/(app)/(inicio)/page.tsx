@@ -100,7 +100,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {/* La tarjeta naranja: cómo viene la semana, lo primero que vence y quién lleva lo próximo. */}
-        <div className="acento relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 sm:p-6">
+        <div className="acento t-entra relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 sm:p-6" style={{ "--i": 0 } as React.CSSProperties}>
           <span className="w-fit rounded-full bg-black/20 px-2.5 py-1 text-[12px] font-medium text-white">
             <span aria-hidden className="mr-1.5 inline-block size-1.5 rounded-full bg-white align-middle" />
             {enSemana} {enSemana === 1 ? "cosa" : "cosas"} en 7 días · {mios ? "tuyo" : "despacho"}
@@ -139,7 +139,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
 
         {/* La semana: hoy en naranja, un punto en los días con algo, y las próximas citas y señalamientos. */}
-        <div className="tarjeta flex min-w-0 flex-col rounded-[26px] bg-bloque p-5">
+        <div className="tarjeta t-entra flex min-w-0 flex-col rounded-[26px] bg-bloque p-5" style={{ "--i": 1 } as React.CSSProperties}>
           <div className="flex items-start gap-3">
             <span className="cifra-grande text-[44px] text-acento-hondo">{hoy.slice(8)}</span>
             <span className="min-w-0 pt-1 leading-tight">
@@ -188,10 +188,11 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
       {/* La frase completa, para lectores de pantalla; a la vista, las tarjetas. */}
       <div data-testid="recuento-hoy" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <p className="sr-only">{fraseAlcance(r, alcance)}</p>
-        <Clave destacada icono={Scale} href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} marca={vencidos ? `${vencidos} vencido${vencidos === 1 ? "" : "s"}` : null} />
-        <Clave icono={Gavel} href={`/agenda?ver=${alcance}`} etiqueta={etq.senalamientos} n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} marca={null} />
-        <Clave icono={CircleCheck} href="/tareas" etiqueta={etq.tareas} n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} marca={altas ? "Alta" : null} />
+        <Clave orden={2} destacada icono={Scale} href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} marca={vencidos ? `${vencidos} vencido${vencidos === 1 ? "" : "s"}` : null} />
+        <Clave orden={3} icono={Gavel} href={`/agenda?ver=${alcance}`} etiqueta={etq.senalamientos} n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} marca={null} />
+        <Clave orden={4} icono={CircleCheck} href="/tareas" etiqueta={etq.tareas} n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} marca={altas ? "Alta" : null} />
         <Clave
+          orden={5}
           icono={FileText}
           href={porRevisar[0] ? `/documentos/${porRevisar[0].id}` : "/expedientes"}
           etiqueta={{ que: "Leídos por la IA", de: "por revisar", semana: false, completa: "documentos leídos por la IA por revisar", uno: "documento leído por la IA por revisar" }}
@@ -202,7 +203,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <div className="tarjeta min-w-0 rounded-[26px] bg-bloque px-4 pt-4 pb-2 sm:px-5">
+        <div className="tarjeta t-entra min-w-0 rounded-[26px] bg-bloque px-4 pt-4 pb-2 sm:px-5" style={{ "--i": 6 } as React.CSSProperties}>
           <div className="mb-1 flex items-baseline">
             <h2 className="text-[16px] font-semibold">Próximas dos semanas</h2>
             <Link href={`/agenda?ver=${alcance}`} className="ml-auto text-[13px] font-medium text-acento-hondo hover:underline">Ver la agenda ›</Link>
@@ -233,7 +234,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <div data-testid="por-revisar" className="tarjeta rounded-[26px] bg-bloque px-5 py-4">
+          <div data-testid="por-revisar" className="tarjeta t-entra rounded-[26px] bg-bloque px-5 py-4" style={{ "--i": 6 } as React.CSSProperties}>
             {/* La becaria no revisa: para ella es lo que espera a un abogado (B14). */}
             <div className="mb-1.5 flex items-center gap-3">
               <span aria-hidden className="icono-circulo"><FileText className="size-4" /></span>
@@ -313,16 +314,17 @@ function Anillo({ fraccion, personas }: { fraccion: number; personas: string[] }
   );
 }
 
-function Clave({ href, etiqueta, n, pie, icono: Icono, marca, destacada = false }: {
+function Clave({ href, etiqueta, n, pie, icono: Icono, marca, destacada = false, orden }: {
   href: string; etiqueta: { que: string; de: string; semana: boolean; completa: string; uno: string }; n: number; pie: string;
-  icono: LucideIcon; marca: string | null; destacada?: boolean;
+  icono: LucideIcon; marca: string | null; destacada?: boolean; orden: number;
 }) {
   return (
     <Link
       href={href}
       aria-label={`${n} ${n === 1 ? etiqueta.uno : etiqueta.completa}`}
+      style={{ "--i": orden } as React.CSSProperties}
       className={cn(
-        "flex min-w-0 flex-col rounded-[22px] p-4 transition-transform duration-200 active:scale-[0.99]",
+        "t-entra flex min-w-0 flex-col rounded-[22px] p-4 transition-transform duration-200 active:scale-[0.99]",
         destacada ? "acento" : "tarjeta bg-bloque hover:bg-bloque-hondo",
       )}
     >

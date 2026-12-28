@@ -209,16 +209,22 @@
 }
 .cristal {
   --fondo-liso: #efedea;
-  --vidrio-relleno: linear-gradient(180deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.56));
+  /* Relleno con un reflejo diagonal muy suave, como la luz sobre un cristal curvo. */
+  --vidrio-reflejo: linear-gradient(115deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.42) 46%, rgb(255 255 255 / 0) 62%);
+  --vidrio-relleno: var(--vidrio-reflejo), linear-gradient(180deg, rgb(250 249 248 / 0.86), rgb(240 238 235 / 0.72));
   --vidrio-desenfoque: 24px;
   /* El canto: claro arriba a la izquierda, gris muy suave en el centro, otra vez claro abajo a la derecha. */
-  --vidrio-canto: linear-gradient(140deg, rgb(255 255 255 / 1) 0%, rgb(255 255 255 / 0.6) 18%, rgb(0 0 0 / 0.07) 45%, rgb(0 0 0 / 0.05) 75%, rgb(255 255 255 / 0.85) 100%);
+  --vidrio-canto: linear-gradient(145deg, #fff 0%, rgb(255 255 255 / 0.2) 30%, rgb(30 20 10 / 0.1) 55%, rgb(255 255 255 / 0.1) 80%, #fff 100%);
+  /* El grosor del cristal (como las carpetas del iPhone): un hilo gris por fuera, un anillo blanco por dentro, el
+     brillo del borde de arriba y una sombra interior abajo; fuera, una sombra amplia y suave. */
   --vidrio-sombra:
-    inset 0 1px 1px rgb(255 255 255 / 0.95),
-    inset 0 -1px 2px rgb(0 0 0 / 0.03),
-    0 1px 2px rgb(40 30 20 / 0.05),
-    0 14px 34px -14px rgb(40 30 20 / 0.16);
-  --bloque: rgb(255 255 255 / 0.62);
+    0 0 0 1px rgb(30 20 10 / 0.08),
+    inset 0 0 0 1px rgb(255 255 255 / 0.9),
+    inset 0 3px 2px -2px #fff,
+    inset 0 -16px 24px -18px rgb(30 20 10 / 0.16),
+    0 1px 2px rgb(30 20 10 / 0.06),
+    0 20px 44px -20px rgb(30 20 10 / 0.25);
+  --bloque: rgb(250 249 248 / 0.72);
   --bloque-hondo: rgb(255 255 255 / 0.9);
   --denso: rgb(255 255 255 / 0.92);
   --separador: rgb(40 30 20 / 0.08);
@@ -264,7 +270,7 @@
   z-index: 1;
   pointer-events: none;
   border-radius: inherit;
-  padding: 1px;
+  padding: 1.5px;
   background: var(--vidrio-canto);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -287,7 +293,7 @@
 }
 .cristal .tarjeta {
   position: relative;
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 55%);
+  background-image: var(--vidrio-reflejo), linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(240 238 235 / 0.25));
   box-shadow: var(--vidrio-sombra);
 }
 /* La tarjeta naranja: el único color fuerte de cada pantalla. Texto blanco puro (5,2:1 en el tono más claro);
@@ -408,16 +414,16 @@
   animation-duration: var(--duration-pagina);
   animation-timing-function: var(--ease-smooth-out);
 }
+/* Propuesta «cristal» (2.º reel de Manuel, «Admin Dashboard V25»): el contenido viejo se va en 120 ms con un
+   desenfoque; el nuevo empieza a aparecer a la vez, sin esperar, y sus tarjetas entran escalonadas (.t-entra). */
 ::view-transition-old(.pagina-sale) {
-  animation: var(--duration-quick) var(--ease-smooth-out) both vt-desvanece;
+  animation: 120ms var(--ease-smooth-out) both vt-desvanece;
 }
 ::view-transition-new(.pagina-entra) {
-  animation:
-    var(--duration-pagina) var(--ease-smooth-out) 60ms both vt-aparece,
-    var(--duration-pagina) var(--ease-smooth-out) 60ms both vt-sube;
+  animation: 160ms var(--ease-smooth-out) both vt-aparece;
 }
 @keyframes vt-desvanece {
-  to { opacity: 0; }
+  to { opacity: 0; filter: blur(6px); }
 }
 @keyframes vt-aparece {
   from { opacity: 0; }
@@ -475,18 +481,75 @@
 }
 
 /*
- * Contenido de una pestaña al cambiar (receta «panel reveal», sin desenfoque y más corta): Radix monta el panel
- * nuevo, así que basta @starting-style.
+ * Contenido de una pestaña al cambiar (receta «panel reveal»): Radix monta el panel nuevo, así que basta
+ * @starting-style. Con la propuesta «cristal», del desenfoque y un pelo más pequeño a nítido, como en el reel.
  */
 .t-pestana {
   transition:
     opacity var(--duration-quick) var(--ease-smooth-out),
-    transform var(--duration-quick) var(--ease-smooth-out);
+    transform var(--duration-fast) var(--ease-smooth-out),
+    filter var(--duration-fast) var(--ease-smooth-out);
 }
 @starting-style {
   .t-pestana {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(4px) scale(0.985);
+    filter: blur(6px);
+  }
+}
+
+/*
+ * Entrada de las tarjetas (2.º reel): de desenfocadas y al 96 % a nítidas, una detrás de otra. `style={{ "--i": n }}`
+ * da el orden; el escalón es de 35 ms y se corta en la séptima, así que todo termina en menos de 600 ms. Con
+ * `backwards` la animación no deja nada puesto al acabar: ni filtro (que haría de bloque contenedor de lo fijo) ni
+ * transformación ni opacidad. En el móvil, sin desenfoque (es caro); con «reducir movimiento», nada.
+ */
+.t-entra {
+  animation: t-entra 380ms var(--ease-smooth-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * 35ms);
+}
+@keyframes t-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(10px);
+  }
+}
+@keyframes t-entra-ligera {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+/* Diálogos y menús se abren igual: desenfoque, opacidad y una escala leve (sustituye al zoom de tw-animate). */
+html body [data-slot="dialog-content"][data-state="open"] {
+  animation: t-dialogo 240ms var(--ease-smooth-out) backwards;
+}
+html body [data-radix-menu-content][data-state="open"] {
+  animation: t-menu 200ms var(--ease-smooth-out) backwards;
+}
+@keyframes t-dialogo {
+  from {
+    opacity: 0;
+    scale: 0.95;
+    filter: blur(8px);
+  }
+}
+@keyframes t-menu {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(6px);
+  }
+}
+@media (max-width: 767px) {
+  .t-entra {
+    animation-name: t-entra-ligera;
+  }
+  @starting-style {
+    .t-pestana {
+      filter: none;
+    }
   }
 }
 
@@ -679,6 +742,9 @@ button:hover > .carril-etiqueta {
   .t-sale,
   .t-resuelta { transition: none !important; }
   .t-esqueleto { animation: none !important; }
+  .t-entra,
+  html body [data-slot="dialog-content"][data-state="open"],
+  html body [data-radix-menu-content][data-state="open"] { animation: none !important; }
   .t-shimmer::before { animation: none !important; display: none; }
 }
 

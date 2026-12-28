@@ -101,7 +101,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. */}
-          <div data-testid="proximo-plazo" className={cn("col-span-2 flex min-w-0 flex-col rounded-[22px] p-4 sm:col-span-1", proximo ? "acento" : "tarjeta bg-bloque")}>
+          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra col-span-2 flex min-w-0 flex-col rounded-[22px] p-4 sm:col-span-1", proximo ? "acento" : "tarjeta bg-bloque")}>
             <span className="flex items-start justify-between gap-2">
               <span aria-hidden className="icono-circulo"><Scale className="size-4" /></span>
               {proximo && dias !== null && dias < 7 && (
@@ -124,12 +124,12 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
               </>
             )}
           </div>
-          <Cifra icono={ListChecks} n={pendientes.length + tareasPendientes} etiqueta="Pendientes" pie={`${pendientes.length} ${pendientes.length === 1 ? "plazo" : "plazos"} · ${tareasPendientes} ${tareasPendientes === 1 ? "tarea" : "tareas"}`} />
-          <Cifra icono={FileText} n={documentos.length} etiqueta="Documentos" pie={ultimoDocumento ? `El último, ${fechaCorta(ultimoDocumento)}` : "Ninguno todavía"} />
-          <Cifra icono={CalendarDays} n={abierto} etiqueta="Días abierto" pie={`Desde el ${fechaCorta(e.created_at)}`} />
+          <Cifra orden={1} icono={ListChecks} n={pendientes.length + tareasPendientes} etiqueta="Pendientes" pie={`${pendientes.length} ${pendientes.length === 1 ? "plazo" : "plazos"} · ${tareasPendientes} ${tareasPendientes === 1 ? "tarea" : "tareas"}`} />
+          <Cifra orden={2} icono={FileText} n={documentos.length} etiqueta="Documentos" pie={ultimoDocumento ? `El último, ${fechaCorta(ultimoDocumento)}` : "Ninguno todavía"} />
+          <Cifra orden={3} icono={CalendarDays} n={abierto} etiqueta="Días abierto" pie={`Desde el ${fechaCorta(e.created_at)}`} />
         </div>
 
-        <dl className="tarjeta grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[22px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
+        <dl style={{ "--i": 4 } as React.CSSProperties} className="tarjeta t-entra grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[22px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
           <Dato etiqueta="Cliente">
             {cliente ? <Link href={`/clientes/${cliente.id}`} className="underline decoration-input underline-offset-4 hover:decoration-foreground">{cliente.nombre}</Link> : "Sin cliente"}
           </Dato>
@@ -316,9 +316,9 @@ function Bloque({ titulo, accion, tarjeta = false, children }: { titulo: string;
   );
 }
 
-function Cifra({ icono: Icono, n, etiqueta, pie }: { icono: LucideIcon; n: number; etiqueta: string; pie: string }) {
+function Cifra({ icono: Icono, n, etiqueta, pie, orden }: { icono: LucideIcon; n: number; etiqueta: string; pie: string; orden: number }) {
   return (
-    <div className="tarjeta flex min-w-0 flex-col rounded-[22px] bg-bloque p-4">
+    <div style={{ "--i": orden } as React.CSSProperties} className="tarjeta t-entra flex min-w-0 flex-col rounded-[22px] bg-bloque p-4">
       <span aria-hidden className="icono-circulo"><Icono className="size-4" /></span>
       <span className="cifra-grande mt-3 text-[38px]">{n}</span>
       <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta}</span>
