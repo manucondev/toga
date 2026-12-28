@@ -71,18 +71,6 @@ test("agenda_semana_mes_e_ics (CA-3.7)", async ({ page }) => {
   expect(await respuesta.text()).toContain("BEGIN:VEVENT");
 });
 
-test("el recorrido de 2 minutos se cierra y no vuelve (capa 6)", async ({ page }) => {
-  await entrarComo(page, "socia");
-  const recorrido = page.getByRole("complementary", { name: "Recorrido de 2 minutos" });
-  await expect(recorrido).toBeVisible();
-  await expect(recorrido.getByRole("listitem")).toHaveCount(4);
-  await recorrido.getByRole("button", { name: "Cerrar el recorrido" }).click();
-  await expect(recorrido).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByTestId("hoy")).toBeVisible();
-  await expect(recorrido).toHaveCount(0);
-});
-
 test("Hoy y la Agenda: «Míos» por defecto para el abogado, «Despacho» para la socia (B13)", async ({ page }) => {
   await entrarComo(page, "abogado");
   const selector = page.getByTestId("selector-alcance");

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Iniciales } from "@/components/iniciales";
 import { NumeroExpediente } from "@/components/numero-expediente";
-import { AvisoRecorrido } from "@/components/recorrido/aviso-recorrido";
 import { Button } from "@/components/ui/button";
 import { diaMadrid, horaMadrid, hoyMadrid, sumarDias } from "@/lib/agenda/fechas";
 import { agendaEntre, documentosPorRevisar, misTareas } from "@/lib/datos/agenda";
@@ -107,7 +106,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
           </div>
           <div data-testid="hoy">
             {dias.length === 0 && sinFecha.length === 0 ? (
-              <p className="py-6 text-sm text-muted-foreground">Nada vence en las dos próximas semanas. Los plazos nuevos aparecerán aquí en cuanto los confirmes.</p>
+              <p className="py-6 text-sm text-muted-foreground">Nada vence en las dos próximas semanas.</p>
             ) : (
               <>
                 {dias.map((d) => <Dia key={d.fecha} dia={d} hoy={hoy} />)}
@@ -157,7 +156,6 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
               </>
             )}
           </div>
-          <AvisoRecorrido />
         </div>
       </div>
     </section>
