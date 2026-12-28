@@ -17,7 +17,7 @@ export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
   return (
     <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">
       {expedienteId && <input type="hidden" name="expediente_id" value={expedienteId} />}
-      <div className="grid gap-3 sm:grid-cols-[10rem_1fr_10rem_7rem]">
+      <div className="grid gap-3 sm:grid-cols-[10rem_1fr_10rem_8rem]">
         <Campo id="evento-tipo" etiqueta="Tipo" error={err("tipo")}>
           <select id="evento-tipo" name="tipo" defaultValue="senalamiento" className={SELECT}>
             <option value="senalamiento">Señalamiento</option>
