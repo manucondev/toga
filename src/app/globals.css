@@ -439,3 +439,23 @@ button:hover > .carril-etiqueta {
     scale: 0.985;
   }
 }
+
+/*
+ * Campos de fecha y hora (V-21). En Safari de iOS el control nativo tiene un ancho mínimo propio y su altura manda
+ * sobre `h-9`: se salía de la tarjeta y, vacío, era más alto y en blanco. Sin apariencia nativa ocupa la columna
+ * y mide lo mismo que el resto de campos. iOS no pinta placeholder en estos campos: la pista va en la ayuda.
+ */
+input[type="date"],
+input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.25rem;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.5em;
+}

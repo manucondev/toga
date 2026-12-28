@@ -27,7 +27,7 @@ export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
         <Campo id="evento-titulo" etiqueta="Título" error={err("titulo")}>
           <Input id="evento-titulo" name="titulo" placeholder="Audiencia previa" />
         </Campo>
-        <Campo id="evento-dia" etiqueta="Día" error={err("dia")}>
+        <Campo id="evento-dia" etiqueta="Día" error={err("dia")} ayuda="Toca para elegir el día">
           <Input id="evento-dia" name="dia" type="date" />
         </Campo>
         <Campo id="evento-hora" etiqueta="Hora" error={err("hora")}>
