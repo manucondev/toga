@@ -50,3 +50,9 @@ test("con reduced-motion no se mueve nada (CA-6.5)", async ({ page }) => {
   );
   expect(duraciones).toEqual(["0s", "0s"]);
 });
+
+test("el menú no se funde al navegar: la raíz no tiene transición propia (V-3)", async ({ page }) => {
+  await entrarComo(page, "socia");
+  const nombre = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("view-transition-name"));
+  expect(nombre).toBe("none");
+});

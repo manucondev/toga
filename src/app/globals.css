@@ -201,6 +201,11 @@
 ::view-transition {
   pointer-events: none;
 }
+/* Solo se anima el contenido de la página (la plantilla, con su propio nombre): la raíz, que incluye el menú, no
+   se funde al navegar (V-3). Lo que no cambia no se mueve. */
+:root {
+  view-transition-name: none;
+}
 ::view-transition-old(.pagina-revela),
 ::view-transition-new(.pagina-revela) {
   animation-duration: var(--duration-pagina);
