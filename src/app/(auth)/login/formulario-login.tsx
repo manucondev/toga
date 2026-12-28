@@ -15,18 +15,18 @@ export function FormularioLogin() {
     <form action={accion} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" autoComplete="username" required />
+        <Input id="email" name="email" type="email" autoComplete="username" placeholder="tu@despacho.es" required className="h-11 rounded-lg" />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">Contraseña</Label>
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <Input id="password" name="password" type="password" autoComplete="current-password" required className="h-11 rounded-lg" />
       </div>
       {estado.error && (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{estado.error}</AlertDescription>
         </Alert>
       )}
-      <Button type="submit" disabled={enviando}>
+      <Button type="submit" disabled={enviando} className="mt-1 h-11 rounded-lg bg-tinta text-[15px] text-white hover:bg-tinta/90">
         {enviando ? "Entrando…" : "Entrar"}
       </Button>
     </form>
