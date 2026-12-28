@@ -8,6 +8,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { LogoToga } from "@/components/logo-toga";
 import { cn } from "@/lib/utils";
 import type { UsuarioActual } from "@/lib/datos/usuario";
 
@@ -82,15 +83,11 @@ function vistasDe(href: string, usuarioId: string): { titulo?: string; enlaces: 
 
 const COOKIE = "toga-lateral";
 
-/** El sello de Toga: la «T» en el oro de la columna de Derecho Virtual sobre su pizarra. */
+/** El sello de Toga: la toga abstracta en el oro de Derecho Virtual sobre su pizarra. */
 function Sello({ className }: { className?: string }) {
   return (
-    <Link
-      href="/"
-      aria-label="Toga, ir a Hoy"
-      className={cn("grid size-9 shrink-0 place-items-center rounded-[10px] bg-pizarra text-[17px] font-bold text-[var(--oro)]", className)}
-    >
-      T
+    <Link href="/" aria-label="Toga, ir a Hoy" className={cn("grid size-9 shrink-0 place-items-center rounded-[10px] bg-pizarra", className)}>
+      <LogoToga className="size-[23px]" />
     </Link>
   );
 }
