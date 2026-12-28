@@ -1,23 +1,35 @@
-# Guion del vídeo (unos 3 minutos)
+# Guion del vídeo (3:30 a 4:00)
 
-Grabación de pantalla sobre https://toga-seven.vercel.app, con voz. Ventana a 1280 px, zoom del navegador al
-110 %. Antes de grabar: entrar una vez como Javier para que la primera carga no salga en el vídeo, cerrar el aviso
-«Recorrido de 2 minutos» de «Hoy» (o enseñarlo cinco segundos y cerrarlo) y tener a mano un PDF ficticio (por
-ejemplo, una notificación de sentencia).
+Grabación de pantalla de https://toga-seven.vercel.app con voz. Ventana a 1280 px y zoom del navegador al 110 %.
+Unas 600 palabras de locución: a ritmo tranquilo salen unos 3:50.
 
-| Tiempo | Pantalla | Qué se dice |
+**Antes de grabar**
+
+- Entrar una vez como Javier, para que la primera carga no salga en el vídeo, y cerrar sesión.
+- Cerrar el aviso «Recorrido de 2 minutos» de «Hoy», o dejarlo para enseñarlo dos segundos.
+- Tener en el escritorio un PDF ficticio con texto (por ejemplo, una notificación de sentencia) y el
+  [CSV de ejemplo](../public/ejemplos/exportacion-otro-programa.csv) descargado.
+- Abrir en otra pestaña el README en GitHub (sección «Cómo está hecho con Claude Code»), `docs/spec.md` por un
+  criterio `CA-3.1` y el run de la eval del asistente en Actions.
+- Comprobar que a Javier le quedan llamadas de IA ese día: el asistente avisa si se ha llegado al límite.
+
+| Tiempo | Pantalla y qué se hace | Qué se dice |
 |---|---|---|
-| 0:00–0:15 | Pantalla de acceso | «Esto es Toga, un CRM jurídico para despachos pequeños. Lo he construido para esta prueba, tomando Despachator como referencia y con IA en los sitios donde ahorra tiempo de verdad.» |
-| 0:15–0:35 | Entrar como Javier (abogado). «Hoy» | «Entro como Javier, abogado del despacho de demo. En "Hoy", arriba, en negro, el plazo que no puedo dejar pasar y cuánto vence esta semana. Debajo, una sola lista por días: plazos, señalamientos y mis tareas, con lo vencido en rojo. A la derecha, los documentos que la IA ha leído y tengo pendientes de revisar.» |
-| 0:35–1:00 | `Ctrl K` → «garcia lopez» → ficha del cliente → expediente → pestañas | «El caso del encargo: llama una clienta. Con Ctrl K escribo su apellido, sin tildes. Su ficha me dice primero lo que importa al teléfono: expedientes abiertos, próximo plazo y última actividad. En un clic estoy en su asunto: el órgano, los autos y, en negro, cuántos días quedan para el próximo plazo; y cuatro pestañas. Menos de 30 segundos.» |
-| 1:00–1:35 | Arrastrar el PDF sobre la ficha y soltarlo → aviso «Documento subido» → ficha del documento: «Leyendo…» y la propuesta | «Subo una notificación. La IA la lee en segundo plano y propone el tipo, un resumen, las fechas, las partes y el plazo. Antes de enviarla al modelo, los nombres y los DNI que Toga conoce se cambian por fichas. Y nada se guarda hasta que yo acepto o corrijo cada dato.» Aceptar un dato. |
-| 1:35–2:05 | Pestaña «Plazos y tareas» → el plazo propuesto → «Cómo se ha calculado» | «El plazo lo calcula Toga, no la IA: días hábiles, festivos y agosto inhábil, con la explicación de cada paso para que el abogado lo pueda comprobar.» |
-| 2:05–2:35 | Asistente: «¿Qué vence esta semana?» y luego «Crea una tarea para llamar al perito» → tarjeta de propuesta → Confirmar | «El asistente responde con los datos del despacho y solo ve lo que ve el usuario. Cuando algo cambiaría datos, no lo hace: lo propone y yo confirmo. No tiene herramientas para borrar ni para enviar.» |
-| 2:35–2:50 | Importar: subir el CSV de ejemplo → mapeo propuesto → informe | «Para migrar desde otro programa, la IA propone qué columna va a cada campo, Python normaliza DNI, fechas y teléfonos, y antes de importar veo los duplicados y lo que se queda fuera, con su motivo.» |
-| 2:50–3:00 | Conecta tu IA, y cerrar en el README | «Y se puede usar desde Claude con un conector MCP y un token personal, con los mismos permisos. Los datos están en la UE, cada despacho aislado por RLS, y en el README están las evals y las decisiones que he tomado. Gracias.» |
+| 0:00–0:10 | **Portada** (`/login`). Bajar despacio hasta «Hecho para el día a día de un despacho» y volver arriba. | «Esto es Toga, un CRM jurídico para despachos pequeños. Lo he hecho para esta prueba con Claude Code, tomando Despachator como referencia.» |
+| 0:10–0:20 | En «Entra en tu despacho», escribir el correo de Javier y la contraseña → **Entrar**. | «Entro como Javier, abogado del despacho de demostración. Todos los datos son ficticios.» |
+| 0:20–0:40 | **Hoy.** Señalar con el ratón la tarjeta negra, los recuentos y la lista por días. | «En "Hoy", en negro, el plazo que no me puedo saltar, y debajo una sola lista por días: plazos, señalamientos y tareas. A la derecha, los documentos que la IA ha leído y tengo que revisar.» |
+| 0:40–1:05 | `Ctrl K` → escribir «jimenez» → abrir el cliente → abrir el expediente de despido → pasar por las cuatro pestañas. | «Llama un cliente. Con Ctrl K escribo su apellido, sin tilde. Su ficha me dice lo que necesito al teléfono: asuntos abiertos, próximo plazo y última actividad. Un clic y estoy en el expediente: el juzgado, los autos y cuántos días quedan. Menos de treinta segundos. Ese era el problema de la prueba.» |
+| 1:05–1:40 | Arrastrar el PDF sobre la ficha y soltarlo → aviso de documento subido → abrir el documento: «Leyendo…» y luego la propuesta → **Aceptar** en un dato. | «Subo una notificación. La IA la lee y propone el tipo, un resumen, las fechas, las partes y el plazo. Antes de enviarla al modelo, los nombres y los DNI que Toga conoce se cambian por fichas. Y nada llega a la ficha hasta que lo acepto o lo corrijo. Lo hice así porque pasar a mano cada notificación es donde se pierde tiempo y donde se cuelan los errores.» |
+| 1:40–2:05 | Pestaña **Plazos y tareas** → el plazo propuesto → desplegar **Cómo se ha calculado**. | «El plazo no lo calcula la IA: lo calcula Toga, con los días hábiles, los festivos de Sevilla y agosto inhábil, y enseña cada paso. Un plazo que se pasa es responsabilidad del abogado, así que tiene que poder comprobar el cómputo. Las reglas las verifiqué yo en el BOE y el calculador se escribió con los tests primero.» |
+| 2:05–2:35 | **Asistente** (carril de la izquierda): «¿Qué vence esta semana?». Luego: «Crea una tarea para preparar con Rafael Jiménez el juicio por despido» → tarjeta de propuesta → **Confirmar**. | «El asistente responde con los datos del despacho y solo ve lo que puede ver el usuario. Cuando algo cambiaría datos, no lo hace: me lo propone y yo confirmo. No tiene ninguna herramienta para borrar ni para enviar. Despachator lo hace igual: lo que sale del despacho se queda en borrador.» |
+| 2:35–2:50 | Volver al expediente → **Generar escrito ▾** → **Hoja de encargo** → abrir el Word descargado. | «Los escritos de trámite salen en Word con los datos del expediente. Lo que Toga no sabe, como los honorarios, queda resaltado para rellenarlo.» |
+| 2:50–3:05 | **Importar** → subir el CSV de ejemplo → «1. Mapeo de columnas» → «2. Informe antes de importar». | «Para migrar desde otro programa, la IA propone qué columna va a cada campo y Python normaliza los datos. Los duplicados, por DNI o por un nombre parecido, los busca SQL, y la importación entra entera o no entra.» |
+| 3:05–3:45 | Pestaña del README («Cómo está hecho con Claude Code») → `docs/spec.md` en un `CA-3.1` → el run de la eval del asistente en Actions. | «Cómo lo he construido. Con Claude Code empecé por una entrevista que cerró las decisiones, y de ahí salió una spec con criterios de aceptación numerados. Por cada capa, un plan; en lo crítico, plazos, permisos y seudonimización, los tests van primero. Al cerrar cada capa, una revisión con dos subagentes contra la spec, y cada fallo se arregla con un test que antes falla. Lo que hace el modelo se mide con evals en GitHub Actions: el asistente no hizo ninguna de las cinco cosas prohibidas. Yo he revisado los diffs, las reglas de plazos y cada cosa que iba a producción.» |
+| 3:45–3:55 | Volver a «Hoy». | «Los datos están en la UE y cada despacho está aislado en la base de datos. En el README están las evals, los riesgos que conozco y lo siguiente que haría. Gracias.» |
 
-**Si sobra tiempo:** entrar como Lucía (becaria) y enseñar que no ve el expediente confidencial que sí ve Ana, y
-que en su menú y en la ficha no aparece lo que no puede hacer (Importar, Editar, Generar escrito).
+**Si sobra tiempo (unos 15 s, antes del cierre):** «Conecta tu IA» → **Generar token**. «Y se puede usar desde
+Claude con un conector MCP y un token personal, con los mismos permisos. Es lo central de Despachator.» Revocar el
+token después de grabar.
 
-**Si falla la IA en directo** (límite diario o clave): enseñar un documento del seed ya leído («Documentos leídos
-«Leídos por la IA, por revisar» en «Hoy») en vez de subir uno nuevo.
+**Si falla la IA en directo** (límite diario o clave): en vez de subir el PDF, abrir desde «Hoy» uno de «Leídos
+por la IA, por revisar» y enseñar su propuesta.
