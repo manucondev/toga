@@ -169,6 +169,18 @@ function motivoInhabil(iso: string, r: Regla, festivos: Map<string, string>): st
   return null;
 }
 
+/**
+ * El mismo día si es hábil según la regla de la jurisdicción (y su variante); si no, el primero hábil siguiente.
+ * Sirve para no señalar un juicio en sábado, en festivo o en Navidad cuando la jurisdicción no lo permite.
+ */
+export function primerDiaHabil(iso: string, jurisdiccion: Jurisdiccion, variante: Variante | null | undefined, festivos: Pick<Festivo, "fecha" | "descripcion">[]): string {
+  const r = regla(jurisdiccion, variante);
+  const mapa = new Map(festivos.map((f) => [f.fecha, f.descripcion]));
+  let dia = iso;
+  while (motivoInhabil(dia, r, mapa)) dia = sumarDias(dia, 1);
+  return dia;
+}
+
 export function calcularPlazo(e: EntradaPlazo): ResultadoPlazo {
   const r = regla(e.jurisdiccion, e.variante);
   const festivos = new Map(e.festivos.map((f) => [f.fecha, f.descripcion]));

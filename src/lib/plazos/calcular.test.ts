@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularPlazo, type EntradaPlazo } from "@/lib/plazos/calcular";
+import { calcularPlazo, primerDiaHabil, type EntradaPlazo } from "@/lib/plazos/calcular";
 import { FESTIVOS_SEVILLA } from "@/lib/plazos/festivos-sevilla";
 
 /**
@@ -140,5 +140,28 @@ describe("límites", () => {
     expect(calcular({ jurisdiccion: "civil", fechaNotificacion: "2026-12-21", duracion: 5, unidad: "dias" }).avisos).toEqual([]);
     // Sin agosto ni Navidad de por medio, nada que avisar.
     expect(calcular({ jurisdiccion: "social", fechaNotificacion: "2026-04-17", duracion: 3, unidad: "dias" }).avisos).toEqual([]);
+  });
+});
+
+describe("primerDiaHabil (señalamientos y citas del seed)", () => {
+  const habil = (iso: string, j: EntradaPlazo["jurisdiccion"], v?: EntradaPlazo["variante"]) => primerDiaHabil(iso, j, v, FESTIVOS_SEVILLA);
+
+  it("un día hábil se queda como está", () => {
+    expect(habil("2026-12-22", "civil")).toBe("2026-12-22");
+  });
+
+  it("un sábado pasa al lunes; si el lunes es festivo, al martes", () => {
+    // Sábado 2-1-2027 en un despido (LRJS 43.4: Navidad hábil): lunes 4.
+    expect(habil("2027-01-02", "social", "agosto_habil")).toBe("2027-01-04");
+    // Sábado 27-2-2027: el domingo 28 no, el lunes 1-3 es el Día de Andalucía trasladado: martes 2.
+    expect(habil("2027-02-27", "administrativo")).toBe("2027-03-02");
+  });
+
+  it("en civil, penal y social ordinario, Navidad es inhábil: hasta el 7 de enero", () => {
+    expect(habil("2026-12-29", "civil")).toBe("2027-01-07");
+    expect(habil("2027-01-05", "penal")).toBe("2027-01-07");
+    expect(habil("2027-01-05", "social")).toBe("2027-01-07");
+    // Una cita en el despacho (regla administrativa: sin sábados, domingos ni festivos) sí puede ser el 5.
+    expect(habil("2027-01-05", "administrativo")).toBe("2027-01-05");
   });
 });
