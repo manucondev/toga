@@ -22,10 +22,7 @@ export default async function Importar() {
       <div>
         <h1 className="text-[30px] leading-[1.15]">Importar desde otro programa</h1>
         <p className="text-sm text-muted-foreground">
-          Sube la exportación de clientes y asuntos de tu programa anterior. La IA propone qué columna va a cada campo (ve las cabeceras y una
-          muestra enmascarada), tú lo revisas, Toga normaliza y valida cada fila, detecta duplicados y te enseña un informe antes de importar.
-          Se importa todo lo válido de una vez, o nada. ¿Quieres probar? Descarga el{" "}
-          <a href="/ejemplos/exportacion-otro-programa.csv" download className="text-naranja hover:underline">CSV de ejemplo</a>, que trae trampas a propósito.
+          Para probar: <a href="/ejemplos/exportacion-otro-programa.csv" download className="text-naranja hover:underline">CSV de ejemplo</a>.
         </p>
       </div>
       <FormularioSubida />

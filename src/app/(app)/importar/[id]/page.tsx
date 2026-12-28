@@ -53,7 +53,7 @@ export default async function Importacion({ params, searchParams }: PageProps<"/
           <Card>
             <CardHeader>
               <CardTitle className="text-base">1. Mapeo de columnas</CardTitle>
-              <p className="text-sm text-muted-foreground">Propuesto por la IA a partir de las cabeceras y una muestra enmascarada. Corrígelo si hace falta.</p>
+              <p className="text-sm text-muted-foreground">Propuesto por la IA con las cabeceras y una muestra enmascarada.</p>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <div className="overflow-x-auto">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BotonRevocar, FormularioToken } from "@/components/mcp/tokens";
+import { Detalles } from "@/components/detalles";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DIAS_VIGENCIA_TOKEN, estadoToken } from "@/lib/mcp/token";
@@ -20,10 +21,7 @@ export default async function ConectaTuIa() {
     <section className="flex max-w-3xl flex-col gap-4">
       <div>
         <h1 className="text-[30px] leading-[1.15]">Conecta tu IA</h1>
-        <p className="text-sm text-muted-foreground">
-          Usa Toga desde tu propio Claude: consulta clientes, expedientes, documentos, plazos y tareas, y deja propuestas que confirmas aquí. Funciona
-          con tus permisos: tu IA no ve nada que tú no veas en Toga.
-        </p>
+        <p className="text-sm text-muted-foreground">Tu IA ve lo mismo que tú en Toga y solo propone.</p>
       </div>
 
       <Card>
@@ -32,7 +30,7 @@ export default async function ConectaTuIa() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <FormularioToken />
-          <p className="text-xs text-muted-foreground">Cada token caduca a los {DIAS_VIGENCIA_TOKEN} días; entonces genera otro y cámbialo en tu IA.</p>
+          <p className="text-xs text-muted-foreground">Caduca a los {DIAS_VIGENCIA_TOKEN} días.</p>
           {(tokens ?? []).length > 0 && (
             <ul className="flex flex-col gap-2 text-sm" data-testid="tokens">
               {(tokens ?? []).map((t) => {
@@ -63,35 +61,21 @@ export default async function ConectaTuIa() {
         </CardHeader>
         <CardContent>
           <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
-            <li>En claude.ai, abre <strong>Configuración → Conectores</strong> y pulsa <strong>Añadir conector personalizado</strong>. El plan gratuito permite uno.</li>
+            <li>En claude.ai, abre <strong>Configuración → Conectores</strong> y pulsa <strong>Añadir conector personalizado</strong>.</li>
             <li>Nombre: <strong>Toga</strong>. URL del servidor: <code className="rounded bg-muted px-1">{url}</code></li>
             <li>En <strong>Método de inicio de sesión</strong>, elige <strong>API key</strong>, pega el token y en <strong>Enviar como</strong> deja <strong>Authorization: Bearer</strong>.</li>
             <li>Pulsa <strong>Añadir</strong> y, en una conversación nueva, activa el conector Toga en el menú de herramientas.</li>
-            <li>Prueba con: «¿Qué plazos vencen esta semana en Toga?».</li>
           </ol>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Qué conviene saber</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm">
-          <p>
-            <strong>Datos personales.</strong> Toga envía a tu IA los nombres, DNI, correos, teléfonos y direcciones que conoce sustituidos por fichas
-            como [CLIENTE_1A2B]. Tu IA puede usarlas para preguntar; los datos reales los ves aquí, en Toga.
-          </p>
-          <p>
-            <strong>Nada se cambia sin ti.</strong> Tu IA solo puede leer y proponer: anotaciones, plazos, tareas, borradores o cambios de la memoria de
-            un expediente. Las propuestas quedan en la conversación «Propuestas desde tu IA» de cada token, y ahí las confirmas o las descartas.
-            No puede borrar, enviar correos ni cerrar expedientes.
-          </p>
-          <p>
-            <strong>Control.</strong> Cada llamada queda en el registro de IA. Si pierdes un token o dejas de usarlo, revócalo: deja de funcionar al
-            momento.
-          </p>
-        </CardContent>
-      </Card>
+      <Detalles linea="Tu IA recibe los datos personales cambiados por códigos y solo puede proponer." data-testid="conecta-detalles">
+        <ul className="flex list-disc flex-col gap-1 pl-4">
+          <li>Nombres, DNI, correos, teléfonos y direcciones llegan como fichas, por ejemplo [CLIENTE_1A2B]; los datos reales solo se ven en Toga.</li>
+          <li>Puede proponer anotaciones, plazos, tareas, borradores o cambios de la memoria; se confirman en «Propuestas» de cada token. No puede borrar, enviar correos ni cerrar expedientes.</li>
+          <li>Cada llamada queda en el registro de IA. Un token revocado deja de funcionar al momento.</li>
+        </ul>
+      </Detalles>
     </section>
   );
 }
