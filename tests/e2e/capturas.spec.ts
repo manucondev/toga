@@ -133,7 +133,7 @@ test("capturas de las pantallas con textos de ayuda", async ({ page }) => {
   }
 });
 
-test("formulario de tarea de la ficha: el campo «Tarea» no se encoge a ninguna anchura", async ({ page }) => {
+test("formularios de la ficha (plazo, tarea y señalamiento): se ajustan a su columna a cualquier anchura", async ({ page }) => {
   mkdirSync(DIR, { recursive: true });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await entrarComo(page, "socia");
@@ -141,16 +141,32 @@ test("formulario de tarea de la ficha: el campo «Tarea» no se encoge a ninguna
   await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
   await expect(page).toHaveURL(/\/expedientes\/[0-9a-f-]{36}/);
   const ficha = `${page.url().split("?")[0]}?tab=plazos`;
-  for (const ancho of [375, 768, 1280, 1440]) {
+  // Cada formulario, su campo principal y el ancho mínimo que debe conservar.
+  const formularios = [
+    { campo: "#plazo-descripcion", nombre: "Plazo", minimo: 160 },
+    { campo: "#tarea-titulo", nombre: "Tarea", minimo: 160 },
+    { campo: "#evento-titulo", nombre: "Título del señalamiento", minimo: 120 },
+  ];
+  for (const ancho of [375, 768, 1280, 1350, 1440]) {
     await page.setViewportSize({ width: ancho, height: 900 });
     await ir(page, ficha);
-    const campo = page.locator("#tarea-titulo");
-    const caja = (await campo.boundingBox())!;
-    expect(caja.width, `«Tarea» a ${ancho} px`).toBeGreaterThanOrEqual(160);
-    expect((await page.locator("#evento-titulo").boundingBox())!.width, `«Título» del señalamiento a ${ancho} px`).toBeGreaterThanOrEqual(120);
+    for (const f of formularios) {
+      const campo = page.locator(f.campo);
+      expect((await campo.boundingBox())!.width, `«${f.nombre}» a ${ancho} px`).toBeGreaterThanOrEqual(f.minimo);
+      // Ningún campo del formulario se sale de su tarjeta.
+      const fuera = await campo.evaluate((el) => {
+        const form = el.closest("form")!.getBoundingClientRect();
+        return Array.from(el.closest("form")!.querySelectorAll("input:not([type=hidden]), select, textarea"))
+          .filter((c) => { const r = c.getBoundingClientRect(); return r.width > 0 && (r.right > form.right + 0.5 || r.left < form.left - 0.5); })
+          .map((c) => c.id || c.getAttribute("name"));
+      });
+      expect(fuera, `campos fuera del formulario de «${f.nombre}» a ${ancho} px`).toEqual([]);
+    }
     await sinDesborde(page);
-    await campo.scrollIntoViewIfNeeded();
+    await page.locator("#tarea-titulo").scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${DIR}/tarea-ficha-${ancho}.png` });
+    await page.locator("#evento-titulo").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${DIR}/evento-ficha-${ancho}.png` });
   }
   // Y la tarjeta «Señalamientos» de Hoy en el móvil, que partía «Señalamiento / s».
   await page.setViewportSize({ width: 375, height: 812 });
