@@ -89,7 +89,7 @@ foráneas compuestas `(id, despacho_id)` y el test en verde (`a92d03d`).
 
 ## Seguridad y privacidad
 
-RLS por despacho y por rol en todas las tablas (157 aserciones pgTAP); la app nunca usa la clave de servicio.
+RLS por despacho y por rol en todas las tablas (161 aserciones pgTAP); la app nunca usa la clave de servicio.
 La IA solo propone: su salida se valida con Zod, sus herramientas leen con la sesión del usuario y cada llamada
 queda en un registro que nadie edita. Antes de enviar texto al modelo, los nombres, DNI, correos y teléfonos se
 cambian por fichas como `[CLIENTE_1A2B]`. Límites diarios y por minuto de IA por usuario, también al leer
