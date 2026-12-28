@@ -209,7 +209,7 @@
   --esqueleto: #ece7e1;
 }
 .cristal {
-  --vidrio-panel: rgb(255 252 248 / 0.56);
+  --vidrio-panel: rgb(255 252 248 / 0.64);
   --vidrio-desenfoque: 30px;
   --vidrio-borde: rgb(255 255 255 / 0.72);
   --vidrio-sombra:
@@ -229,6 +229,10 @@
   --sidebar: transparent;
   --sidebar-accent: rgb(255 255 255 / 0.7);
   --esqueleto: rgb(70 48 30 / 0.08);
+  /* Rojo de urgencia más hondo: sobre vidrio el fondo puede ser beige (6,8:1 sobre blanco). */
+  --rojo: #b4161f;
+  --burdeos: var(--rojo);
+  --destructive: var(--rojo);
   /* Texto secundario un punto más oscuro: sobre vidrio el fondo puede ser madera, no blanco. */
   --segunda: #4f535a;
   --tercera: #565a61;
@@ -266,9 +270,9 @@
     radial-gradient(13% 30% at 6% 58%, rgb(58 70 44 / 0.7), rgb(58 70 44 / 0) 100%),
     radial-gradient(9% 18% at 13% 48%, rgb(84 96 58 / 0.5), rgb(84 96 58 / 0) 100%),
     /* estantería de madera a la izquierda */
-    linear-gradient(90deg, rgb(96 60 36 / 0.75) 0%, rgb(120 80 50 / 0.35) 16%, rgb(120 80 50 / 0) 34%),
+    linear-gradient(90deg, rgb(104 66 40 / 0.7) 0%, rgb(128 86 54 / 0.3) 16%, rgb(128 86 54 / 0) 34%),
     /* mesa y suelo de madera */
-    linear-gradient(0deg, rgb(110 70 40 / 0.9) 0%, rgb(160 112 70 / 0.65) 16%, rgb(190 150 108 / 0) 44%),
+    linear-gradient(0deg, rgb(128 84 50 / 0.7) 0%, rgb(170 122 80 / 0.45) 16%, rgb(190 150 108 / 0) 42%),
     /* pared */
     linear-gradient(160deg, #efe5d8 0%, #e2d1bc 40%, #c9a985 75%, #a77b55 100%);
   background-size: 160px 160px, auto, auto, auto, auto, auto, auto, auto, auto;
@@ -290,6 +294,10 @@
   -webkit-backdrop-filter: blur(var(--vidrio-desenfoque)) saturate(1.35);
   backdrop-filter: blur(var(--vidrio-desenfoque)) saturate(1.35);
 }
+/* El menú lateral, sobre la estantería oscura: un vidrio más blanco para que el texto secundario llegue a AA. */
+.cristal aside.vidrio {
+  --vidrio-panel: rgb(255 252 248 / 0.76);
+}
 /* Tarjetas sobre el panel: borde de luz y sombra amplia y suave. */
 .cristal .tarjeta {
   border: 1px solid var(--vidrio-borde);
@@ -306,15 +314,29 @@
   background: color-mix(in oklch, var(--granate) 22%, transparent);
 }
 
+/*
+ * Móvil: sin desenfoque. La estancia ya está hecha de degradados suaves, así que unas tarjetas blancas
+ * translúcidas sin backdrop-filter se ven casi igual y no cuestan nada al desplazar. El panel desaparece (las
+ * tarjetas van directamente sobre la estancia) y la estancia es más clara: sin madera, solo pared, ventana y lámpara.
+ */
 @media (max-width: 767px) {
   .cristal {
-    --vidrio-panel: rgb(255 252 248 / 0.84);
+    --vidrio-panel: transparent;
     --vidrio-desenfoque: 0px;
+    --bloque: rgb(255 255 255 / 0.74);
     --background: rgb(255 255 255 / 0.84);
   }
   .vidrio::before {
+    border: 0;
+    box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .cristal::before {
+    background:
+      radial-gradient(60% 30% at 80% 6%, rgb(255 251 242 / 0.95), rgb(255 246 230 / 0) 100%),
+      radial-gradient(50% 22% at 10% 30%, rgb(255 205 140 / 0.4), rgb(255 205 140 / 0) 100%),
+      linear-gradient(175deg, #f3ebe0 0%, #eadccb 55%, #dcc4a8 100%);
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -732,10 +754,17 @@ input[type="file"]::file-selector-button {
   cursor: pointer;
 }
 
-/* El carril desplegado tapa el árbol: en cristal, un vidrio casi opaco para que no se lean los dos a la vez. */
+/* El carril desplegado tapa el árbol: en cristal, un vidrio casi opaco para que no se lean los dos a la vez.
+   Recogido es transparente (el vidrio del menú ya está detrás); el blanco entra con el despliegue. */
 .cristal .carril-fondo {
   border-radius: 24px;
-  background: rgb(253 250 246 / 0.95);
-  -webkit-backdrop-filter: blur(var(--vidrio-desenfoque));
-  backdrop-filter: blur(var(--vidrio-desenfoque));
+  background: rgb(253 250 246 / 0);
+  transition:
+    clip-path 280ms var(--ease-smooth-out),
+    box-shadow 280ms var(--ease-smooth-out),
+    background-color 200ms var(--ease-smooth-out);
+}
+.cristal .carril:hover .carril-fondo,
+.cristal .carril:has(:focus-visible) .carril-fondo {
+  background: rgb(253 250 246 / 0.96);
 }

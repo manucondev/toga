@@ -39,7 +39,12 @@ async function contraste(page: Page): Promise<Medida[]> {
       if (!el || vistos.has(el) || !n.textContent?.trim()) continue;
       vistos.add(el);
       const cs = getComputedStyle(el);
-      if (cs.visibility !== "visible" || Number(cs.opacity) === 0 || el.closest(".sr-only,[aria-hidden=true] .sr-only")) continue;
+      // Los controles desactivados quedan fuera de WCAG 1.4.3; lo que lee un lector de pantalla y no se ve, también.
+      if (cs.visibility !== "visible" || el.closest(".sr-only,:disabled,[aria-disabled=true]")) continue;
+      // La opacidad de los antepasados también aclara el texto.
+      let opacidad = 1;
+      for (let a: Element | null = el; a; a = a.parentElement) opacidad *= Number(getComputedStyle(a).opacity);
+      if (opacidad === 0) continue;
       const r = document.createRange();
       r.selectNodeContents(n);
       // La caja del texto recortada por los antepasados que ocultan lo que desborda (un título truncado no se mide
@@ -60,7 +65,7 @@ async function contraste(page: Page): Promise<Medida[]> {
       salida.push({
         texto: n.textContent.trim().slice(0, 40),
         x: caja.left, y: caja.top, w: ancho, h: altura,
-        color: rgba(cs.color),
+        color: ((c) => [c[0], c[1], c[2], Math.round(c[3] * opacidad)])(rgba(cs.color)),
         grande: tam >= 24 || (tam >= 18.66 && peso >= 700),
       });
     }
@@ -137,7 +142,14 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: alto });
     for (const [nombre, url] of Object.entries(pantallas)) {
       await ir(page, url);
-      await page.screenshot({ path: `${DIR}/cristal-${nombre}-${ancho}.png`, fullPage: true });
+      // La estancia es fija y mide lo que la ventana: para la captura de la página entera, una ventana tan alta
+      // como la página (lo que vería un monitor así), y luego de vuelta a la normal para medir.
+      const alto0 = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: ancho, height: Math.max(alto, alto0) });
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: `${DIR}/cristal-${nombre}-${ancho}.png` });
+      await page.setViewportSize({ width: ancho, height: alto });
+      await page.waitForTimeout(100);
       // El contraste se mide en la primera pantalla y, desplazando, en el resto de la página.
       const medidas: Medida[] = [];
       const total = await page.evaluate(() => document.documentElement.scrollHeight);
