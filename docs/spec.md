@@ -321,6 +321,39 @@ un test solo para el cambio de lógica).** La capa está hecha cuando:
 - **CA-6.9** Las lecturas de los documentos del seed (workflow «Desplegar base de datos» con «leer») no cuentan
   para el límite diario de IA del usuario de demo; las llamadas de los usuarios reales siguen contando igual.
 
+**Rediseño (pedido por Manuel el 28-12-2026; dirección visual «Libro registro», elegida por él entre dos).**
+- **CA-6.10** Velocidad: las funciones van en `dub1` (Dublín, junto a Supabase en `eu-west-1`, `vercel.json`);
+  la sesión se verifica una sola vez por petición (`cache()` de React en el cliente de servidor, los claims y el
+  usuario actual); cada sección tiene su `loading.tsx` con esqueleto. No hay `loading.tsx` en la raíz de `(app)`
+  ni en las secciones que responden 404 por rol (Actividad de la IA, Importar): una respuesta en streaming
+  empieza con 200 y ya no podría ser 404 (CA-4.10). Medido en CI con el build local (mediana de 5, TTFB): Hoy
+  81 → 45 ms, ficha 76 → 65 ms, agenda 64 → 46 ms. La ganancia del cambio de región solo se ve en producción.
+- **CA-6.11** Un menú lateral sustituye al superior: Trabajo (Hoy, Expedientes, Clientes, Agenda, Mis tareas),
+  IA (Asistente) y, abajo, Despacho (Importar para socio y abogado; Conecta tu IA; Actividad de la IA solo para
+  socio). Se pliega a iconos con su nombre al pasar por encima y recuerda el estado en una cookie; en el móvil
+  es un cajón. Arriba, la búsqueda con `Ctrl K`; abajo, el usuario, su rol y «Salir».
+- **CA-6.12** «Hoy» sustituye al panel: una sola lista por días, como un libro registro, que mezcla plazos,
+  señalamientos, citas y mis tareas de los próximos 14 días (y lo vencido), con el recuento arriba («1 plazo
+  vencido, 3 plazos esta semana, 2 señalamientos y 4 tareas tuyas.»). Cada asiento abre su expediente. Debajo,
+  los documentos leídos por la IA pendientes de revisar y los últimos expedientes.
+- **CA-6.13** La ficha del expediente abre con una cabecera de datos clave (cliente, órgano, autos) y el próximo
+  plazo coloreado por urgencia, y tiene 4 pestañas: Resumen (últimas actuaciones y plazos pendientes lado a
+  lado, memoria, datos y partes), Documentos, Plazos y tareas, y Bitácora. Los escritos son un botón «Generar
+  escrito ▾»; la memoria se actualiza con el asistente, que propone y no guarda sin confirmar.
+- **CA-6.14** La ficha del cliente muestra arriba sus expedientes abiertos, el próximo plazo y la última
+  actividad; debajo, la lista de expedientes, los datos y los documentos.
+- **CA-6.15** Lo que un rol no puede hacer no aparece (no se muestra deshabilitado): la becaria no ve Importar,
+  Actividad de la IA, Editar, Generar escrito, Añadir parte, subir documentos ni «Actualizar con el asistente».
+- **CA-6.16** En «Hoy» hay un aviso «Recorrido de 2 minutos» con cuatro pasos; se cierra y no vuelve en ese
+  navegador.
+- **CA-6.17** Quien puede subir documentos puede soltarlos en cualquier parte de la ficha del expediente; se
+  validan igual que con el formulario y la IA los lee al subirlos.
+- **CA-6.18** Transiciones (CA-6.4 y CA-6.5, con las recetas de transitions.dev): entrada de página, panel de
+  cada pestaña, avisos, propuestas de la IA (los botones se van al decidir y la propuesta resuelta se apaga),
+  esqueletos que aparecen tras 120 ms; todas de 250 ms o menos, solo con transform y opacidad. El ancho del menú
+  lateral cambia sin animar. Un e2e graba el recorrido en vídeo y otro comprueba que con reducir movimiento la
+  duración es 0.
+
 ---
 
 ## 7. IA

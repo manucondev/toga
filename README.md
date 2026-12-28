@@ -21,9 +21,18 @@ Tres usuarios de prueba del despacho ficticio «Despacho Ruiz & Asociados» (Sev
 Todos los datos son inventados (unos 12 clientes, 20 expedientes y 40 documentos). Los datos de la demo son
 compartidos entre evaluadores y no se restauran: si algo ha cambiado, puede que lo haya tocado otra persona.
 
-**Recorrido rápido (el caso del encargo):** entra como Javier, pulsa `Ctrl K`, escribe el apellido de un cliente
-(por ejemplo «Jiménez») y abre su expediente: los datos, las partes, los documentos ya leídos por la IA, la
-bitácora y los plazos están en pestañas de la misma ficha.
+**Recorrido de 2 minutos** (también está en «Hoy», al entrar):
+
+1. Entra como Javier, pulsa `Ctrl K`, escribe «Jiménez» y abre su expediente de despido: cabecera con el órgano,
+   los autos y el próximo plazo, y cuatro pestañas (Resumen, Documentos, Plazos y tareas, Bitácora).
+2. En **Documentos**, abre uno: la IA ya lo ha leído y propone datos que aceptas, corriges o descartas. Para subir
+   otro, suéltalo en cualquier parte de la ficha.
+3. En **Plazos y tareas**, calcula un plazo y despliega «Cómo se ha calculado».
+4. Pregunta al **asistente** qué vence esta semana: lo que proponga solo se guarda si lo confirmas.
+
+| «Hoy» | Ficha del expediente | En el móvil |
+|---|---|---|
+| ![«Hoy»: plazos, señalamientos y tareas por días](docs/capturas/hoy.png) | ![Ficha del expediente con su cabecera y pestañas](docs/capturas/ficha.png) | ![Ficha del expediente a 375 px](docs/capturas/movil.png) |
 
 ## Qué hace cada capa
 
@@ -34,10 +43,10 @@ Se construyó por capas desplegables; cada una se cerró con tests, CI en verde 
 | 0 · Base | Supabase con RLS por despacho, tres roles, registro de cambios por triggers, borrado lógico, seed, CI y despliegue en Vercel desde el primer día |
 | 1 · Gestión | Clientes, expedientes con número automático, documentos (PDF, DOCX, JPG, PNG, HEIC hasta 20 MB), búsqueda global también en el contenido, conflicto de intereses (avisa sin bloquear), bitácora |
 | 2 · Lectura con IA | Al subir un documento, la IA propone tipo, resumen, fechas, partes, importes, órgano y autos. Nada llega a las fichas hasta que el abogado acepta, corrige o descarta cada dato |
-| 3 · Plazos y agenda | Calculador de plazos procesales con festivos y agosto inhábil, explicación visible del cómputo, agenda, tareas, panel de inicio y exportación `.ics`. La IA propone el plazo que detecta en una notificación |
+| 3 · Plazos y agenda | Calculador de plazos procesales con festivos y agosto inhábil, explicación visible del cómputo, agenda, tareas, «Hoy» y exportación `.ics`. La IA propone el plazo que detecta en una notificación |
 | 4 · Asistente | Chat sobre el despacho con herramientas de lectura y de propuesta (anotación, plazo, tarea, borrador, memoria). Nunca borra ni envía: todo lo que cambia datos es una propuesta que se confirma |
 | 5 · Importar y MCP | Importación de la exportación de otro programa (CSV/Excel) con mapeo propuesto por la IA, normalización en Python e informe de duplicados antes de importar. Servidor MCP para usar Toga desde Claude con un token personal |
-| 6 · Acabado | Transiciones cortas al navegar, al aparecer las propuestas de la IA y en los estados de espera (skill [transitions.dev](https://github.com/Jakubantalik/transitions.dev), CSS puro, respeta «reducir movimiento»), menú usable a 375 px, corrección de la fuente y tres escritos en Word (hoja de encargo, personación y suspensión de vista) rellenos con los datos del expediente, en la pestaña «Escritos» |
+| 6 · Acabado | Transiciones cortas al navegar, al aparecer las propuestas de la IA y en los estados de espera (skill [transitions.dev](https://github.com/Jakubantalik/transitions.dev), CSS puro, respeta «reducir movimiento»), corrección de la fuente y tres escritos en Word (hoja de encargo, personación y suspensión de vista) rellenos con los datos del expediente. Rediseño «Libro registro»: menú lateral plegable, «Hoy» como lista única por urgencia, ficha del expediente con cabecera y cuatro pestañas, ficha del cliente con lo urgente arriba, soltar documentos en la ficha, funciones en Dublín junto a la base de datos y la sesión verificada una vez por petición |
 
 ## Arquitectura
 
