@@ -44,7 +44,7 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
 
       <main>
         <section className="portada-luz relative isolate flex min-h-[min(100dvh,900px)] flex-col overflow-hidden">
-          <div className="mx-auto grid w-full max-w-[1360px] items-center gap-10 px-5 pt-[104px] md:px-8 lg:pt-32 xl:grid-cols-[1fr_minmax(0,760px)_1fr]">
+          <div className="mx-auto grid w-full max-w-[1360px] items-center gap-10 px-5 pt-[104px] md:px-8 lg:pt-32 xl:grid-cols-[minmax(13rem,1fr)_minmax(0,720px)_minmax(13rem,1fr)]">
             <Hechos
               lado="izquierda"
               hechos={[
@@ -53,7 +53,7 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
               ]}
             />
             <div className="flex flex-col items-center gap-5 text-center">
-              <h1 className="t-aparece max-w-[20ch] text-[46px] leading-[1.02] font-medium tracking-[-0.05em] text-balance sm:text-[60px] xl:text-[72px]">
+              <h1 className="t-aparece max-w-[20ch] text-[46px] leading-[1.02] font-medium tracking-[-0.05em] text-balance sm:text-[60px] xl:text-[64px] 2xl:text-[72px]">
                 El CRM para despachos de abogados
               </h1>
               <p

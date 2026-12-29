@@ -15,7 +15,7 @@ export function Acceso({ variante, abierto = false }: { variante: "barra" | "pri
         {variante === "barra" ? (
           <button
             type="button"
-            className="h-10 rounded-full bg-tinta px-5 text-[14px] font-semibold text-background transition-transform active:scale-[0.97]"
+            className="h-10 rounded-full boton-tinta px-5 text-[14px] font-semibold transition-transform active:scale-[0.97]"
           >
             Entrar
           </button>
@@ -25,7 +25,7 @@ export function Acceso({ variante, abierto = false }: { variante: "barra" | "pri
             className="vidrio-fino group inline-flex h-[52px] items-center gap-3.5 rounded-full pr-[7px] pl-6 text-[15.5px] font-semibold transition-transform active:scale-[0.97]"
           >
             Entrar en tu despacho
-            <span className="grid size-[38px] place-items-center rounded-full bg-tinta text-background transition-transform group-hover:translate-x-0.5">
+            <span className="grid size-[38px] place-items-center rounded-full boton-tinta transition-transform group-hover:translate-x-0.5">
               <ArrowRight className="size-4" aria-hidden />
             </span>
           </button>

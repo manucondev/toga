@@ -1075,3 +1075,9 @@ input[type="file"]::file-selector-button {
     backdrop-filter: none;
   }
 }
+/* El botón lleno de la portada y el círculo de la flecha: el color del texto, sólido, en los dos modos (en oscuro,
+   .bg-tinta se vuelve cristal blanco al 12 %). */
+.boton-tinta {
+  background: var(--tinta);
+  color: var(--fondo-liso);
+}
