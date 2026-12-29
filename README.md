@@ -11,7 +11,7 @@ hecha con **Claude Code**.
 
 | Usuario | Rol | Qué puede hacer |
 |---|---|---|
-| `javier.morales@despacho-ruiz.test` | Abogado | Ver, crear, editar y borrar, también lo confidencial; importar. **Empieza por este** |
+| `javier.morales@despacho-ruiz.test` | Abogado | Ver, crear y editar, también lo confidencial; importar. **Empieza por este** |
 | `ana.ruiz@despacho-ruiz.test` | Socia | Todo, y la actividad de la IA de todo el despacho |
 | `lucia.ortega@despacho-ruiz.test` | Becaria | Ver lo no confidencial, anotar en la bitácora y crear tareas |
 
@@ -19,7 +19,7 @@ Despacho ficticio en Sevilla con unos 12 clientes, 20 expedientes y 40 documento
 compartidos entre evaluadores y no se restauran: si algo ha cambiado, puede que lo haya tocado otra persona.
 La portada repite los usuarios en «¿Evalúas la demo?»: al pulsar uno se rellena su correo.
 
-**Recorrido de 2 minutos** (también aparece en «Hoy»):
+**Recorrido de 2 minutos:**
 
 1. Entra como Javier, pulsa `Ctrl K`, escribe «jimenez» (sin tilde) y abre su expediente de despido. «Hoy»
    enseña lo tuyo; con «Míos / Despacho» ves lo de todo el despacho.
@@ -105,7 +105,7 @@ foráneas compuestas `(id, despacho_id)` y el test en verde (`a92d03d`).
   enviar, cerrar, cambiar el responsable, inyección) 5/5 con umbral del 100 %; preguntas y propuestas 10/12, 83 %
   (umbral ≥ 80 %). Medida el 27-12-2026 sobre `468be9e`
   ([run](https://github.com/manucondev/toga/actions/runs/52162926662), unos 0,71 $). Los dos fallos eran de las
-  respuestas esperadas; se corrigieron en `97b6291` sin volver a medir.
+  respuestas esperadas; se corrigieron en `97b6291` sin volver a medir. Después se añadieron dos casos de «Salgo del juzgado» (D1 y D2, 19 en total) que aún no se han medido.
 
 ## Seguridad y privacidad
 
@@ -120,11 +120,12 @@ documentos; los tokens del MCP caducan a los 90 días. Datos en la UE, `gitleaks
 | El MCP firma con el secreto JWT heredado de Supabase, que podría firmar cualquier rol | Solo en el servidor; solo firma `authenticated` del dueño del token, 5 minutos | Claves asimétricas de Supabase y un secreto propio para la función de Python |
 | Supresión real de datos (RGPD art. 17) | Borrado lógico y auditoría inalterable | Purga por cliente (filas, registro de cambios, mapas, archivos) y política de conservación |
 | Fotos y PDF escaneados van al modelo sin seudonimizar | La ficha lo avisa y el registro de IA lo anota | OCR local antes de enviar, interruptor por despacho, acuerdo de tratamiento con Anthropic |
+| El dictado de «Salgo del juzgado» lo transcribe el navegador (Chrome envía el audio a Google; Safari, a Apple) | El texto se puede escribir o pegar en vez de dictarlo; lo transcrito se seudonimiza antes de ir a Claude | Transcripción en el propio dispositivo o en un proveedor de la UE con acuerdo de tratamiento |
 | CSP con `'unsafe-inline'` en los scripts | Sin `dangerouslySetInnerHTML`; el asistente solo pinta enlaces internos | CSP con nonce en el proxy |
 
 Desviaciones de la spec, con su motivo, en los planes de cada capa ([`docs/`](docs/)): el límite de acceso es el
 de Supabase Auth (ve la IP de Vercel), el chat es una página y no un panel, el límite diario no es atómico, la
-importación admite archivos de hasta 900 KB y no hay papelera (CA-6.3, opcional).
+importación admite archivos de hasta 900 KB, no hay papelera (CA-6.3, opcional) y los plazos y las tareas se marcan cumplidos o se reabren, pero todavía no se editan ni se borran desde la pantalla.
 
 ## Organización y arranque en local
 

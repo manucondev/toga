@@ -347,19 +347,19 @@ Apple como base, con la marca de Derecho Virtual, naranja de acento y el rojo so
   jurisdicción); en todas, los expedientes tocados hace poco. «Plegar el menú» oculta el árbol y recuerda el
   estado en una cookie; en el móvil, un cajón con el menú completo. La caja de búsqueda se ve en Hoy, Expedientes y
   Clientes; `Ctrl K` la abre en cualquier pantalla. Al pie del árbol, el usuario, su rol y «Salir».
-- **CA-6.12** «Hoy» sustituye al panel. Arriba, el título corto con la fecha y cuatro tarjetas: en negro el plazo
+- **CA-6.12** «Hoy» sustituye al panel. Arriba, el título corto con la fecha y cuatro tarjetas: en naranja el plazo
   que no se puede dejar pasar (el vencido más antiguo, o el de hoy, o el próximo) y en gris cuántos plazos y
   señalamientos hay esta semana y cuántas tareas mías, con el primero de cada uno. Debajo, una sola lista por
   días que mezcla plazos, señalamientos, citas y mis tareas de los próximos 14 días (y lo vencido, en rojo), con
   las iniciales del responsable del expediente; cada asiento abre su expediente. A la derecha, los documentos
   leídos por la IA pendientes de revisar.
 - **CA-6.13** La ficha del expediente abre con su número y estado, el título y «cliente contra parte contraria»;
-  un bloque con los datos clave (cliente, responsable, órgano, autos, jurisdicción, apertura) y, en negro, la
+  un bloque con los datos clave (cliente, responsable, órgano, autos, jurisdicción, apertura) y, en naranja, la
   cuenta atrás del próximo plazo (ámbar a menos de una semana, rojo si vence hoy o venció). Tiene 4 pestañas:
   Resumen (últimas actuaciones y plazos pendientes lado a lado, memoria y partes), Documentos, Plazos y tareas, y
   Bitácora. Los escritos son un botón «Generar
   escrito ▾»; la memoria se actualiza con el asistente, que propone y no guarda sin confirmar.
-- **CA-6.14** La ficha del cliente muestra arriba sus expedientes abiertos, el próximo plazo (en negro) y la
+- **CA-6.14** La ficha del cliente muestra arriba sus expedientes abiertos, el próximo plazo (en naranja) y la
   última actividad; debajo, la lista de expedientes, los datos y los documentos.
 - **CA-6.15** Lo que un rol no puede hacer no aparece (no se muestra deshabilitado): la becaria no ve Importar,
   Actividad de la IA, Editar, Generar escrito, Añadir parte, subir documentos ni «Actualizar con el asistente».
