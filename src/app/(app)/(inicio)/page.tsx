@@ -95,8 +95,8 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
       </div>
 
-      {/* En el móvil las dos rejillas se deshacen (`contents`) y el orden lo da `order`: lo que vence, las cifras, la
-          lista y, al final, el calendario de la semana. */}
+      {/* En el móvil las dos rejillas se deshacen (`contents`) y el orden lo da `order`: lo que vence, justo
+          debajo la semana con las próximas citas (lo pidió Manuel, 29-12-2026), las cifras y la lista. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {/* La tarjeta naranja: lo primero que vence, cuándo, y quién lo lleva. Las cifras de la semana van debajo. */}
         <div className="acento t-entra relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 max-lg:order-1 sm:p-6" style={{ "--i": 0 } as React.CSSProperties}>
@@ -135,7 +135,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
 
         {/* La semana: hoy en naranja, un punto en los días con algo, y las próximas citas y señalamientos. */}
-        <div className="tarjeta t-entra flex min-w-0 flex-col rounded-[26px] bg-bloque p-5 max-lg:order-4" style={{ "--i": 1 } as React.CSSProperties}>
+        <div className="tarjeta t-entra flex min-w-0 flex-col rounded-[26px] bg-bloque p-5 max-lg:order-2" style={{ "--i": 1 } as React.CSSProperties}>
           <div className="flex items-start gap-3">
             <span className="cifra-grande text-[44px] text-acento-hondo">{hoy.slice(8)}</span>
             <span className="min-w-0 pt-1 leading-tight">
@@ -182,7 +182,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
 
       {/* La frase completa, para lectores de pantalla; a la vista, las cuatro cifras en un solo panel, separadas por
           una línea (una tarjeta por número eran demasiados marcos). */}
-      <div data-testid="recuento-hoy" style={{ "--i": 2 } as React.CSSProperties} className="tarjeta t-entra grid grid-cols-2 overflow-hidden rounded-[22px] bg-bloque max-lg:order-2 lg:grid-cols-4">
+      <div data-testid="recuento-hoy" style={{ "--i": 2 } as React.CSSProperties} className="tarjeta t-entra grid grid-cols-2 overflow-hidden rounded-[22px] bg-bloque max-lg:order-3 lg:grid-cols-4">
         <p className="sr-only">{fraseAlcance(r, alcance)}</p>
         <Clave i={0} href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} marca={vencidos ? `${vencidos} vencido${vencidos === 1 ? "" : "s"}` : null} />
         <Clave i={1} href={`/agenda?ver=${alcance}`} etiqueta={etq.senalamientos} n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} marca={null} />
@@ -198,7 +198,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <div className="tarjeta t-entra min-w-0 rounded-[26px] bg-bloque px-4 pt-4 pb-2 max-lg:order-3 sm:px-5" style={{ "--i": 4 } as React.CSSProperties}>
+        <div className="tarjeta t-entra min-w-0 rounded-[26px] bg-bloque px-4 pt-4 pb-2 max-lg:order-4 sm:px-5" style={{ "--i": 4 } as React.CSSProperties}>
           <div className="mb-1 flex items-baseline">
             <h2 className="text-[16px] font-semibold">Próximas dos semanas</h2>
             <Link href={`/agenda?ver=${alcance}`} className="ml-auto text-[13px] font-medium text-acento-hondo hover:underline">Ver la agenda</Link>

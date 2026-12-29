@@ -4,7 +4,7 @@ import { hoyMadrid } from "@/lib/agenda/fechas";
 import { fechaHoy } from "@/lib/hoy/agrupar";
 
 /** «Hoy» mientras llegan los datos: el título, la tarjeta naranja y la semana, las cuatro cifras y la lista. En el
-    móvil, en el mismo orden que la página: la tarjeta naranja, las cifras, la lista y, al final, la semana. */
+    móvil, en el mismo orden que la página: la tarjeta naranja, la semana, las cifras y la lista. */
 export default function CargandoHoy() {
   return (
     <Cargando className="gap-5">
@@ -18,13 +18,13 @@ export default function CargandoHoy() {
           <span className="t-esqueleto mt-3 h-3.5 w-1/2 rounded-md bg-white/15" />
           <span className="t-esqueleto mt-auto h-9 w-40 rounded-full bg-white/20" />
         </div>
-        <div className="tarjeta flex flex-col rounded-[26px] bg-bloque p-5 max-lg:order-4">
+        <div className="tarjeta flex flex-col rounded-[26px] bg-bloque p-5 max-lg:order-2">
           <Esqueleto className="h-10 w-40" />
           <Esqueleto className="mt-4 h-[58px] w-full rounded-2xl" />
           {[0, 1, 2].map((i) => <Esqueleto key={i} className="mt-2 h-12 w-full rounded-2xl" />)}
         </div>
       </div>
-      <div className="tarjeta grid grid-cols-2 overflow-hidden rounded-[22px] bg-bloque max-lg:order-2 lg:grid-cols-4">
+      <div className="tarjeta grid grid-cols-2 overflow-hidden rounded-[22px] bg-bloque max-lg:order-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className={cn("flex h-[112px] flex-col border-separador p-4", i > 0 && "lg:border-l", i % 2 === 1 && "max-lg:border-l", i >= 2 && "max-lg:border-t")}>
             <span className="t-esqueleto h-8 w-10 rounded-md bg-[var(--esqueleto)]" />
@@ -33,7 +33,7 @@ export default function CargandoHoy() {
         ))}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <div className="tarjeta rounded-[26px] bg-bloque px-5 pt-4 pb-2 max-lg:order-3">
+        <div className="tarjeta rounded-[26px] bg-bloque px-5 pt-4 pb-2 max-lg:order-4">
           <h2 className="mb-1 text-[16px] font-semibold">Próximas dos semanas</h2>
           {[2, 1, 2].map((filas, i) => (
             <div key={i} className="grid grid-cols-[minmax(0,1fr)] gap-x-3.5 border-t py-3 first:border-t-0 sm:grid-cols-[78px_minmax(0,1fr)]">
