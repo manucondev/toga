@@ -14,14 +14,20 @@ export default function CargandoExpediente() {
           <Esqueleto className="h-9 w-44 rounded-full" />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {/* Como la página sin señalamiento próximo: la cuenta atrás a dos columnas y dos cifras. */}
-        {[0, 1, 2].map((i) => (
-          <div key={i} className={i === 0 ? "acento col-span-2 flex h-[112px] flex-col rounded-[22px] p-4" : "tarjeta flex h-[112px] flex-col rounded-[22px] bg-bloque p-4"}>
-            <span className={i === 0 ? "t-esqueleto h-9 w-24 rounded-md bg-white/20" : "t-esqueleto h-9 w-12 rounded-md bg-[var(--esqueleto)]"} />
-            <span className={i === 0 ? "t-esqueleto mt-3 h-3 w-3/4 rounded-md bg-white/15" : "t-esqueleto mt-3 h-3 w-24 rounded-md bg-[var(--esqueleto)]"} />
-          </div>
-        ))}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-4">
+        {/* Como la página sin señalamiento próximo: la cuenta atrás a dos columnas y un panel con dos cifras. */}
+        <div className="acento flex h-[112px] flex-col rounded-[22px] p-4 lg:col-span-2">
+          <span className="t-esqueleto h-9 w-24 rounded-md bg-white/20" />
+          <span className="t-esqueleto mt-3 h-3 w-3/4 rounded-md bg-white/15" />
+        </div>
+        <div className="tarjeta grid grid-cols-2 overflow-hidden rounded-[22px] bg-bloque lg:col-span-2">
+          {[0, 1].map((i) => (
+            <div key={i} className={i === 1 ? "flex h-[112px] flex-col border-l border-separador p-4" : "flex h-[112px] flex-col p-4"}>
+              <span className="t-esqueleto h-9 w-12 rounded-md bg-[var(--esqueleto)]" />
+              <span className="t-esqueleto mt-3 h-3 w-24 rounded-md bg-[var(--esqueleto)]" />
+            </div>
+          ))}
+        </div>
       </div>
       <div className="tarjeta grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[22px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
         {["Cliente", "Responsable", "Órgano judicial", "Nº de autos", "Jurisdicción", "Abierto el"].map((d, i) => (
@@ -31,7 +37,7 @@ export default function CargandoExpediente() {
           </div>
         ))}
       </div>
-      <div className="flex w-fit gap-0.5 rounded-full border border-white/10 bg-white/[0.06] p-1 text-sm font-medium text-foreground/75">
+      <div className="flex w-fit gap-0.5 rounded-full border border-velo/10 bg-velo/[0.06] p-1 text-sm font-medium text-foreground/75">
         {["Resumen", "Documentos", "Plazos y tareas", "Bitácora"].map((p, i) => (
           <span key={p} className={i === 0 ? "rounded-full bg-tinta px-3.5 py-1.5 text-white" : "px-3.5 py-1.5"}>{p}</span>
         ))}

@@ -111,10 +111,10 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           </div>
         </div>
 
-        <div className={cn("grid grid-cols-2 gap-3", senalamiento ? "lg:grid-cols-5" : "lg:grid-cols-4")}>
+        <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-3", senalamiento ? "lg:grid-cols-5" : "lg:grid-cols-4")}>
           {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. Ocupa
               dos columnas, con sitio para la descripción entera; con señalamiento próximo, la rejilla es de cinco. */}
-          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative col-span-2 flex min-w-0 flex-col rounded-[22px] p-4", proximo ? "acento" : "tarjeta bg-bloque")}>
+          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative flex min-w-0 flex-col rounded-[22px] p-4 lg:col-span-2", proximo ? "acento" : "tarjeta bg-bloque")}>
             {proximo && dias !== null && dias < 7 && (
               <span className="absolute top-4 right-4 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#9a3c06]">{dias <= 0 ? textoDias(dias) : "Esta semana"}</span>
             )}
@@ -134,17 +134,20 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
               </>
             )}
           </div>
-          <Cifra orden={1} n={pendientes.length + tareasPendientes} etiqueta="Pendientes" pie={`${pendientes.length} ${pendientes.length === 1 ? "plazo" : "plazos"} · ${tareasPendientes} ${tareasPendientes === 1 ? "tarea" : "tareas"}`} />
-          <Cifra orden={2} n={documentos.length} etiqueta="Documentos" pie={ultimoDocumento ? `El último, ${fechaCorta(ultimoDocumento)}` : "Ninguno todavía"} />
+          {/* Las demás cifras, en un solo panel separadas por una línea: una tarjeta por número eran demasiados marcos. */}
+          <div style={{ "--i": 1 } as React.CSSProperties} className={cn("tarjeta t-entra grid grid-cols-2 overflow-hidden rounded-[22px] bg-bloque", senalamiento ? "lg:col-span-3 lg:grid-cols-3" : "lg:col-span-2")}>
+          <Cifra i={0} n={pendientes.length + tareasPendientes} etiqueta="Pendientes" pie={`${pendientes.length} ${pendientes.length === 1 ? "plazo" : "plazos"} · ${tareasPendientes} ${tareasPendientes === 1 ? "tarea" : "tareas"}`} />
+          <Cifra i={1} n={documentos.length} etiqueta="Documentos" pie={ultimoDocumento ? `El último, ${fechaCorta(ultimoDocumento)}` : "Ninguno todavía"} />
           {senalamiento && (
             <Cifra
-              orden={3}
+              i={2}
               n={<span className="cifras">{fechaBreve(diaMadrid(senalamiento.inicio)).replace(/^\S+ /, "")}</span>}
               etiqueta="Próximo señalamiento"
               pie={`${horaMadrid(senalamiento.inicio)} · ${senalamiento.titulo}`}
               ancha
             />
           )}
+          </div>
         </div>
 
         <dl style={{ "--i": 4 } as React.CSSProperties} className="tarjeta t-entra grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[22px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
@@ -184,7 +187,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           </div>
 
           <Bloque
-            tarjeta
+            linea
             titulo="Memoria"
             accion={
               editor && <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-[13px] font-medium text-acento-hondo hover:underline">
@@ -200,7 +203,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           </Bloque>
 
           <Bloque
-            tarjeta
+            linea
             titulo={`Conversaciones sobre este expediente${conversaciones.count ? ` (${conversaciones.count})` : ""}`}
             accion={
               (conversaciones.count ?? 0) > 0 && (
@@ -322,9 +325,10 @@ function Cuenta({ n }: { n: number }) {
   return n > 0 ? <span className="cifras ml-1 text-xs font-normal text-tercera">{n}</span> : null;
 }
 
-function Bloque({ titulo, accion, tarjeta = false, children }: { titulo: string; accion?: React.ReactNode; tarjeta?: boolean; children: React.ReactNode }) {
+/** `tarjeta`: en un panel; `linea`: sin marco, separado por una línea arriba (Memoria y Conversaciones). */
+function Bloque({ titulo, accion, tarjeta = false, linea = false, children }: { titulo: string; accion?: React.ReactNode; tarjeta?: boolean; linea?: boolean; children: React.ReactNode }) {
   return (
-    <section aria-label={titulo} className={cn("flex min-w-0 flex-col gap-3", tarjeta && "tarjeta rounded-[22px] bg-bloque px-5 pt-4 pb-3")}>
+    <section aria-label={titulo} className={cn("flex min-w-0 flex-col gap-3", tarjeta && "tarjeta rounded-[22px] bg-bloque px-5 pt-4 pb-3", linea && "border-t border-separador pt-5")}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[16px] font-semibold">{titulo}</h2>
         {accion}
@@ -340,10 +344,10 @@ function fechaBreve(dia: string): string {
   return BREVE.format(new Date(`${dia}T12:00:00Z`)).replace(/\./g, "").replace(",", "");
 }
 
-/** `ancha`: la tercera cifra, que en el móvil ocupa la fila entera para no quedarse sola en media fila. */
-function Cifra({ n, etiqueta, pie, orden, ancha = false }: { n: React.ReactNode; etiqueta: string; pie: string; orden: number; ancha?: boolean }) {
+/** Una celda del panel de cifras. `ancha`: la tercera cifra, que en el móvil ocupa la fila entera para no quedarse sola en media fila. */
+function Cifra({ n, etiqueta, pie, i, ancha = false }: { n: React.ReactNode; etiqueta: string; pie: string; i: number; ancha?: boolean }) {
   return (
-    <div style={{ "--i": orden } as React.CSSProperties} className={cn("tarjeta t-entra flex min-w-0 flex-col rounded-[22px] bg-bloque p-4", ancha && "max-lg:col-span-2")}>
+    <div className={cn("flex min-w-0 flex-col border-separador p-4", i > 0 && "lg:border-l", i % 2 === 1 && "max-lg:border-l", i >= 2 && "max-lg:border-t", ancha && "max-lg:col-span-2")}>
       <span className="cifra-grande text-[38px]">{n}</span>
       <span className="mt-1.5 text-[13px] leading-snug font-semibold">{etiqueta}</span>
       <span className="mt-0.5 truncate text-[12px] text-muted-foreground" title={pie}>{pie}</span>

@@ -120,7 +120,7 @@ async function contraste(page: Page): Promise<Medida[]> {
 }
 
 test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
-  test.setTimeout(900_000);
+  test.setTimeout(1_800_000);
   mkdirSync(DIR, { recursive: true });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await entrarComo(page, "socia");
@@ -172,9 +172,15 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
   };
 
   const informe: Record<string, { minimo: number; mediana: number; textos: number; bajoAA: Medida[] }> = {};
+  // Los dos modos: el oscuro (por defecto) y el claro, que se elige con la cookie del botón del menú.
+  const base = new URL(page.url()).origin;
+  for (const tema of ["oscuro", "claro"] as const) {
+  await page.context().addCookies([{ name: "toga-tema", value: tema, url: base }]);
+  const prefijo = tema === "claro" ? "claro-" : "";
   for (const [ancho, alto] of [[1440, 900], [375, 812]]) {
     await page.setViewportSize({ width: ancho, height: alto });
-    for (const [nombre, url] of Object.entries(pantallas)) {
+    for (const [nombre0, url] of Object.entries(pantallas)) {
+      const nombre = prefijo + nombre0;
       await ir(page, url);
       // La estancia es fija y mide lo que la ventana: para la captura de la página entera, una ventana tan alta
       // como la página (lo que vería un monitor así), y luego de vuelta a la normal para medir.
@@ -202,6 +208,8 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
       };
     }
   }
+  }
+  await page.context().addCookies([{ name: "toga-tema", value: "oscuro", url: base }]);
   writeFileSync(`${DIR}/cristal-contraste.json`, JSON.stringify(informe, null, 2));
 
   // Las capturas de la portada y del README (entrega-*), a 1280 y 375 como las que sustituyen, con el plazo de arriba
@@ -218,5 +226,11 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await ir(page, "/login");
   await page.screenshot({ path: `${DIR}/entrega-portada-1280.png` });
+  await page.context().addCookies([{ name: "toga-tema", value: "claro", url: base }]);
+  await ir(page, "/login");
+  const altoPortada = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: 1280, height: altoPortada });
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: `${DIR}/claro-portada-1280.png` });
   console.log("Contraste medido:", JSON.stringify(Object.fromEntries(Object.entries(informe).map(([k, v]) => [k, { minimo: v.minimo, bajoAA: v.bajoAA.map((m) => `${m.texto} ${m.ratio}`) }]))));
 });

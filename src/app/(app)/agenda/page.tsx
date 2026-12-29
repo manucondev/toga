@@ -69,7 +69,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
       {vista === "semana" ? (
         <div className="flex flex-col gap-2">
           {dias.map((d) => (
-            <Card key={d} className={d === hoy ? "bg-background ring-[1.5px] ring-white/40" : undefined}>
+            <Card key={d} className={d === hoy ? "bg-background ring-[1.5px] ring-velo/40" : undefined}>
               <CardContent className="flex flex-col gap-1 py-3 text-sm">
                 <p className="font-medium">
                   {diaLargo(d)}
@@ -84,7 +84,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
         <div className="grid grid-cols-7 gap-px overflow-hidden rounded-2xl bg-border text-xs ring-1 ring-border">
           {DIAS_SEMANA.map((d) => <div key={d} className="bg-bloque p-1.5 text-center font-medium text-muted-foreground">{d}</div>)}
           {dias.map((d) => (
-            <div key={d} className={`min-h-24 bg-background p-1 ${d.slice(0, 7) !== ref.slice(0, 7) ? "opacity-50" : ""} ${d === hoy ? "ring-[1.5px] ring-white/40 ring-inset" : ""}`}>
+            <div key={d} className={`min-h-24 bg-background p-1 ${d.slice(0, 7) !== ref.slice(0, 7) ? "opacity-50" : ""} ${d === hoy ? "ring-[1.5px] ring-velo/40 ring-inset" : ""}`}>
               <p className={festivo.has(d) ? "text-destructive" : "text-muted-foreground"} title={festivo.get(d)}>{Number(d.slice(8))}</p>
               <ListaDia entradas={porDia.get(d) ?? []} compacta />
             </div>

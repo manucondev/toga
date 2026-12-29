@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { Avisos } from "@/components/avisos";
+import { CambiarTema } from "@/components/cambiar-tema";
 import { MarcaAtras } from "@/components/marca-atras";
 import { BarraLateral, CajonMovil } from "@/components/navegacion/barra-lateral";
 import { Cabecera } from "@/components/navegacion/cabecera";
@@ -18,6 +19,8 @@ function iniciales(nombre: string) {
 export default async function LayoutApp({ children }: LayoutProps<"/">) {
   const [usuario, almacen, recientes] = await Promise.all([obtenerUsuarioActual(), cookies(), ultimosExpedientes()]);
   const plegada = almacen.get("toga-lateral")?.value === "plegada";
+  // Modo oscuro salvo que el usuario haya elegido el claro (botón al pie del menú).
+  const oscuro = almacen.get("toga-tema")?.value !== "claro";
 
   // Usuario, rol y salida, al pie del menú. Con el menú plegado quedan solo las iniciales y el botón de salir.
   const pie = (
@@ -29,8 +32,9 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
         <span className="block truncate text-[13px] font-semibold">{usuario.nombre}</span>
         <span className="block text-xs text-muted-foreground">{ROLES[usuario.rol]}</span>
       </span>
+      <CambiarTema inicial={oscuro ? "oscuro" : "claro"} />
       <form action={cerrarSesion}>
-        <button type="submit" className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:bg-white/[0.08] hover:text-foreground">
+        <button type="submit" className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:bg-velo/[0.08] hover:text-foreground">
           <LogOut className="size-3.5" aria-hidden />
           <span className="group-data-[plegada]/lateral:sr-only">Salir</span>
         </button>
@@ -41,7 +45,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
   return (
     // Propuesta «cristal»: el menú y el panel de contenido son vidrio esmerilado sobre un fondo liso (globals.css).
     // En móvil el panel ocupa toda la pantalla, sin desenfoque.
-    <div className="cristal flex min-h-full flex-1">
+    <div className={`cristal flex min-h-full flex-1${oscuro ? " oscuro" : ""}`}>
       <BarraLateral usuario={usuario} plegadaInicial={plegada} pie={pie} recientes={recientes} />
       <div className="relative flex min-w-0 flex-1 flex-col md:my-3 md:mr-3 md:ml-2">
         <Cabecera>

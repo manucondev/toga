@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import { LogoToga } from "@/components/logo-toga";
 import capturaHoy from "./captura-hoy.png";
@@ -19,9 +20,11 @@ export const metadata: Metadata = {
  * (src/lib/ai/seudonimizar.ts). Revisada contra los tics de las páginas hechas con IA (29-12-2026): sin serifa
  * decorativa, sin eslóganes, sin muestras de interfaz falsas y sin cristal donde no hay nada detrás.
  */
-export default function PaginaLogin() {
+export default async function PaginaLogin() {
+  // El mismo modo que eligió el usuario en la app; oscuro si no eligió ninguno.
+  const oscuro = (await cookies()).get("toga-tema")?.value !== "claro";
   return (
-    <div className="cristal min-h-dvh text-foreground">
+    <div className={`cristal min-h-dvh text-foreground${oscuro ? " oscuro" : ""}`}>
       <header className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 md:px-8">
         <LogoToga className="size-6 text-tinta" />
         <span className="text-[19px] font-semibold tracking-[-0.02em]">Toga</span>
@@ -39,7 +42,7 @@ export default function PaginaLogin() {
           </div>
 
           <div
-            className="t-aparece relative order-last overflow-hidden rounded-2xl bg-background ring-1 ring-white/10 lg:col-span-2 xl:order-none xl:col-span-1 xl:aspect-[10/9] xl:self-start"
+            className="t-aparece relative order-last overflow-hidden rounded-2xl bg-background ring-1 ring-separador lg:col-span-2 xl:order-none xl:col-span-1 xl:aspect-[10/9] xl:self-start"
             style={{ "--i": 2 } as React.CSSProperties}
           >
             <Image
@@ -67,7 +70,7 @@ export default function PaginaLogin() {
           <h2 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] sm:text-[34px]">Lo que hace Toga</h2>
 
           <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-6">
-            <article className="t-revela flex flex-col justify-between gap-8 rounded-[20px] bg-white/[0.04] p-7 ring-1 ring-white/[0.08] sm:p-9 lg:col-span-4">
+            <article className="t-revela flex flex-col justify-between gap-8 rounded-[20px] bg-bloque p-7 ring-1 ring-separador sm:p-9 lg:col-span-4">
               <div className="flex max-w-md flex-col gap-2">
                 <h3 className="text-[20px] font-semibold tracking-[-0.02em]">Plazos en días hábiles</h3>
                 <p className="text-[15px] leading-relaxed text-segunda">
@@ -89,12 +92,12 @@ export default function PaginaLogin() {
               </div>
             </article>
 
-            <article className="t-revela flex flex-col overflow-hidden rounded-[20px] bg-white/[0.04] ring-1 ring-white/[0.08] lg:col-span-2">
+            <article className="t-revela flex flex-col overflow-hidden rounded-[20px] bg-bloque ring-1 ring-separador lg:col-span-2">
               <div className="flex flex-col gap-2 p-7 pb-6">
                 <h3 className="text-[20px] font-semibold tracking-[-0.02em]">En el móvil</h3>
                 <p className="text-[15px] leading-relaxed text-segunda">La agenda o un expediente, a la puerta del juzgado.</p>
               </div>
-              <div className="relative mx-7 mt-auto h-56 overflow-hidden rounded-t-[18px] ring-1 ring-white/10 lg:h-64">
+              <div className="relative mx-7 mt-auto h-56 overflow-hidden rounded-t-[18px] ring-1 ring-separador lg:h-64">
                 <Image src={capturaMovil} alt="La pantalla Hoy en un móvil." sizes="320px" className="w-full object-cover object-top" />
               </div>
             </article>

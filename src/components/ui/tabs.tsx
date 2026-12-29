@@ -33,7 +33,7 @@ const tabsListVariants = cva(
         line: "w-full justify-start gap-3 overflow-x-auto overflow-y-hidden border-b bg-transparent px-0 [scrollbar-width:none] group-data-horizontal/tabs:h-10 sm:gap-4",
         // Propuesta «cristal»: control segmentado en píldora (blanco translúcido, la activa en negro), como en el reel.
         // `justify-start`: centrada, la tira que no cabe se desborda por los dos lados y el principio no se alcanza.
-        pildora: "max-w-full justify-start gap-0.5 overflow-x-auto rounded-full border border-white/10 bg-white/[0.06] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] [scrollbar-width:none] group-data-horizontal/tabs:h-11",
+        pildora: "max-w-full justify-start gap-0.5 overflow-x-auto rounded-full border border-velo/10 bg-velo/[0.06] p-1 [scrollbar-width:none] group-data-horizontal/tabs:h-11",
       },
     },
     defaultVariants: {

@@ -90,7 +90,7 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
             {/* En el móvil, dos iconos con nombre accesible: el historial y empezar otra (N-11). */}
             <span className="ml-auto flex items-center gap-2 md:hidden">
               <HistorialMovil {...historialProps} />
-              <Link href={nueva} aria-label="Nueva conversación" title="Nueva conversación" className="flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-foreground transition-colors duration-200 hover:bg-white/[0.1]">
+              <Link href={nueva} aria-label="Nueva conversación" title="Nueva conversación" className="flex size-9 items-center justify-center rounded-full border border-velo/10 bg-velo/[0.06] text-foreground transition-colors duration-200 hover:bg-velo/[0.1]">
                 <SquarePen className="size-4" aria-hidden />
               </Link>
             </span>

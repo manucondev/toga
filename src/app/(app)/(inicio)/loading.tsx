@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Cargando, Esqueleto } from "@/components/esqueleto";
 import { hoyMadrid } from "@/lib/agenda/fechas";
 import { fechaHoy } from "@/lib/hoy/agrupar";
@@ -23,9 +24,9 @@ export default function CargandoHoy() {
           {[0, 1, 2].map((i) => <Esqueleto key={i} className="mt-2 h-12 w-full rounded-2xl" />)}
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 max-lg:order-2 lg:grid-cols-4">
+      <div className="tarjeta grid grid-cols-2 overflow-hidden rounded-[22px] bg-bloque max-lg:order-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="tarjeta flex h-[112px] flex-col rounded-[22px] bg-bloque p-4">
+          <div key={i} className={cn("flex h-[112px] flex-col border-separador p-4", i > 0 && "lg:border-l", i % 2 === 1 && "max-lg:border-l", i >= 2 && "max-lg:border-t")}>
             <span className="t-esqueleto h-8 w-10 rounded-md bg-[var(--esqueleto)]" />
             <span className="t-esqueleto mt-3 h-3 w-28 rounded-md bg-[var(--esqueleto)]" />
           </div>

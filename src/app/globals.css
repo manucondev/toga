@@ -11,6 +11,7 @@
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --font-cifra: var(--font-sans);
+  --color-velo: var(--velo);
   --color-acento: var(--acento);
   --color-acento-hondo: var(--acento-hondo);
   --color-acento-claro: var(--acento-claro);
@@ -205,14 +206,20 @@
 :root {
   --denso: var(--bloque);
   --esqueleto: #ece7e1;
+  /* Velo: el color de los tintes de hover, separadores y botones de cristal; tinta en claro, blanco en oscuro. */
+  --velo: #1f2226;
+  --verde-ok: #1e7b3c;
 }
 /*
  * Propuesta «cristal», en oscuro: fondo carbón cálido, paneles de cristal ahumado con un canto de luz y el naranja
  * como único color. Los tokens van en la raíz mientras la app está en pantalla (:has), para que diálogos, menús y
- * avisos, que cuelgan del body, también los tomen. La portada (login) también lleva .cristal.
+ * avisos, que cuelgan del body, también los tomen. La portada (login) también lleva .cristal. El modo lo elige
+ * cada usuario (cookie «tema», botón al pie del menú): con .oscuro, este bloque; sin él, el cristal claro de abajo.
  */
-:root:has(.cristal) {
+:root:has(.cristal.oscuro) {
   color-scheme: dark;
+  --velo: #ffffff;
+  --verde-ok: #7fd49a;
   --fondo-liso: #171412;
   /* Sin brillo diagonal ni degradado (29-12-2026): el reflejo en cada panel era de lo que más delataba la IA. */
   --vidrio-reflejo: none;
@@ -264,6 +271,44 @@
   --linea-suave: var(--separador);
   --lapiz: var(--segunda);
 }
+/*
+ * Cristal en claro (29-12-2026, a petición de Manuel): los mismos paneles sobre un fondo casi blanco. Vidrio blanco
+ * translúcido con una línea fina y una sombra muy suave; la acción principal, una píldora de tinta; el naranja, igual
+ * que en oscuro, para la entrada del menú en la que estás y lo que vence.
+ */
+:root:has(.cristal:not(.oscuro)) {
+  color-scheme: light;
+  --fondo-liso: #f1efec;
+  --vidrio-reflejo: none;
+  --vidrio-relleno: rgb(255 255 255 / 0.66);
+  --vidrio-desenfoque: 24px;
+  --vidrio-canto: rgb(31 34 38 / 0.08);
+  --vidrio-sombra: 0 1px 2px rgb(31 34 38 / 0.05), 0 8px 24px -14px rgb(31 34 38 / 0.12);
+  --bloque: rgb(255 255 255 / 0.72);
+  --bloque-hondo: rgb(31 34 38 / 0.06);
+  --denso: rgb(255 255 255 / 0.94);
+  --separador: rgb(31 34 38 / 0.09);
+  --panel: #ffffff;
+  --background: #ffffff;
+  --popover: #ffffff;
+  --marco: transparent;
+  --sidebar: transparent;
+  --sidebar-accent: rgb(31 34 38 / 0.05);
+  --esqueleto: rgb(31 34 38 / 0.07);
+  --primary: var(--tinta);
+  --primary-foreground: #ffffff;
+  --card: var(--bloque);
+  --muted: var(--bloque);
+  --secondary: var(--bloque);
+  --accent: var(--bloque-hondo);
+  --border: var(--separador);
+  --sidebar-border: var(--separador);
+  --papel: var(--bloque);
+  --papel-hondo: var(--bloque-hondo);
+  --hoja: var(--bloque);
+  --linea: var(--separador);
+  --linea-suave: var(--separador);
+}
 /* El fondo va en html y no en el body (N-13): así también pinta el hueco reservado de la barra de desplazamiento.
    Carbón liso: los dos resplandores naranjas se quitaron el 29-12-2026 (Manuel prefiere el fondo de la portada). */
 html:has(.cristal) {
@@ -278,8 +323,8 @@ html:has(.cristal) body {
 /* Lo que en claro era una píldora negra con texto blanco (pestaña elegida, «Mios / Despacho», «Semana / Mes»): en
    oscuro, cristal blanco al 12 % con texto blanco. El naranja queda para la entrada del menú en la que estás y para
    lo que vence. */
-body:has(.cristal) .bg-tinta,
-body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"][data-state="active"] {
+body:has(.cristal.oscuro) .bg-tinta,
+body:has(.cristal.oscuro) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"][data-state="active"] {
   background: rgb(255 255 255 / 0.12) !important;
   color: #fff !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
@@ -349,8 +394,20 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
 .entrada-actual svg {
   color: #ffd2ad;
 }
+/* En claro: naranja suave con el texto en el naranja hondo (6:1), sin blanco sobre naranja claro. */
+.cristal:not(.oscuro) .entrada-actual {
+  color: var(--acento-hondo) !important;
+  background: var(--acento-suave);
+  box-shadow: inset 0 0 0 1px rgb(196 80 10 / 0.18);
+}
+.cristal:not(.oscuro) .entrada-actual:hover {
+  background: #fbdcc4;
+}
+.cristal:not(.oscuro) .entrada-actual svg {
+  color: var(--acento-hondo);
+}
 @media (prefers-reduced-transparency: reduce) {
-  .entrada-actual {
+  .oscuro .entrada-actual {
     background: #9a4310;
   }
 }
@@ -361,7 +418,12 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
 @media (max-width: 767px) {
   :root:has(.cristal) {
     --vidrio-desenfoque: 0px;
+  }
+  :root:has(.cristal.oscuro) {
     --bloque: rgb(40 36 33 / 0.96);
+  }
+  :root:has(.cristal:not(.oscuro)) {
+    --bloque: rgb(255 255 255 / 0.94);
   }
   .vidrio::before {
     -webkit-backdrop-filter: none;
@@ -369,13 +431,22 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root:has(.cristal) {
+  :root:has(.cristal:not(.oscuro)) {
+    --vidrio-relleno: #ffffff;
+    --bloque: #ffffff;
+  }
+  :root:has(.cristal.oscuro) {
     --vidrio-relleno: #24201d;
     --bloque: #24201d;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root:has(.cristal) {
+  :root:has(.cristal:not(.oscuro)) {
+    --vidrio-relleno: #ffffff;
+    --bloque: #ffffff;
+    --denso: #ffffff;
+  }
+  :root:has(.cristal.oscuro) {
     --vidrio-relleno: #24201d;
     --bloque: #24201d;
     --bloque-hondo: #2e2925;
@@ -386,8 +457,8 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .vidrio::after,
-  .cristal .tarjeta::after {
+  .oscuro .vidrio::after,
+  .cristal.oscuro .tarjeta::after {
     background: rgb(255 255 255 / 0.14);
   }
 }
@@ -822,7 +893,7 @@ select:not([data-slot]) {
   transition: border-color 150ms, box-shadow 150ms;
 }
 /* En oscuro, la flecha con el gris de segunda (#bdb6ae): 3:1 o más sobre el campo (N-6). */
-:root:has(.cristal) select:not([data-slot]) {
+:root:has(.cristal.oscuro) select:not([data-slot]) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bdb6ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 select:not([data-slot]):focus-visible,

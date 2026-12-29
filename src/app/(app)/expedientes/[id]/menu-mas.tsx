@@ -23,7 +23,7 @@ export function MenuMas({ expedienteId, tipos }: { expedienteId: string; tipos: 
         <DropdownMenu.Content
           align="end"
           sideOffset={6}
-          className="z-50 max-w-[calc(100vw-2rem)] min-w-64 rounded-xl bg-popover p-1 text-sm shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] ring-1 ring-white/10"
+          className="z-50 max-w-[calc(100vw-2rem)] min-w-64 rounded-xl bg-popover p-1 text-sm shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] ring-1 ring-velo/10"
         >
           <DropdownMenu.Item asChild className={ITEM}>
             <Link href={`/expedientes/${expedienteId}/editar`}>

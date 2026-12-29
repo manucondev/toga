@@ -71,7 +71,7 @@ export function HistorialMovil(p: Props) {
   return (
     <DialogPrimitive.Root open={abierto} onOpenChange={setAbierto}>
       <DialogPrimitive.Trigger asChild>
-        <button type="button" aria-label="Conversaciones" title="Conversaciones" className="relative flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-foreground transition-colors duration-200 hover:bg-white/[0.1] md:hidden">
+        <button type="button" aria-label="Conversaciones" title="Conversaciones" className="relative flex size-9 items-center justify-center rounded-full border border-velo/10 bg-velo/[0.06] text-foreground transition-colors duration-200 hover:bg-velo/[0.1] md:hidden">
           <History className="size-4" aria-hidden />
           {pendientes && <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-naranja" aria-hidden />}
         </button>

@@ -143,11 +143,11 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
               <span className="block text-[12.5px] text-muted-foreground">{MES.format(new Date(`${hoy}T12:00:00Z`))}</span>
             </span>
           </div>
-          <ol aria-label="Esta semana" className="mt-4 grid grid-cols-7 gap-1 rounded-2xl bg-white/[0.05] p-1.5 text-center">
+          <ol aria-label="Esta semana" className="mt-4 grid grid-cols-7 gap-1 text-center">
             {semana.map((d) => {
               const esHoy = d === hoy;
               return (
-                <li key={d} aria-current={esHoy ? "date" : undefined} className={cn("flex flex-col items-center rounded-xl py-1.5", esHoy && "bg-acento text-white shadow-[0_6px_14px_-6px_rgb(196_80_10/0.55)]")}>
+                <li key={d} aria-current={esHoy ? "date" : undefined} className={cn("flex flex-col items-center rounded-xl py-1.5", esHoy && "bg-acento text-white")}>
                   <span className={cn("text-[10.5px] font-medium uppercase", esHoy ? "text-white" : "text-muted-foreground")}>{INICIAL.format(new Date(`${d}T12:00:00Z`)).charAt(0)}</span>
                   <span className="cifras text-[14px] font-semibold">{Number(d.slice(8))}</span>
                   <span aria-hidden className={cn("mt-0.5 size-1 rounded-full", conAlgo.has(d) ? (esHoy ? "bg-white" : "bg-acento") : "bg-transparent")} />
@@ -155,7 +155,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
               );
             })}
           </ol>
-          <ul className="mt-3 flex flex-col gap-1.5">
+          <ul className="mt-3 flex flex-col divide-y divide-separador border-t border-separador">
             {proximos.length === 0 ? (
               <li className="py-2 text-[13px] text-muted-foreground">Sin citas ni señalamientos próximos.</li>
             ) : (
@@ -163,15 +163,15 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
                 <li key={e.id}>
                   <Link
                     href={e.expediente ? `/expedientes/${e.expediente.id}` : "/agenda"}
-                    className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-3 py-2 transition-colors duration-200 hover:bg-white/[0.09]"
+                    className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors duration-200 hover:bg-velo/[0.05]"
                   >
                     <span className="cifras w-11 shrink-0 text-[12.5px] font-semibold text-muted-foreground">{e.hora ?? etiquetaDia(e.fecha, hoy)}</span>
-                    <span aria-hidden className={cn("h-8 w-[3px] shrink-0 rounded-full", e.tipo === "senalamiento" ? "bg-acento" : "bg-white/30")} />
+                    <span aria-hidden className={cn("h-8 w-[3px] shrink-0 rounded-full", e.tipo === "senalamiento" ? "bg-acento" : "bg-velo/30")} />
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block truncate text-[13px] font-semibold">{e.titulo}</span>
                       <span className="block truncate text-[12px] text-muted-foreground">{etiquetaDia(e.fecha, hoy)}{e.detalle ? ` · ${e.detalle}` : ""}</span>
                     </span>
-                    {i === 0 && <span className="shrink-0 rounded-full bg-white/[0.12] px-2 py-0.5 text-[11px] font-semibold">Próximo</span>}
+                    {i === 0 && <span className="shrink-0 rounded-full bg-velo/[0.08] px-2 py-0.5 text-[11px] font-semibold">Próximo</span>}
                   </Link>
                 </li>
               ))
@@ -180,14 +180,15 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
       </div>
 
-      {/* La frase completa, para lectores de pantalla; a la vista, las tarjetas. */}
-      <div data-testid="recuento-hoy" className="grid grid-cols-2 gap-3 max-lg:order-2 lg:grid-cols-4">
+      {/* La frase completa, para lectores de pantalla; a la vista, las cuatro cifras en un solo panel, separadas por
+          una línea (una tarjeta por número eran demasiados marcos). */}
+      <div data-testid="recuento-hoy" style={{ "--i": 2 } as React.CSSProperties} className="tarjeta t-entra grid grid-cols-2 overflow-hidden rounded-[22px] bg-bloque max-lg:order-2 lg:grid-cols-4">
         <p className="sr-only">{fraseAlcance(r, alcance)}</p>
-        <Clave orden={2} href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} marca={vencidos ? `${vencidos} vencido${vencidos === 1 ? "" : "s"}` : null} />
-        <Clave orden={3} href={`/agenda?ver=${alcance}`} etiqueta={etq.senalamientos} n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} marca={null} />
-        <Clave orden={4} href="/tareas" etiqueta={etq.tareas} n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} marca={altas ? "Alta" : null} />
+        <Clave i={0} href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} marca={vencidos ? `${vencidos} vencido${vencidos === 1 ? "" : "s"}` : null} />
+        <Clave i={1} href={`/agenda?ver=${alcance}`} etiqueta={etq.senalamientos} n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} marca={null} />
+        <Clave i={2} href="/tareas" etiqueta={etq.tareas} n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} marca={altas ? "Alta" : null} />
         <Clave
-          orden={5}
+          i={3}
           href={porRevisar[0] ? `/documentos/${porRevisar[0].id}` : "/expedientes"}
           etiqueta={{ que: "Por revisar", de: "leídos por la IA", semana: false, completa: "documentos leídos por la IA por revisar", uno: "documento leído por la IA por revisar" }}
           n={porRevisar.length}
@@ -294,17 +295,21 @@ function Anillo({ fraccion, responsable }: { fraccion: number; responsable: stri
   );
 }
 
-/** Una cifra de la semana. En gris todas: lo que vence ya está en la tarjeta naranja, y un cero no se destaca. */
-function Clave({ href, etiqueta, n, pie, marca, orden }: {
+/** Una cifra de la semana, una celda del panel de cifras. En gris todas: lo que vence ya está en la tarjeta naranja, y un cero no se destaca. */
+function Clave({ href, etiqueta, n, pie, marca, i }: {
   href: string; etiqueta: { que: string; de: string; semana: boolean; completa: string; uno: string }; n: number; pie: string;
-  marca: string | null; orden: number;
+  marca: string | null; i: number;
 }) {
   return (
     <Link
       href={href}
       aria-label={`${n} ${n === 1 ? etiqueta.uno : etiqueta.completa}`}
-      style={{ "--i": orden } as React.CSSProperties}
-      className="tarjeta t-entra flex min-w-0 flex-col rounded-[22px] bg-bloque p-4 transition-transform duration-200 hover:bg-bloque-hondo active:scale-[0.99]"
+      className={cn(
+        "flex min-w-0 flex-col border-separador p-4 transition-colors duration-200 hover:bg-velo/[0.04]",
+        i > 0 && "lg:border-l",
+        i % 2 === 1 && "max-lg:border-l",
+        i >= 2 && "max-lg:border-t",
+      )}
     >
       <span className="flex items-start justify-between gap-2">
         <span className="cifra-grande text-[34px] sm:text-[38px]">{n}</span>
