@@ -17,7 +17,7 @@ export function SelectorAlcance({ alcance, href }: { alcance: Alcance; href: (a:
     </Link>
   );
   return (
-    <nav aria-label="Qué ver" className="flex rounded-full border border-velo/10 bg-velo/[0.06] p-1" data-testid="selector-alcance">
+    <nav aria-label="Qué ver" className="flex rounded-full border border-velo/10 bg-velo/[0.04] p-1" data-testid="selector-alcance">
       {opcion("mios", "Míos")}
       {opcion("despacho", "Despacho")}
     </nav>

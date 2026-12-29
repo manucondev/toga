@@ -17,7 +17,7 @@ export function Cabecera({ children }: { children: React.ReactNode }) {
     <>
       <header
         className={cn(
-          "sticky top-0 z-30 flex h-14 items-center gap-3 bg-[rgb(23_20_18/0.94)] px-4 md:h-16 md:rounded-[22px] md:bg-[rgb(255_255_255/0.05)] md:px-8 md:backdrop-blur-xl",
+          "sticky top-0 z-30 flex h-14 items-center gap-3 bg-[color-mix(in_srgb,var(--fondo-liso)_94%,transparent)] px-4 md:h-16 md:rounded-[22px] md:bg-bloque md:px-8 md:backdrop-blur-xl",
           !conBuscador && "md:hidden",
         )}
       >
