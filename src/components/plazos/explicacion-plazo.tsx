@@ -1,8 +1,10 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { fechaLegible, type ResultadoPlazo } from "@/lib/plazos/calcular";
 
-/** Vencimiento, avisos y explicación paso a paso de un plazo (CA-3.2, CA-3.3). */
+/**
+ * Vencimiento, avisos y explicación paso a paso de un plazo (CA-3.2, CA-3.3). Los avisos van dentro de «Cómo se
+ * ha calculado» (M7) y el resumen dice cuántos hay; en el formulario, abierto, se ven antes de guardar.
+ */
 export function ExplicacionPlazo({ resultado: r, abierta = false }: { resultado: ResultadoPlazo; abierta?: boolean }) {
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-denso p-3 text-sm" data-testid="calculo-plazo">
@@ -10,13 +12,14 @@ export function ExplicacionPlazo({ resultado: r, abierta = false }: { resultado:
         Vence el {fechaLegible(r.vencimiento)}
         {r.estado === "en_revision" && <Badge variant="outline" className="ml-2">En revisión</Badge>}
       </p>
-      {r.avisos.map((a) => (
-        <Alert key={a}>
-          <AlertDescription>{a}</AlertDescription>
-        </Alert>
-      ))}
       <details open={abierta}>
-        <summary className="cursor-pointer text-muted-foreground">Cómo se ha calculado</summary>
+        <summary className="cursor-pointer text-muted-foreground">
+          Cómo se ha calculado
+          {r.avisos.length > 0 && <span className="font-medium text-foreground"> · {r.avisos.length === 1 ? "1 aviso" : `${r.avisos.length} avisos`}</span>}
+        </summary>
+        {r.avisos.map((a) => (
+          <p key={a} className="mt-2 text-muted-foreground" data-testid="aviso-plazo">{a}</p>
+        ))}
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           {r.pasos.map((p) => <li key={p}>{p}</li>)}
         </ol>

@@ -141,6 +141,16 @@ describe("límites", () => {
     // Sin agosto ni Navidad de por medio, nada que avisar.
     expect(calcular({ jurisdiccion: "social", fechaNotificacion: "2026-04-17", duracion: 3, unidad: "dias" }).avisos).toEqual([]);
   });
+
+  it("el_aviso_dice_que_periodo_se_ha_descontado (M7)", () => {
+    const agosto = calcular({ jurisdiccion: "social", fechaNotificacion: "2026-07-29", duracion: 5, unidad: "dias" });
+    expect(agosto.avisos[0]).toMatch(/^Se ha descontado agosto\./);
+    const navidad = calcular({ jurisdiccion: "social", fechaNotificacion: "2026-12-21", duracion: 5, unidad: "dias" });
+    expect(navidad.avisos[0]).toMatch(/^Se ha descontado del 24 de diciembre al 6 de enero\./);
+    const ambos = calcular({ jurisdiccion: "social", fechaNotificacion: "2026-07-29", duracion: 120, unidad: "dias" });
+    expect(ambos.avisos[0]).toMatch(/^Se han descontado agosto y del 24 de diciembre al 6 de enero\./);
+    expect(agosto.avisos.join(" ")).not.toMatch(/ o del 24/);
+  });
 });
 
 describe("primerDiaHabil (señalamientos y citas del seed)", () => {

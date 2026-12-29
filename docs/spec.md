@@ -234,7 +234,9 @@ Todas las tablas llevan `id uuid`, `despacho_id`, `created_at`, `created_by`, `u
   lista de días excluidos y el motivo de cada uno.
 - **CA-3.3** Si el procedimiento puede tener reglas especiales (urgente, derechos fundamentales, modalidades
   laborales con agosto hábil), el plazo muestra un aviso visible para que el abogado lo confirme. Nunca se
-  calcula en silencio con una regla dudosa.
+  calcula en silencio con una regla dudosa. El aviso dice el periodo que se ha descontado de verdad («Se ha
+  descontado agosto»), no una alternativa, y va dentro de «Cómo se ha calculado», cuyo resumen dice «· 1 aviso»;
+  en el formulario, ese bloque sale abierto.
 - **CA-3.4** Batería de tests con casos de cada jurisdicción, incluidos: plazo que cruza agosto, plazo que cruza
   Navidad, vencimiento en festivo, plazo en meses que acaba en un día que no existe (31 de un mes de 30 días),
   instrucción penal con todos los días hábiles, y procedimiento administrativo con agosto hábil.

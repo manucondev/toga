@@ -26,14 +26,14 @@ export function AnilloTranscurrido({ fraccion, className }: { fraccion: number; 
   );
 }
 
-/** El mismo dato en una barra fina, para cada fila de la lista de plazos. */
+/** El mismo dato en una barra fina, para cada fila de la lista de plazos; la cifra, en una línea encima (N-10). */
 export function BarraTranscurrido({ fraccion, urgente }: { fraccion: number; urgente: boolean }) {
   return (
-    <span className="flex items-center gap-2.5 text-[12px] text-muted-foreground">
-      <span aria-hidden className="h-[5px] flex-1 overflow-hidden rounded-full bg-acento/10">
+    <span className="flex flex-col gap-1 text-[12px] text-muted-foreground">
+      <span className="cifras whitespace-nowrap">{porcentaje(fraccion)} % consumido</span>
+      <span aria-hidden className="h-[5px] overflow-hidden rounded-full bg-acento/10">
         <span className={cn("block h-full rounded-full", urgente ? "bg-rojo" : "bg-acento")} style={{ width: `${porcentaje(fraccion)}%` }} />
       </span>
-      <span className="cifras w-[9.5ch] shrink-0 text-right">{porcentaje(fraccion)} % consumido</span>
     </span>
   );
 }

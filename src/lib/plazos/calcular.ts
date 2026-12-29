@@ -64,7 +64,7 @@ type Regla = {
   /** LJCA 128.2: agosto no corre tampoco en los plazos por meses. */
   agostoNoCorreEnMeses?: boolean;
   /** CA-3.3: aviso si la regla general ha descontado alguno de estos periodos y hay una regla especial que no. */
-  especial?: { periodos: Array<"agosto" | "navidad">; aviso: string };
+  especial?: { periodos: Array<"agosto" | "navidad">; aviso: string | ((descontado: Array<"agosto" | "navidad">) => string) };
   aviso?: string;
 };
 
@@ -104,7 +104,15 @@ function regla(jurisdiccion: Jurisdiccion, variante: Variante | null | undefined
       }
       return {
         ...GENERAL, nombre: "social", fuente: "LRJS art. 43.4; LOPJ arts. 182 y 185",
-        especial: { periodos: ["agosto", "navidad"], aviso: "Se han descontado agosto o del 24 de diciembre al 6 de enero. En despido y las demás modalidades del art. 43.4 LRJS son hábiles: marca la regla especial si es una de ellas." },
+        especial: {
+          periodos: ["agosto", "navidad"],
+          // Dice lo que se ha descontado de verdad (M7), no «agosto o Navidad».
+          aviso: (d) => {
+            const nombres = d.map((p) => (p === "agosto" ? "agosto" : "del 24 de diciembre al 6 de enero"));
+            const varios = nombres.length > 1;
+            return `Se ${varios ? "han" : "ha"} descontado ${nombres.join(" y ")}. En despido y las demás modalidades del art. 43.4 LRJS ${varios ? "son hábiles" : "es hábil"}: marca la regla especial si es una de ellas.`;
+          },
+        },
       };
     case "contencioso":
       if (variante === "derechos_fundamentales") {
@@ -237,7 +245,8 @@ export function calcularPlazo(e: EntradaPlazo): ResultadoPlazo {
   if (r.especial) {
     const saltados = new Set(excluidos.map((x) => (x.motivo === "agosto" ? "agosto" : x.motivo.startsWith("del 24 de diciembre") ? "navidad" : "")));
     if (agostoSaltado) saltados.add("agosto");
-    if (r.especial.periodos.some((p) => saltados.has(p))) avisos.push(r.especial.aviso);
+    const descontado = r.especial.periodos.filter((p) => saltados.has(p));
+    if (descontado.length) avisos.push(typeof r.especial.aviso === "string" ? r.especial.aviso : r.especial.aviso(descontado));
   }
 
   for (const x of excluidos.filter((x) => x.motivo.startsWith("festivo"))) {
