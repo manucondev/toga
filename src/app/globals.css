@@ -164,6 +164,12 @@
        contenido, la página no se mueve a lo ancho. */
     scrollbar-gutter: stable;
   }
+  /* Al abrir un diálogo, Radix bloquea el scroll y suma el ancho de la barra como margen del body. Con el hueco ya
+     reservado arriba, ese margen corría la página unos píxeles a la izquierda: se anula. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
   body {
     letter-spacing: -0.006em;
   }
@@ -679,7 +685,30 @@ html[data-atras]::view-transition-new(*) {
 }
 /* Diálogos y menús se abren igual: desenfoque, opacidad y una escala leve (sustituye al zoom de tw-animate). */
 html body [data-slot="dialog-content"][data-state="open"] {
-  animation: t-dialogo 240ms var(--ease-smooth-out) backwards;
+  animation: t-dialogo 380ms var(--ease-smooth-out) backwards;
+}
+/* Al cerrar sale por el mismo camino, algo más rápido; Radix espera a que acabe antes de quitarlo. */
+html body [data-slot="dialog-content"][data-state="closed"] {
+  animation: t-dialogo-sale 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+html body [data-slot="dialog-overlay"][data-state="open"] {
+  animation: t-velo 320ms var(--ease-smooth-out) backwards;
+}
+html body [data-slot="dialog-overlay"][data-state="closed"] {
+  animation: t-velo-sale 200ms ease-in forwards;
+}
+@keyframes t-dialogo-sale {
+  to {
+    opacity: 0;
+    scale: 0.96;
+    filter: blur(6px);
+  }
+}
+@keyframes t-velo {
+  from { opacity: 0; }
+}
+@keyframes t-velo-sale {
+  to { opacity: 0; }
 }
 html body [data-radix-menu-content][data-state="open"] {
   animation: t-menu 200ms var(--ease-smooth-out) backwards;
@@ -687,8 +716,9 @@ html body [data-radix-menu-content][data-state="open"] {
 @keyframes t-dialogo {
   from {
     opacity: 0;
-    scale: 0.95;
-    filter: blur(8px);
+    scale: 0.94;
+    transform: translateY(12px);
+    filter: blur(10px);
   }
 }
 @keyframes t-menu {
@@ -894,29 +924,51 @@ button:hover > .carril-etiqueta {
   .t-resuelta { transition: none !important; }
   .t-esqueleto { animation: none !important; }
   .t-entra,
-  html body [data-slot="dialog-content"][data-state="open"],
+  html body [data-slot="dialog-content"],
+  html body [data-slot="dialog-overlay"],
   html body [data-radix-menu-content][data-state="open"] { animation: none !important; }
   .t-shimmer::before { animation: none !important; display: none; }
 }
 
 /*
- * Portada (src/app/(auth)/login/page.tsx): la captura y las tarjetas suben y aparecen al entrar en pantalla, con
- * animación ligada al scroll (CSS puro). Sin soporte, o con «reducir movimiento», se ven quietas desde el principio.
+ * Portada (src/app/(auth)/login/page.tsx). Al cargar, el titular, el texto y el botón suben y se enfocan
+ * escalonados (--i) y las piezas suben detrás. Al bajar, cada bloque aparece cuando entra en pantalla: lo marca
+ * src/components/revela-al-entrar.tsx con data-visto, también en navegadores sin animaciones ligadas al scroll.
+ * Sin JavaScript (sin html[data-revela]) o con «reducir movimiento» todo se ve quieto desde el principio.
  */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .t-revela {
-      animation: t-revela linear both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 55%;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .t-portada {
+    animation: t-portada 760ms var(--ease-smooth-out) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 90ms);
   }
-}
-@keyframes t-revela {
-  from {
+  .t-pieza {
+    animation: t-pieza 1100ms var(--ease-smooth-out) backwards;
+    animation-delay: calc(360ms + var(--i, 0) * 110ms);
+  }
+  html[data-revela] .t-revela {
+    transition:
+      opacity 700ms var(--ease-smooth-out),
+      translate 700ms var(--ease-smooth-out),
+      filter 700ms var(--ease-smooth-out);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  html[data-revela] .t-revela:not([data-visto]) {
     opacity: 0;
     translate: 0 28px;
-    scale: 0.985;
+    filter: blur(6px);
+  }
+}
+@keyframes t-portada {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    filter: blur(8px);
+  }
+}
+@keyframes t-pieza {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
   }
 }
 
