@@ -55,7 +55,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
           <CajonMovil usuario={usuario} pie={pie} />
           <Link href="/" className="text-lg font-semibold tracking-[-0.02em] md:hidden">Toga</Link>
         </Cabecera>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-8 md:px-8 md:pb-10">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-8 md:mx-0 md:max-w-[1320px] md:px-4 md:pb-10">{children}</main>
         <Avisos />
         <MarcaAtras />
       </div>
