@@ -17,7 +17,6 @@ hecha con **Claude Code**.
 
 Despacho ficticio en Sevilla con unos 12 clientes, 20 expedientes y 40 documentos inventados. Los datos son
 compartidos entre evaluadores y no se restauran: si algo ha cambiado, puede que lo haya tocado otra persona.
-La portada repite los usuarios en «¿Evalúas la demo?»: al pulsar uno se rellena su correo.
 
 **Recorrido de 2 minutos:**
 

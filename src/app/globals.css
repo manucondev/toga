@@ -209,7 +209,7 @@
 /*
  * Propuesta «cristal», en oscuro: fondo carbón cálido, paneles de cristal ahumado con un canto de luz y el naranja
  * como único color. Los tokens van en la raíz mientras la app está en pantalla (:has), para que diálogos, menús y
- * avisos, que cuelgan del body, también los tomen; el login, que no lleva .cristal, sigue en claro.
+ * avisos, que cuelgan del body, también los tomen. La portada (login) también lleva .cristal.
  */
 :root:has(.cristal) {
   color-scheme: dark;
