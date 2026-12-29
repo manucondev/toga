@@ -7,7 +7,8 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      // Las tablas (expedientes, clientes, actividad de la IA) van en un panel de cristal, como el resto de la app.
+      className="tarjeta relative w-full overflow-x-auto rounded-[22px] bg-bloque px-3 sm:px-4"
     >
       <table
         data-slot="table"
