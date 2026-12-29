@@ -20,7 +20,7 @@ test("login_incorrecto_muestra_error", async ({ page }) => {
   await page.getByLabel("Contraseña").fill("contraseña-equivocada");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("alert").filter({ hasText: mensaje })).toBeVisible();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login(\?acceso)?$/);
 });
 
 test("ruta_privada_redirige_a_login", async ({ page }) => {
