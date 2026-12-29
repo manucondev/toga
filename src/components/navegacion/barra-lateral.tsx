@@ -66,9 +66,9 @@ function Sello() {
 }
 
 /**
- * Menú lateral de escritorio (propuesta «cristal», copiado del reel): un panel de vidrio con la marca, las secciones
- * con su nombre y título de grupo, la activa en una píldora de cristal naranja, los expedientes recientes y la
- * persona al pie. Se esconde solo: queda un carril de iconos y, al pasar el ratón (o llegar con el teclado), se
+ * Menú lateral de escritorio: plegado, un carril de iconos apoyado en el fondo, sin caja; la sección en la que estás,
+ * un círculo naranja. Desplegado, un panel de vidrio con la marca, las secciones (grupos separados por una línea),
+ * la activa en una píldora de cristal naranja, los expedientes recientes y la persona al pie. Se esconde solo: queda un carril de iconos y, al pasar el ratón (o llegar con el teclado), se
  * despliega por encima de la página, sin moverla. Espera 120 ms antes de abrirse para que cruzarlo de camino a otra
  * cosa no lo despliegue. El botón del borde lo fija abierto (el estado va en una cookie).
  */
@@ -94,12 +94,14 @@ export function BarraLateral({
     clearTimeout(espera.current);
     setAsomada(false);
   }
+  // Desplegada, cada entrada es una píldora; plegada, un círculo de 40 px. Todo el carril se centra en el mismo eje
+  // (x = 48 px): 16 de margen, 8 de relleno, y el logo, los círculos y el avatar centrados en los 48 de dentro.
   const entrada =
-    "flex h-9 items-center gap-3 rounded-xl px-2.5 text-[13.5px] font-medium text-tinta/80 transition-colors duration-200 hover:bg-velo/[0.07] hover:text-tinta focus-visible:outline-2 focus-visible:outline-ring group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0";
+    "flex h-10 w-full items-center gap-3 rounded-full px-[11.5px] text-[13.5px] font-medium text-tinta/80 transition-[background-color,color,width,margin] duration-200 hover:bg-velo/[0.07] hover:text-tinta focus-visible:outline-2 focus-visible:outline-ring group-data-[plegada]/lateral:ml-1 group-data-[plegada]/lateral:w-10";
   const actual = "entrada-actual";
   return (
     // El hueco que ocupa en la página: el carril (84 px) o, fijado, el menú entero. El menú se despliega por encima.
-    <div className={cn("sticky top-0 z-40 hidden h-dvh shrink-0 self-start transition-[width] duration-200 md:block", fijada ? "w-[248px]" : "w-[84px]")}>
+    <div className={cn("sticky top-0 z-40 hidden h-dvh shrink-0 self-start transition-[width] duration-200 md:block", fijada ? "w-[264px]" : "w-[96px]")}>
     <aside
       data-plegada={plegada || undefined}
       data-asomada={(asomada && !fijada) || undefined}
@@ -107,13 +109,13 @@ export function BarraLateral({
       onMouseLeave={esconder}
       onFocus={() => setAsomada(true)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) esconder(); }}
-      className="group/lateral vidrio vidrio-menu absolute top-3 bottom-3 left-3 flex w-[236px] flex-col rounded-[26px] px-3 pt-4 pb-3 transition-[width,box-shadow] duration-200 ease-out data-[asomada]:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)] data-[plegada]:w-[72px] motion-reduce:transition-none"
+      className="menu-lateral group/lateral vidrio vidrio-menu absolute top-4 bottom-4 left-4 flex w-[232px] flex-col rounded-[26px] px-2 pt-3 pb-2 transition-[width,box-shadow] duration-200 ease-out data-[asomada]:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)] data-[plegada]:w-16 motion-reduce:transition-none"
     >
-      <div className="flex items-center gap-2.5 px-1 pb-4 group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0">
-        <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] text-tinta">
+      <div className="flex items-center gap-2.5 pb-5">
+        <Link href="/" aria-label="Toga, ir a Hoy" className="ml-1.5 grid size-9 shrink-0 place-items-center rounded-[11px] text-tinta">
           <LogoToga className="size-[26px]" />
         </Link>
-        <span className="min-w-0 leading-tight group-data-[plegada]/lateral:hidden">
+        <span className="min-w-0 leading-tight whitespace-nowrap transition-opacity duration-150 group-data-[plegada]/lateral:opacity-0">
           <span className="block text-[14.5px] font-semibold tracking-[-0.01em]">Toga</span>
           <span className="block truncate text-[12px] text-muted-foreground">{usuario.despacho}</span>
         </span>
@@ -130,16 +132,18 @@ export function BarraLateral({
       </button>
 
       <div className="-mr-2 flex min-h-0 flex-1 flex-col overflow-y-auto pr-2 [scrollbar-width:none]">
-        <nav aria-label="Principal" className="flex flex-col gap-3">
-          {gruposPara(usuario.rol).map((g) => (
+        {/* Sin títulos de grupo a la vista (solo para lectores de pantalla): una línea fina separa los grupos. */}
+        <nav aria-label="Principal" className="flex flex-col">
+          {gruposPara(usuario.rol).map((g, i) => (
             <div key={g.titulo} className="flex flex-col gap-0.5">
-              <h3 className="px-2.5 pb-1 text-[12px] font-medium text-muted-foreground group-data-[plegada]/lateral:sr-only">{g.titulo}</h3>
+              {i > 0 && <div aria-hidden className="mx-3 my-2.5 h-px bg-separador" />}
+              <h3 className="sr-only">{g.titulo}</h3>
               {g.entradas.map((e) => {
                 const esta = activa(ruta, e.href);
                 return (
                   <Link key={e.href} href={e.href} aria-current={esta ? "page" : undefined} title={plegada ? e.texto : undefined} className={cn(entrada, esta && actual)}>
                     <e.icono aria-hidden className="size-[17px] shrink-0" strokeWidth={1.8} />
-                    <span className="truncate group-data-[plegada]/lateral:sr-only">{e.texto}</span>
+                    <span className="truncate whitespace-nowrap group-data-[plegada]/lateral:sr-only">{e.texto}</span>
                   </Link>
                 );
               })}
@@ -147,8 +151,9 @@ export function BarraLateral({
           ))}
         </nav>
         {!plegada && recientes.length > 0 && (
-          <nav aria-label="Expedientes recientes" className="mt-3 flex flex-col gap-0.5">
-            <h3 className="px-2.5 pb-1 text-[12px] font-medium text-muted-foreground">Recientes</h3>
+          <nav aria-label="Expedientes recientes" className="flex flex-col gap-0.5">
+            <div aria-hidden className="mx-3 my-2.5 h-px bg-separador" />
+            <h3 className="px-3 pb-1 text-[12px] font-medium whitespace-nowrap text-muted-foreground">Recientes</h3>
             {recientes.slice(0, 5).map((r) => {
               const esta = ruta === `/expedientes/${r.id}`;
               return (
@@ -157,7 +162,7 @@ export function BarraLateral({
                   href={`/expedientes/${r.id}`}
                   aria-current={esta ? "page" : undefined}
                   title={`${r.numero} ${r.titulo}`}
-                  className={cn("flex h-8 items-center gap-2.5 rounded-xl px-2.5 text-[13px] text-tinta/75 transition-colors duration-200 hover:bg-velo/[0.07] hover:text-tinta", esta && actual)}
+                  className={cn("flex h-8 items-center gap-2.5 rounded-full px-3 text-[13px] whitespace-nowrap text-tinta/75 transition-colors duration-200 hover:bg-velo/[0.07] hover:text-tinta", esta && actual)}
                 >
                   <span className="truncate">{r.titulo}</span>
                 </Link>
@@ -166,7 +171,7 @@ export function BarraLateral({
           </nav>
         )}
       </div>
-      <div className="mt-2 rounded-2xl bg-velo/[0.05] p-2 group-data-[plegada]/lateral:bg-transparent group-data-[plegada]/lateral:p-0">{pie}</div>
+      <div className="mt-2 p-2">{pie}</div>
     </aside>
     </div>
   );

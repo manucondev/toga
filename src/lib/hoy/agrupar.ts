@@ -17,6 +17,8 @@ export type ElementoHoy = {
   expediente: { id: string; numero: string; titulo: string } | null;
   responsable: string | null;
   prioridad: "baja" | "media" | "alta" | null;
+  /** AAAA-MM-DD en que empezó a correr; solo plazos (para la barra de lo consumido). */
+  inicio?: string | null;
 };
 
 export type DiaHoy = { fecha: string; urgencia: Urgencia; elementos: ElementoHoy[] };

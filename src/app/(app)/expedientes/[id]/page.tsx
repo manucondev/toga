@@ -71,7 +71,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
   const ultimoDocumento = documentos.reduce<string | null>((m, d) => (!m || d.created_at > m ? d.created_at : m), null);
 
   const ficha = (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-4">
       <header className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
           <div className="min-w-0">
@@ -114,7 +114,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
         <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-3", senalamiento ? "lg:grid-cols-5" : "lg:grid-cols-4")}>
           {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. Ocupa
               dos columnas, con sitio para la descripción entera; con señalamiento próximo, la rejilla es de cinco. */}
-          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative flex min-w-0 flex-col rounded-[22px] p-4 lg:col-span-2", proximo ? "acento" : "tarjeta bg-bloque")}>
+          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative flex min-w-0 flex-col rounded-[22px] p-5 lg:col-span-2", proximo ? "acento" : "tarjeta bg-bloque")}>
             {proximo && dias !== null && dias < 7 && (
               <span className="absolute top-4 right-4 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#9a3c06]">{dias <= 0 ? textoDias(dias) : "Esta semana"}</span>
             )}
@@ -328,7 +328,7 @@ function Cuenta({ n }: { n: number }) {
 /** `tarjeta`: en un panel; `linea`: sin marco, separado por una línea arriba (Memoria y Conversaciones). */
 function Bloque({ titulo, accion, tarjeta = false, linea = false, children }: { titulo: string; accion?: React.ReactNode; tarjeta?: boolean; linea?: boolean; children: React.ReactNode }) {
   return (
-    <section aria-label={titulo} className={cn("flex min-w-0 flex-col gap-3", tarjeta && "tarjeta rounded-[22px] bg-bloque px-5 pt-4 pb-3", linea && "border-t border-separador pt-5")}>
+    <section aria-label={titulo} className={cn("flex min-w-0 flex-col gap-3", tarjeta && "tarjeta rounded-[22px] bg-bloque px-5 pt-5 pb-3", linea && "border-t border-separador pt-5")}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[16px] font-semibold">{titulo}</h2>
         {accion}

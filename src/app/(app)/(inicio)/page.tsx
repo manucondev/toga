@@ -42,7 +42,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
   const elementos: ElementoHoy[] = [
     ...plazos.map((p): ElementoHoy => ({
       id: `plazo-${p.id}`, tipo: "plazo", fecha: p.vencimiento, hora: null, titulo: p.descripcion, detalle: null,
-      expediente: p.expedientes, responsable: responsableDe(p.expedientes), prioridad: null,
+      expediente: p.expedientes, responsable: responsableDe(p.expedientes), prioridad: null, inicio: p.fecha_inicio,
     })),
     ...eventos
       .filter((e) => diaMadrid(e.inicio) >= hoy)
@@ -77,7 +77,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
   const nombre = usuario.nombre.split(/\s+/)[0];
 
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="min-w-0">
           <h1 className="text-[30px] leading-tight font-bold tracking-[-0.03em] sm:text-[34px]">Hoy</h1>
@@ -99,7 +99,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
           debajo la semana con las próximas citas (lo pidió Manuel, 29-12-2026), las cifras y la lista. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {/* La tarjeta naranja: lo primero que vence, cuándo, y quién lo lleva. Las cifras de la semana van debajo. */}
-        <div className="acento t-entra relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 max-lg:order-1 sm:p-6" style={{ "--i": 0 } as React.CSSProperties}>
+        <div className="acento t-entra relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 max-lg:order-1" style={{ "--i": 0 } as React.CSSProperties}>
           <div className="flex items-center gap-6">
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-[26px] leading-[1.1] font-semibold tracking-[-0.025em] sm:text-[32px]">
@@ -198,7 +198,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <div className="tarjeta t-entra min-w-0 rounded-[26px] bg-bloque px-4 pt-4 pb-2 max-lg:order-4 sm:px-5" style={{ "--i": 4 } as React.CSSProperties}>
+        <div className="tarjeta t-entra min-w-0 rounded-[26px] bg-bloque px-5 pt-5 pb-2 max-lg:order-4" style={{ "--i": 4 } as React.CSSProperties}>
           <div className="mb-1 flex items-baseline">
             <h2 className="text-[16px] font-semibold">Próximas dos semanas</h2>
             <Link href={`/agenda?ver=${alcance}`} className="ml-auto text-[13px] font-medium text-acento-hondo hover:underline">Ver la agenda</Link>
@@ -229,7 +229,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 max-lg:order-5">
-          <div data-testid="por-revisar" className="tarjeta t-entra rounded-[26px] bg-bloque px-5 py-4" style={{ "--i": 4 } as React.CSSProperties}>
+          <div data-testid="por-revisar" className="tarjeta t-entra rounded-[26px] bg-bloque p-5" style={{ "--i": 4 } as React.CSSProperties}>
             {/* La becaria no revisa: para ella es lo que espera a un abogado (B14). */}
             <div className="mb-1.5">
               <h2 className="text-[16px] font-semibold">{puedeEditar(usuario.rol) ? "Leídos por la IA" : "Pendientes de revisar por un abogado"}</h2>
@@ -340,6 +340,7 @@ function Dia({ dia, hoy }: { dia: DiaHoy; hoy: string }) {
           titulo={e.titulo}
           subtitulo={[TIPO[e.tipo], e.detalle].filter(Boolean).join(", ")}
           rojo={e.tipo === "plazo" && (vencido || dia.urgencia === "hoy")}
+          consumido={e.tipo === "plazo" && e.inicio ? transcurrido(e.inicio, e.fecha, hoy) : undefined}
           expediente={e.expediente}
           responsable={e.responsable}
         />
@@ -364,6 +365,8 @@ function Bloque({ etiqueta, pie, roja = false, urgencia, children }: { etiqueta:
 function Asiento(p: {
   href: string; hora?: string | null; titulo: string; subtitulo: string; rojo?: boolean;
   expediente: { numero: string } | null; responsable: string | null;
+  /** Solo plazos: la parte ya consumida (0 a 1), que se dibuja como una barra fina bajo el subtítulo. */
+  consumido?: number;
 }) {
   return (
     <li>
@@ -378,6 +381,18 @@ function Asiento(p: {
             <span className="cifras sm:hidden">{[p.hora, p.expediente?.numero].filter(Boolean).join(" · ")}{(p.hora || p.expediente) && " · "}</span>
             {p.subtitulo}
           </span>
+          {p.consumido !== undefined && (
+            <span
+              role="meter"
+              aria-label="Plazo consumido"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(p.consumido * 100)}
+              className="mt-1.5 block h-1 w-full max-w-[180px] overflow-hidden rounded-full bg-velo/10"
+            >
+              <span className={cn("block h-full rounded-full", p.rojo ? "bg-rojo" : "bg-naranja")} style={{ width: `${Math.round(p.consumido * 100)}%` }} />
+            </span>
+          )}
         </span>
         <span className="text-right whitespace-nowrap max-sm:hidden">
           {p.hora && <span className="cifras block font-semibold">{p.hora}</span>}

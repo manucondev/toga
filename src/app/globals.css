@@ -279,7 +279,7 @@
 :root:has(.cristal:not(.oscuro)) {
   color-scheme: light;
   /* El fondo, un gris cálido algo más oscuro que el vidrio: sobre un fondo blanco el vidrio blanco no se ve. */
-  --fondo-liso: #e7e4df;
+  --fondo-liso: #e9e3dc;
   --vidrio-reflejo: none;
   --vidrio-relleno: linear-gradient(180deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.56));
   --vidrio-desenfoque: 28px;
@@ -322,6 +322,17 @@
    Carbón liso: los dos resplandores naranjas se quitaron el 29-12-2026 (Manuel prefiere el fondo de la portada). */
 html:has(.cristal) {
   background: var(--fondo-liso);
+}
+/* En claro, una luz cálida y suave detrás del vidrio (arriba a la derecha, un melocotón; abajo a la izquierda, un
+   gris verdoso): sobre un fondo liso el vidrio blanco no se distingue del fondo. Fija, para que no se mueva al bajar. */
+html:has(.cristal:not(.oscuro)) {
+  background:
+    radial-gradient(55% 45% at 88% 6%, #f4c7a1 0%, rgb(244 199 161 / 0) 70%),
+    radial-gradient(45% 50% at 62% 58%, #efe2d2 0%, rgb(239 226 210 / 0) 70%),
+    radial-gradient(50% 55% at 4% 96%, #d6dcd9 0%, rgb(214 220 217 / 0) 70%),
+    radial-gradient(40% 40% at 30% 20%, #f3ece4 0%, rgb(243 236 228 / 0) 70%),
+    #e9e3dc;
+  background-attachment: fixed;
 }
 html:has(.cristal) body {
   background: transparent;
@@ -404,36 +415,40 @@ body:has(.cristal:not(.oscuro)) [data-slot="tabs-list"][data-variant="pildora"] 
   color: #fff;
   background: #ad4509; /* el texto atenuado del anillo y del número de expediente, a 4,5:1 o más */
 }
-/* La entrada del menú en la que estás: cristal teñido de naranja, con el mismo canto que los paneles. */
+/* La entrada del menú en la que estás, en los dos modos: una pieza de cristal naranja (degradado de arriba abajo,
+   canto de luz arriba y sombra corta) con el texto en blanco a 4,5:1 o más en el tono más claro (#c25510). Con el
+   menú plegado es un círculo; desplegado, una píldora. */
 .entrada-actual {
   position: relative;
   border-radius: 9999px !important;
   color: #fff !important;
-  background: rgb(214 92 18 / 0.42);
-  box-shadow: inset 0 0 0 1px rgb(255 150 80 / 0.22);
+  font-weight: 600;
+  background: linear-gradient(180deg, #c25510, #a8430a);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(120 45 5 / 0.25),
+    0 6px 14px -6px rgb(150 60 10 / 0.55);
 }
 .entrada-actual:hover {
-  background: rgb(214 92 18 / 0.5);
+  background: linear-gradient(180deg, #b84f0d, #9e3f09);
 }
 .entrada-actual svg {
-  color: #ffd2ad;
-}
-/* En claro: naranja suave con el texto en el naranja hondo (6:1), sin blanco sobre naranja claro. */
-.cristal:not(.oscuro) .entrada-actual {
-  color: var(--acento-hondo) !important;
-  background: var(--acento-suave);
-  box-shadow: inset 0 0 0 1px rgb(196 80 10 / 0.18);
-}
-.cristal:not(.oscuro) .entrada-actual:hover {
-  background: #fbdcc4;
-}
-.cristal:not(.oscuro) .entrada-actual svg {
-  color: var(--acento-hondo);
+  color: #fff;
 }
 @media (prefers-reduced-transparency: reduce) {
-  .oscuro .entrada-actual {
-    background: #9a4310;
+  .entrada-actual {
+    background: #a8430a;
   }
+}
+/* El menú plegado se apoya en el fondo, sin panel: el vidrio y su canto solo aparecen al desplegarlo. */
+.menu-lateral::before,
+.menu-lateral::after {
+  transition: opacity 200ms ease-out;
+}
+.menu-lateral[data-plegada]::before,
+.menu-lateral[data-plegada]::after {
+  opacity: 0;
 }
 .cristal ::selection {
   background: color-mix(in oklch, var(--acento) 45%, transparent);
@@ -922,6 +937,7 @@ input[type="time"]::-webkit-date-and-time-value {
 select:not([data-slot]) {
   -webkit-appearance: none;
   appearance: none;
+  border-radius: 12px !important; /* el mismo radio que los campos de texto */
   min-width: 0;
   max-width: 100%;
   padding-right: 2rem;

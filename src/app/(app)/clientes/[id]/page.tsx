@@ -140,7 +140,7 @@ export default async function FichaCliente({ params }: PageProps<"/clientes/[id]
 
 function Resumen({ etiqueta, testid, negra, children }: { etiqueta: string; testid?: string; negra?: boolean; children: React.ReactNode }) {
   return (
-    <div data-testid={testid} className={cn("min-w-0 rounded-2xl bg-bloque px-4 py-3.5", negra && "acento")}>
+    <div data-testid={testid} className={cn("min-w-0 rounded-2xl bg-bloque px-5 py-4", negra && "acento")}>
       <dt className={cn("text-[12.5px] font-medium text-muted-foreground", negra && "text-white")}>{etiqueta}</dt>
       <dd className="mt-2">{children}</dd>
     </div>

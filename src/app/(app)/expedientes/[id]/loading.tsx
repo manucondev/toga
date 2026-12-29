@@ -16,7 +16,7 @@ export default function CargandoExpediente() {
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-4">
         {/* Como la página sin señalamiento próximo: la cuenta atrás a dos columnas y un panel con dos cifras. */}
-        <div className="acento flex h-[112px] flex-col rounded-[22px] p-4 lg:col-span-2">
+        <div className="acento flex h-[112px] flex-col rounded-[22px] p-5 lg:col-span-2">
           <span className="t-esqueleto h-9 w-24 rounded-md bg-white/20" />
           <span className="t-esqueleto mt-3 h-3 w-3/4 rounded-md bg-white/15" />
         </div>
@@ -43,7 +43,7 @@ export default function CargandoExpediente() {
         ))}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className="tarjeta flex flex-col rounded-[22px] bg-bloque px-5 pt-4 pb-3">
+        <div className="tarjeta flex flex-col rounded-[22px] bg-bloque px-5 pt-5 pb-3">
           <h2 className="mb-2 text-[16px] font-semibold">Últimas actuaciones</h2>
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex flex-col gap-1.5 border-b py-2.5">
@@ -52,7 +52,7 @@ export default function CargandoExpediente() {
             </div>
           ))}
         </div>
-        <div className="tarjeta flex flex-col rounded-[22px] bg-bloque px-5 pt-4 pb-3">
+        <div className="tarjeta flex flex-col rounded-[22px] bg-bloque px-5 pt-5 pb-3">
           <h2 className="mb-2 text-[16px] font-semibold">Plazos pendientes</h2>
           {[0, 1].map((i) => (
             <div key={i} className="flex flex-col gap-2 border-b py-3">

@@ -23,18 +23,20 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
   // Modo oscuro salvo que el usuario haya elegido el claro (botón al pie del menú).
   const oscuro = almacen.get("toga-tema")?.value !== "claro";
 
-  // Usuario, rol y salida, al pie del menú. Con el menú plegado quedan solo las iniciales y el botón de salir.
+  // Usuario, rol, tema y salida, al pie del menú. Con el menú plegado queda solo el avatar; al desplegarlo, lo demás.
   const pie = (
-    <div className="flex items-center gap-2.5 group-data-[plegada]/lateral:flex-col">
+    <div className="flex items-center gap-2.5">
       <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-acento text-[11.5px] font-semibold text-white">
         {iniciales(usuario.nombre)}
       </span>
-      <span data-testid="usuario-actual" className="min-w-0 flex-1 leading-tight group-data-[plegada]/lateral:sr-only">
+      <span data-testid="usuario-actual" className="min-w-0 flex-1 leading-tight whitespace-nowrap group-data-[plegada]/lateral:sr-only">
         <span className="block truncate text-[13px] font-semibold">{usuario.nombre}</span>
         <span className="block text-xs text-muted-foreground">{ROLES[usuario.rol]}</span>
       </span>
-      <CambiarTema inicial={oscuro ? "oscuro" : "claro"} />
-      <form action={cerrarSesion}>
+      <div className="group-data-[plegada]/lateral:hidden">
+        <CambiarTema inicial={oscuro ? "oscuro" : "claro"} />
+      </div>
+      <form action={cerrarSesion} className="group-data-[plegada]/lateral:hidden">
         <button type="submit" className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:bg-velo/[0.08] hover:text-foreground">
           <LogOut className="size-3.5" aria-hidden />
           <span className="group-data-[plegada]/lateral:sr-only">Salir</span>
@@ -48,7 +50,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
     // En móvil el panel ocupa toda la pantalla, sin desenfoque.
     <div className={`cristal flex min-h-full flex-1${oscuro ? " oscuro" : ""}`}>
       <BarraLateral usuario={usuario} plegadaInicial={plegada} pie={pie} recientes={recientes} />
-      <div className="relative flex min-w-0 flex-1 flex-col md:my-3 md:mr-3 md:ml-2">
+      <div className="relative flex min-w-0 flex-1 flex-col md:my-4 md:mr-4">
         <Cabecera>
           <CajonMovil usuario={usuario} pie={pie} />
           <Link href="/" className="text-lg font-semibold tracking-[-0.02em] md:hidden">Toga</Link>

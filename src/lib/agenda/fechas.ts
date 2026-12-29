@@ -71,3 +71,27 @@ export function diaCorto(dia: string, hoy = hoyMadrid()): string {
     .toLocaleDateString("es-ES", { day: "numeric", month: "short", ...(conAnio ? { year: "numeric" } : {}), timeZone: "UTC" })
     .replace(".", "");
 }
+
+const DIA_MES = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "UTC" });
+const DIA_MES_ANO = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/**
+ * Agrupa filas con fecha pasada por día de Madrid («Hoy», «Ayer», «20 de diciembre», con el año si no es el actual),
+ * del día más reciente al más antiguo, sin cambiar el orden de las filas dentro de cada día. Para listas que antes
+ * repetían la fecha en cada fila (actividad de la IA, bitácora).
+ */
+export function agruparPorDiaPasado<T>(filas: T[], instante: (fila: T) => string, hoy: string) {
+  const dias = new Map<string, T[]>();
+  for (const f of filas) {
+    const dia = diaMadrid(instante(f));
+    dias.set(dia, [...(dias.get(dia) ?? []), f]);
+  }
+  return [...dias.keys()]
+    .sort((a, b) => b.localeCompare(a))
+    .map((dia) => {
+      const fecha = new Date(`${dia}T12:00:00Z`);
+      const etiqueta =
+        dia === hoy ? "Hoy" : dia === sumarDias(hoy, -1) ? "Ayer" : (dia.slice(0, 4) === hoy.slice(0, 4) ? DIA_MES : DIA_MES_ANO).format(fecha);
+      return { dia, etiqueta, filas: dias.get(dia)! };
+    });
+}

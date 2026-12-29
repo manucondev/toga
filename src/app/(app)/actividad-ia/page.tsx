@@ -2,15 +2,19 @@ import { notFound } from "next/navigation";
 import { NumeroExpediente } from "@/components/numero-expediente";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Fragment } from "react";
+import { agruparPorDiaPasado, horaMadrid, hoyMadrid } from "@/lib/agenda/fechas";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 const FUNCIONES = { lectura: "Lectura de documento", asistente: "Asistente", importacion: "Importación", mcp: "MCP" } as const;
 /** Coste en dólares con coma decimal y hasta cuatro decimales: «0,0123 US$». */
 const COSTE = new Intl.NumberFormat("es-ES", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
-const FECHA = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", dateStyle: "short", timeStyle: "short" });
 
-/** «Actividad de la IA» (CA-4.10): cada llamada a un modelo del despacho, para el socio. Misma tabla que Expedientes. */
+/**
+ * «Actividad de la IA» (CA-4.10): cada llamada a un modelo del despacho, para el socio. Misma tabla que Expedientes,
+ * agrupada por día («Hoy», «Ayer», «20 de diciembre»): cada fila lleva solo la hora.
+ */
 export default async function ActividadIa() {
   const usuario = await obtenerUsuarioActual();
   if (usuario.rol !== "socio") notFound();
@@ -27,7 +31,7 @@ export default async function ActividadIa() {
   }>;
   const total = filas.reduce((a, f) => a + Number(f.coste_estimado), 0);
   return (
-    <section className="flex flex-col gap-5">
+    <section className="flex flex-col gap-4">
       <div>
         <h1 className="text-[30px] leading-[1.15]">Actividad de la IA</h1>
         <p className="text-sm text-muted-foreground">Últimas {filas.length} llamadas a modelos de IA del despacho · coste estimado {COSTE.format(total)}.</p>
@@ -35,7 +39,7 @@ export default async function ActividadIa() {
       <Table data-testid="actividad-ia">
         <TableHeader>
           <TableRow>
-            <TableHead>Fecha</TableHead>
+            <TableHead>Hora</TableHead>
             <TableHead>Persona</TableHead>
             <TableHead>Función</TableHead>
             <TableHead>Expediente</TableHead>
@@ -47,9 +51,14 @@ export default async function ActividadIa() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {filas.map((f) => (
+          {agruparPorDiaPasado(filas, (f) => f.created_at, hoyMadrid()).map((g) => (
+            <Fragment key={g.dia}>
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={9} className="pt-5 pb-1.5 text-[13px] font-semibold">{g.etiqueta}</TableCell>
+              </TableRow>
+          {g.filas.map((f) => (
             <TableRow key={f.id}>
-              <TableCell className="cifras">{FECHA.format(new Date(f.created_at))}</TableCell>
+              <TableCell className="cifras">{horaMadrid(f.created_at)}</TableCell>
               <TableCell>{f.perfiles?.nombre ?? "—"}</TableCell>
               <TableCell>{FUNCIONES[f.funcion]}</TableCell>
               <TableCell>{f.expedientes ? <NumeroExpediente numero={f.expedientes.numero} /> : "—"}</TableCell>
@@ -59,6 +68,8 @@ export default async function ActividadIa() {
               <TableCell>{f.seudonimizado ? "Seudonimizados" : <Badge variant="outline">Sin seudonimizar</Badge>}</TableCell>
               <TableCell title={f.detalle ?? undefined}>{f.resultado === "ok" ? "Bien" : f.resultado === "rechazado" ? "Rechazada" : "Error"}</TableCell>
             </TableRow>
+          ))}
+            </Fragment>
           ))}
         </TableBody>
       </Table>

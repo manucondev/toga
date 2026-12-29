@@ -1,4 +1,5 @@
 import { EstadoExpediente, EtiquetaConfidencial } from "@/components/estado-expediente";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { Iniciales } from "@/components/iniciales";
 import { NumeroExpediente } from "@/components/numero-expediente";
@@ -9,7 +10,6 @@ import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { leerFiltros } from "@/lib/expedientes/filtros";
 import { ESTADOS_EXPEDIENTE, JURISDICCIONES, puedeEditar } from "@/lib/vocabulario";
 
-const claseSelect = "h-9 rounded-lg border border-input bg-background px-2 text-sm";
 
 export default async function ListaExpedientes({ searchParams }: PageProps<"/expedientes">) {
   const filtros = leerFiltros(await searchParams);
@@ -28,14 +28,14 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
       </div>
 
       {/* key: al cambiar los filtros (p. ej. "Quitar filtros") los desplegables se regeneran con sus valores. */}
-      <form key={JSON.stringify(filtros)} className="flex flex-wrap items-end gap-3 text-sm" aria-label="Filtros">
+      <form key={JSON.stringify(filtros)} className="flex flex-wrap items-center gap-2 text-sm" aria-label="Filtros">
         <Filtro id="estado" etiqueta="Estado" valor={filtros.estado} opciones={Object.entries(ESTADOS_EXPEDIENTE)} />
         <Filtro id="materia" etiqueta="Materia" valor={filtros.materia} opciones={opciones.materias.map((m) => [m, m])} />
         <Filtro id="jurisdiccion" etiqueta="Jurisdicción" valor={filtros.jurisdiccion} opciones={Object.entries(JURISDICCIONES)} />
         <Filtro id="responsable" etiqueta="Responsable" valor={filtros.responsable} opciones={opciones.responsables.map((r) => [r.id, r.nombre])} />
-        <Button type="submit" variant="outline">Filtrar</Button>
+        <Button type="submit" variant="outline" className="h-9 rounded-full">Filtrar</Button>
         {hayFiltros && (
-          <Link href="/expedientes" className="py-2 text-sm font-medium text-naranja hover:underline">Quitar filtros</Link>
+          <Link href="/expedientes" className="px-2 py-2 text-sm font-medium text-naranja hover:underline">Quitar filtros</Link>
         )}
       </form>
 
@@ -47,7 +47,9 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
               <TableHead>Cliente</TableHead>
               <TableHead className="hidden md:table-cell">Jurisdicción</TableHead>
               <TableHead className="hidden lg:table-cell">Responsable</TableHead>
-              <TableHead>Estado</TableHead>
+              {/* Sin una etiqueta de estado en cada fila: solo se marca lo que se sale de lo normal (suspendido,
+                  cerrado). Abierto y en trámite se filtran arriba. */}
+              <TableHead><span className="sr-only">Estado</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -72,7 +74,7 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
                     )}
                   </TableCell>
                   <TableCell>
-                    <EstadoExpediente estado={e.estado} />
+                    {e.estado !== "abierto" && e.estado !== "en_tramite" && <EstadoExpediente estado={e.estado} />}
                   </TableCell>
                 </TableRow>
               );
@@ -86,16 +88,35 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
   );
 }
 
+/**
+ * Un filtro en una píldora con su nombre dentro («Estado  Todos ⌄»). El desplegable nativo ocupa toda la píldora, así
+ * se abre al pulsar en cualquier punto y sigue siendo accesible por su etiqueta. Con un valor elegido, la píldora pasa
+ * a tinta para que se vea qué está filtrando.
+ */
 function Filtro({ id, etiqueta, valor, opciones }: { id: string; etiqueta: string; valor?: string; opciones: [string, string][] }) {
+  const activo = Boolean(valor);
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs text-muted-foreground">{etiqueta}</label>
-      <select id={id} name={id} defaultValue={valor ?? ""} className={claseSelect}>
+    <div
+      className={
+        activo
+          ? "relative flex h-9 items-center gap-2 rounded-full bg-tinta pr-3 pl-3.5 text-white"
+          : "relative flex h-9 items-center gap-2 rounded-full bg-bloque pr-3 pl-3.5 shadow-[inset_0_0_0_1px_var(--separador)] hover:bg-velo/[0.06]"
+      }
+    >
+      <label htmlFor={id} className={activo ? "text-white/75" : "text-muted-foreground"}>{etiqueta}</label>
+      <select
+        id={id}
+        name={id}
+        data-slot="filtro"
+        defaultValue={valor ?? ""}
+        className="max-w-[14rem] cursor-pointer appearance-none truncate bg-transparent pr-5 font-medium outline-none [&>option]:text-foreground focus-visible:underline"
+      >
         <option value="">Todos</option>
         {opciones.map(([v, t]) => (
           <option key={v} value={v}>{t}</option>
         ))}
       </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3 size-3.5 opacity-70" />
     </div>
   );
 }

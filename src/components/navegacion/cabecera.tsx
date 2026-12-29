@@ -9,7 +9,8 @@ const CON_BUSCADOR = new Set(["/", "/expedientes", "/clientes"]);
 
 /**
  * Cabecera del panel. En el móvil siempre está (lleva el menú y la búsqueda); en escritorio solo donde se busca
- * para empezar, y en las demás pantallas deja un margen en su lugar.
+ * para empezar, sin caja: la píldora de búsqueda sobre el fondo, alineada con el contenido. En las demás pantallas
+ * deja un margen en su lugar.
  */
 export function Cabecera({ children }: { children: React.ReactNode }) {
   const conBuscador = CON_BUSCADOR.has(usePathname());
@@ -17,7 +18,7 @@ export function Cabecera({ children }: { children: React.ReactNode }) {
     <>
       <header
         className={cn(
-          "sticky top-0 z-30 flex h-14 items-center gap-3 bg-[color-mix(in_srgb,var(--fondo-liso)_94%,transparent)] px-4 md:h-16 md:rounded-[22px] md:bg-bloque md:px-8 md:backdrop-blur-xl",
+          "sticky top-0 z-30 flex h-14 items-center gap-3 bg-[color-mix(in_srgb,var(--fondo-liso)_94%,transparent)] px-4 md:static md:mx-auto md:h-11 md:w-full md:max-w-6xl md:bg-transparent md:px-8",
           !conBuscador && "md:hidden",
         )}
       >

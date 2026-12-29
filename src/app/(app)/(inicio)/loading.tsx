@@ -13,7 +13,7 @@ export default function CargandoHoy() {
         <p className="mt-0.5 text-[13.5px] text-muted-foreground first-letter:uppercase">{fechaHoy(hoyMadrid())}</p>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <div className="acento flex h-[300px] flex-col rounded-[26px] p-6 max-lg:order-1">
+        <div className="acento flex h-[300px] flex-col rounded-[26px] p-5 max-lg:order-1">
           <span className="t-esqueleto h-8 w-3/4 rounded-lg bg-white/20" />
           <span className="t-esqueleto mt-3 h-3.5 w-1/2 rounded-md bg-white/15" />
           <span className="t-esqueleto mt-auto h-9 w-40 rounded-full bg-white/20" />
@@ -33,7 +33,7 @@ export default function CargandoHoy() {
         ))}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <div className="tarjeta rounded-[26px] bg-bloque px-5 pt-4 pb-2 max-lg:order-4">
+        <div className="tarjeta rounded-[26px] bg-bloque px-5 pt-5 pb-2 max-lg:order-4">
           <h2 className="mb-1 text-[16px] font-semibold">Próximas dos semanas</h2>
           {[2, 1, 2].map((filas, i) => (
             <div key={i} className="grid grid-cols-[minmax(0,1fr)] gap-x-3.5 border-t py-3 first:border-t-0 sm:grid-cols-[78px_minmax(0,1fr)]">
@@ -56,7 +56,7 @@ export default function CargandoHoy() {
             </div>
           ))}
         </div>
-        <div className="tarjeta h-fit rounded-[26px] bg-bloque px-5 py-4 max-lg:order-5">
+        <div className="tarjeta h-fit rounded-[26px] bg-bloque p-5 max-lg:order-5">
           <h2 className="mb-3 text-[16px] font-semibold">Leídos por la IA</h2>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex justify-between gap-3 py-2">

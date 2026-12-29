@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diaCorto, diaLargo, horaMadrid, instanteMadrid, lunesDe, mayusculaInicial } from "./fechas";
+import { diaCorto, diaLargo, horaMadrid, instanteMadrid, lunesDe, mayusculaInicial, agruparPorDiaPasado } from "./fechas";
 
 describe("fechas de Madrid", () => {
   it("cambio_de_hora_de_2026", () => {
@@ -32,5 +32,31 @@ describe("fecha corta de las listas (V-8)", () => {
   it("sin año si es el actual, con año si no", () => {
     expect(diaCorto("2026-12-29", "2026-12-28")).toBe("29 dic");
     expect(diaCorto("2027-03-04", "2026-12-28")).toBe("4 mar 2027");
+  });
+});
+
+describe("agruparPorDiaPasado", () => {
+  const hoy = "2026-12-29";
+  const filas = [
+    { id: "a", created_at: "2026-12-29T09:00:00Z" },
+    { id: "b", created_at: "2026-12-28T23:30:00Z" }, // ya es 29 en Madrid
+    { id: "c", created_at: "2026-12-28T10:00:00Z" },
+    { id: "d", created_at: "2026-12-20T10:00:00Z" },
+    { id: "e", created_at: "2025-12-31T10:00:00Z" },
+  ];
+
+  it("agrupa por día de Madrid, del más reciente al más antiguo, y conserva el orden dentro del día", () => {
+    const grupos = agruparPorDiaPasado(filas, (f) => f.created_at, hoy);
+    expect(grupos.map((g) => g.dia)).toEqual(["2026-12-29", "2026-12-28", "2026-12-20", "2025-12-31"]);
+    expect(grupos[0].filas.map((f) => f.id)).toEqual(["a", "b"]);
+  });
+
+  it("llama «Hoy» y «Ayer» a los dos últimos días y pone la fecha al resto, con el año si no es el actual", () => {
+    const grupos = agruparPorDiaPasado(filas, (f) => f.created_at, hoy);
+    expect(grupos.map((g) => g.etiqueta)).toEqual(["Hoy", "Ayer", "20 de diciembre", "31 de diciembre de 2025"]);
+  });
+
+  it("sin filas no hay grupos", () => {
+    expect(agruparPorDiaPasado([], (f: { created_at: string }) => f.created_at, hoy)).toEqual([]);
   });
 });
