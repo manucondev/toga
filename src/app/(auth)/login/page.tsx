@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Portada y acceso a la vez, en el oscuro de la app (.cristal) pero sin los resplandores (.portada, globals.css).
+ * Portada y acceso a la vez, en el oscuro de la app (.cristal).
  * Arriba, qué es Toga, la pantalla «Hoy» de verdad (captura de CI con los datos de demostración) y el acceso; debajo,
  * lo que hace. Todo lo que se cuenta existe en la app: plazos en días hábiles sin agosto, Navidad ni festivos
  * (src/lib/plazos), propuestas de la IA que hay que aceptar y seudonimización antes de llamar al modelo
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
  */
 export default function PaginaLogin() {
   return (
-    <div className="cristal portada min-h-dvh text-foreground">
+    <div className="cristal min-h-dvh text-foreground">
       <header className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 md:px-8">
         <LogoToga className="size-6 text-tinta" />
         <span className="text-[19px] font-semibold tracking-[-0.02em]">Toga</span>

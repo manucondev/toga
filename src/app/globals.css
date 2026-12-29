@@ -214,15 +214,13 @@
 :root:has(.cristal) {
   color-scheme: dark;
   --fondo-liso: #171412;
-  --vidrio-reflejo: linear-gradient(115deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.05) 46%, rgb(255 255 255 / 0) 62%);
-  --vidrio-relleno: var(--vidrio-reflejo), linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.04));
+  /* Sin brillo diagonal ni degradado (29-12-2026): el reflejo en cada panel era de lo que más delataba la IA. */
+  --vidrio-reflejo: none;
+  --vidrio-relleno: rgb(255 255 255 / 0.05);
   --vidrio-desenfoque: 24px;
-  /* El canto: luz arriba a la izquierda, casi nada en el centro, un reflejo más suave abajo a la derecha. */
-  --vidrio-canto: linear-gradient(160deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.06) 40%, rgb(255 255 255 / 0.03) 70%, rgb(255 255 255 / 0.16));
-  --vidrio-sombra:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 1px 2px rgb(0 0 0 / 0.3),
-    0 20px 40px -20px rgb(0 0 0 / 0.65);
+  /* El canto: una línea fina y pareja; la luz arriba a la izquierda era otro brillo de más. */
+  --vidrio-canto: rgb(255 255 255 / 0.09);
+  --vidrio-sombra: 0 1px 2px rgb(0 0 0 / 0.25);
   --tinta: #f2efeb;
   --segunda: #bdb6ae;
   --tercera: #c4bdb5;
@@ -267,31 +265,15 @@
   --lapiz: var(--segunda);
 }
 /* El fondo va en html y no en el body (N-13): así también pinta el hueco reservado de la barra de desplazamiento.
-   Los dos resplandores naranjas (arriba a la derecha y abajo a la izquierda, lo que el cristal deja ver) van en un
-   ::before fijo, que se compone una vez; `background-attachment: fixed` obligaba a repintar el fondo en cada scroll. */
+   Carbón liso: los dos resplandores naranjas se quitaron el 29-12-2026 (Manuel prefiere el fondo de la portada). */
 html:has(.cristal) {
   background: var(--fondo-liso);
 }
 html:has(.cristal) body {
   background: transparent;
 }
-html:has(.cristal)::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(45% 40% at 92% 0%, rgb(200 82 14 / 0.3), rgb(200 82 14 / 0) 70%),
-    radial-gradient(40% 35% at 0% 100%, rgb(200 82 14 / 0.16), rgb(200 82 14 / 0) 70%);
-}
 .cristal {
   color: var(--tinta);
-}
-/* La portada va en el mismo oscuro, pero lisa: los resplandores naranjas, en una página de venta, eran el fondo de
-   cualquier web hecha con IA. */
-html:has(.portada)::before {
-  display: none;
 }
 /* Lo que en claro era una píldora negra con texto blanco (pestaña elegida, «Mios / Despacho», «Semana / Mes»): en
    oscuro, cristal blanco al 12 % con texto blanco. El naranja queda para la entrada del menú en la que estás y para
@@ -300,7 +282,7 @@ body:has(.cristal) .bg-tinta,
 body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"][data-state="active"] {
   background: rgb(255 255 255 / 0.12) !important;
   color: #fff !important;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 /* Tira de pestañas que no cabe (N-15): se difumina el lado en el que queda algo oculto. */
 [data-slot="tabs-list"][data-izq] {
@@ -344,7 +326,6 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
 }
 .cristal .tarjeta {
   position: relative;
-  background-image: var(--vidrio-reflejo), linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0));
   box-shadow: var(--vidrio-sombra);
 }
 /* La tarjeta naranja: el único color fuerte de cada pantalla. Texto blanco puro, a 4,8:1 en el tono más claro; sin
@@ -352,27 +333,18 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
 .cristal .acento {
   position: relative;
   color: #fff;
-  background:
-    linear-gradient(150deg, #c24e0c 0%, #bb4b0b 55%, #b0460a 100%);
-  box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.35),
-    inset 0 -1px 2px rgb(0 0 0 / 0.12),
-    0 1px 2px rgb(40 30 20 / 0.08),
-    0 14px 30px -16px rgb(40 30 20 / 0.35);
+  background: #bb4b0b;
 }
 /* La entrada del menú en la que estás: cristal teñido de naranja, con el mismo canto que los paneles. */
 .entrada-actual {
   position: relative;
   border-radius: 9999px !important;
   color: #fff !important;
-  background: linear-gradient(180deg, rgb(230 110 30 / 0.55), rgb(196 80 10 / 0.42));
-  box-shadow:
-    inset 0 1px 0 rgb(255 200 150 / 0.5),
-    inset 0 0 0 1px rgb(255 160 90 / 0.25),
-    0 6px 18px -8px rgb(230 100 20 / 0.65);
+  background: rgb(214 92 18 / 0.42);
+  box-shadow: inset 0 0 0 1px rgb(255 150 80 / 0.22);
 }
 .entrada-actual:hover {
-  background: linear-gradient(180deg, rgb(235 118 36 / 0.62), rgb(200 84 12 / 0.5));
+  background: rgb(214 92 18 / 0.5);
 }
 .entrada-actual svg {
   color: #ffd2ad;
@@ -381,18 +353,6 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
   .entrada-actual {
     background: #9a4310;
   }
-}
-.cristal .acento::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(140deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.05) 40%, rgb(255 255 255 / 0.1) 80%, rgb(255 255 255 / 0.4));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .cristal ::selection {
   background: color-mix(in oklch, var(--acento) 45%, transparent);
