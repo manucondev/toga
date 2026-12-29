@@ -77,6 +77,13 @@ export function SalgoDelJuzgado({ expedienteId, numero }: { expedienteId: string
                 rows={5}
                 placeholder={`Ej.: «${EJEMPLO}»`}
                 onChange={(e) => setTexto(e.target.value)}
+                // Intro hace salto de línea; Ctrl+Intro (o ⌘+Intro) envía (B4).
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    if (texto.trim() && !enviando) enviar();
+                  }
+                }}
                 className="min-h-28 w-full resize-y rounded-xl bg-bloque px-3.5 py-2.5 text-[15px] outline-none ring-1 ring-transparent placeholder:text-tercera focus:ring-input disabled:opacity-60"
               />
               {voz.grabando && <TranscripcionEnVivo texto={voz.provisional} />}

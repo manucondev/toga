@@ -8,14 +8,17 @@ import { entrarComo } from "./ayudas";
 
 const DICTADO = "Vista del juicio: el juez la ha suspendido, nueva fecha más adelante; hay que pedir el informe pericial y avisar al cliente.";
 
-async function dictarDesdeLaFicha(page: Page) {
+/** Envía con el botón o, con `teclado`, con Ctrl+Intro (B4). */
+async function dictarDesdeLaFicha(page: Page, teclado = false) {
   await page.goto("/expedientes");
   await page.getByRole("link", { name: /· Despido disciplinario$/ }).first().click();
   await page.getByTestId("salgo-del-juzgado").click();
   const dialogo = page.getByRole("dialog");
   await expect(dialogo.getByText(/nada se guarda hasta que lo confirmes/)).toBeVisible();
-  await dialogo.getByLabel("Lo que ha pasado").fill(DICTADO);
-  await dialogo.getByRole("button", { name: "Convertir en propuestas" }).click();
+  const cuadro = dialogo.getByLabel("Lo que ha pasado");
+  await cuadro.fill(DICTADO);
+  if (teclado) await cuadro.press("Control+Enter");
+  else await dialogo.getByRole("button", { name: "Convertir en propuestas" }).click();
   await expect(page).toHaveURL(/\/asistente\?c=[0-9a-f-]{36}/, { timeout: 20_000 });
   await expect(page.getByTestId("etiqueta-dictado")).toBeVisible();
   await expect(page.getByTestId("mensaje-usuario").first()).toContainText(DICTADO);
@@ -60,7 +63,7 @@ test("dictado_se_convierte_en_propuestas_y_nada_se_guarda_sin_confirmar", async 
 
 test("a_la_becaria_no_se_le_propone_lo_que_no_podria_confirmar", async ({ page }) => {
   await entrarComo(page, "becaria");
-  await dictarDesdeLaFicha(page);
+  await dictarDesdeLaFicha(page, true);
   const propuestas = page.getByTestId("propuesta");
   // Anotación, tarea y borrador; el señalamiento no, porque la RLS no la deja crear eventos.
   await expect(propuestas).toHaveCount(3, { timeout: 20_000 });
