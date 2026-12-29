@@ -278,16 +278,19 @@
  */
 :root:has(.cristal:not(.oscuro)) {
   color-scheme: light;
-  --fondo-liso: #f1efec;
+  /* El fondo, un gris cálido algo más oscuro que el vidrio: sobre un fondo blanco el vidrio blanco no se ve. */
+  --fondo-liso: #e7e4df;
   --vidrio-reflejo: none;
-  --vidrio-relleno: rgb(255 255 255 / 0.66);
-  --vidrio-desenfoque: 24px;
-  --vidrio-canto: rgb(31 34 38 / 0.08);
-  --vidrio-sombra: 0 1px 2px rgb(31 34 38 / 0.05), 0 8px 24px -14px rgb(31 34 38 / 0.12);
-  --bloque: rgb(255 255 255 / 0.72);
+  --vidrio-relleno: linear-gradient(180deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.56));
+  --vidrio-desenfoque: 28px;
+  /* En claro el vidrio se lee por su canto de luz blanca (más fuerte arriba) y una sombra larga y suave. */
+  --vidrio-canto: linear-gradient(170deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.4) 35%, rgb(255 255 255 / 0.2) 70%, rgb(255 255 255 / 0.65));
+  --vidrio-sombra: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 1px rgb(70 55 40 / 0.05), 0 14px 34px -18px rgb(70 55 40 / 0.28);
+  --bloque: rgb(255 255 255 / 0.6);
   --bloque-hondo: rgb(31 34 38 / 0.045);
-  --denso: rgb(255 255 255 / 0.94);
+  --denso: rgb(255 255 255 / 0.8);
   /* Sobre el fondo casi blanco, los grises y el naranja de texto un punto más oscuros: 4,5:1 o más (medido). */
+  --segunda: #585c63;
   --tercera: #5c6066;
   --naranja: #a8430a;
   --rojo: #b3202a;
@@ -335,10 +338,20 @@ body:has(.cristal.oscuro) [data-slot="tabs-list"][data-variant="pildora"] [data-
   color: #fff !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
-/* En claro, la pestaña elegida es una píldora de tinta con texto blanco (la regla de tabs.tsx la deja transparente). */
-body:has(.cristal:not(.oscuro)) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"][data-state="active"] {
-  background: var(--tinta) !important;
-  color: #fff !important;
+/* En claro, la opción elegida de un control segmentado (pestañas de la ficha, «Míos / Despacho») es un botón blanco
+   que sobresale del carril gris, como en iOS. La regla de tabs.tsx la deja transparente y con texto blanco. */
+body:has(.cristal:not(.oscuro)) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"][data-state="active"],
+body:has(.cristal:not(.oscuro)) [data-testid="selector-alcance"] .bg-tinta {
+  background: #fff !important;
+  color: var(--tinta) !important;
+  box-shadow: 0 1px 2px rgb(40 30 20 / 0.14), 0 3px 8px -2px rgb(40 30 20 / 0.1), inset 0 0 0 0.5px rgb(40 30 20 / 0.06) !important;
+}
+body:has(.cristal:not(.oscuro)) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"][data-state="active"] span {
+  color: var(--segunda) !important;
+}
+/* En claro, los paneles llevan además un brillo suave de arriba abajo, el mismo que el menú. */
+.cristal:not(.oscuro) .tarjeta {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0));
 }
 /* Tira de pestañas que no cabe (N-15): se difumina el lado en el que queda algo oculto. */
 [data-slot="tabs-list"][data-izq] {
