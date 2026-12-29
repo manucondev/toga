@@ -54,8 +54,8 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
         <h1 className="text-[30px] leading-[1.15]">Agenda</h1>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SelectorAlcance alcance={alcance} href={(a) => url({ fecha: ref, ver: a })} />
-          <Button asChild variant={vista === "semana" ? "default" : "outline"} size="sm" className={vista === "semana" ? "bg-tinta hover:bg-tinta/90" : undefined}><Link href={url({ vista: "semana", fecha: ref })}>Semana</Link></Button>
-          <Button asChild variant={vista === "mes" ? "default" : "outline"} size="sm" className={vista === "mes" ? "bg-tinta hover:bg-tinta/90" : undefined}><Link href={url({ vista: "mes", fecha: ref })}>Mes</Link></Button>
+          <Button asChild variant={vista === "semana" ? "default" : "outline"} size="sm" className={vista === "semana" ? "bg-tinta text-white hover:bg-tinta/90" : undefined}><Link href={url({ vista: "semana", fecha: ref })}>Semana</Link></Button>
+          <Button asChild variant={vista === "mes" ? "default" : "outline"} size="sm" className={vista === "mes" ? "bg-tinta text-white hover:bg-tinta/90" : undefined}><Link href={url({ vista: "mes", fecha: ref })}>Mes</Link></Button>
           <Button asChild variant="outline" size="sm"><a href="/agenda/exportar" download>Exportar a calendario (.ics)</a></Button>
         </div>
       </div>
