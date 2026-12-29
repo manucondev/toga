@@ -67,7 +67,7 @@ function Sello() {
 
 /**
  * Menú lateral de escritorio (propuesta «cristal», copiado del reel): un panel de vidrio con la marca, las secciones
- * con su nombre y título de grupo en versalitas, la activa en una píldora blanca, los expedientes recientes y la
+ * con su nombre y título de grupo, la activa en una píldora de cristal naranja, los expedientes recientes y la
  * persona al pie. El botón redondo del borde lo pliega a iconos (el estado va en una cookie).
  */
 export function BarraLateral({
@@ -82,7 +82,7 @@ export function BarraLateral({
   }
   const entrada =
     "flex h-9 items-center gap-3 rounded-xl px-2.5 text-[13.5px] font-medium text-tinta/80 transition-colors duration-200 hover:bg-white/45 hover:text-tinta focus-visible:outline-2 focus-visible:outline-ring group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0";
-  const actual = "bg-white text-tinta shadow-[0_1px_2px_rgb(60_30_25/0.1),0_6px_16px_-8px_rgb(60_30_25/0.3)] hover:bg-white";
+  const actual = "entrada-actual";
   return (
     <aside
       data-plegada={plegada || undefined}
@@ -111,7 +111,7 @@ export function BarraLateral({
         <nav aria-label="Principal" className="flex flex-col gap-3">
           {gruposPara(usuario.rol).map((g) => (
             <div key={g.titulo} className="flex flex-col gap-0.5">
-              <h3 className="px-2.5 pb-1 text-[10.5px] font-semibold tracking-[0.08em] text-muted-foreground uppercase group-data-[plegada]/lateral:sr-only">{g.titulo}</h3>
+              <h3 className="px-2.5 pb-1 text-[12px] font-medium text-muted-foreground group-data-[plegada]/lateral:sr-only">{g.titulo}</h3>
               {g.entradas.map((e) => {
                 const esta = activa(ruta, e.href);
                 return (
@@ -126,7 +126,7 @@ export function BarraLateral({
         </nav>
         {!plegada && recientes.length > 0 && (
           <nav aria-label="Expedientes recientes" className="mt-3 flex flex-col gap-0.5">
-            <h3 className="px-2.5 pb-1 text-[10.5px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">Recientes</h3>
+            <h3 className="px-2.5 pb-1 text-[12px] font-medium text-muted-foreground">Recientes</h3>
             {recientes.slice(0, 5).map((r) => {
               const esta = ruta === `/expedientes/${r.id}`;
               return (
@@ -137,7 +137,6 @@ export function BarraLateral({
                   title={`${r.numero} ${r.titulo}`}
                   className={cn("flex h-8 items-center gap-2.5 rounded-xl px-2.5 text-[13px] text-tinta/75 transition-colors duration-200 hover:bg-white/45 hover:text-tinta", esta && actual)}
                 >
-                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-acento/70" />
                   <span className="truncate">{r.titulo}</span>
                 </Link>
               );
@@ -176,7 +175,7 @@ export function CajonMovil({ usuario, pie }: { usuario: UsuarioActual; pie: Reac
           <nav aria-label="Principal" className="flex flex-1 flex-col gap-4">
             {gruposPara(usuario.rol).map((g) => (
               <div key={g.titulo} className="flex flex-col gap-0.5">
-                <h3 className="px-3 pb-1 text-[10.5px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">{g.titulo}</h3>
+                <h3 className="px-3 pb-1 text-[12px] font-medium text-muted-foreground">{g.titulo}</h3>
                 {g.entradas.map((e) => {
                   const actual = activa(ruta, e.href);
                   return (
@@ -185,7 +184,7 @@ export function CajonMovil({ usuario, pie }: { usuario: UsuarioActual; pie: Reac
                       href={e.href}
                       onClick={() => setAbierto(false)}
                       aria-current={actual ? "page" : undefined}
-                      className={cn("flex h-10 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-tinta/80 hover:bg-white/50", actual && "bg-white text-tinta shadow-[0_1px_2px_rgb(60_30_25/0.1)] hover:bg-white")}
+                      className={cn("flex h-10 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-tinta/80 hover:bg-white/50", actual && "entrada-actual")}
                     >
                       <e.icono aria-hidden className="size-[18px] shrink-0" strokeWidth={1.6} />
                       {e.texto}

@@ -12,8 +12,7 @@ export default function CargandoHoy() {
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <div className="acento flex h-[300px] flex-col rounded-[26px] p-6">
-          <span className="t-esqueleto h-6 w-48 rounded-full bg-white/15" />
-          <span className="t-esqueleto mt-5 h-8 w-3/4 rounded-lg bg-white/20" />
+          <span className="t-esqueleto h-8 w-3/4 rounded-lg bg-white/20" />
           <span className="t-esqueleto mt-3 h-3.5 w-1/2 rounded-md bg-white/15" />
           <span className="t-esqueleto mt-auto h-9 w-40 rounded-full bg-white/20" />
         </div>
@@ -25,9 +24,8 @@ export default function CargandoHoy() {
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className={i === 0 ? "acento flex h-[150px] flex-col rounded-[22px] p-4" : "tarjeta flex h-[150px] flex-col rounded-[22px] bg-bloque p-4"}>
-            <span className={i === 0 ? "size-[34px] rounded-full bg-white/15" : "size-[34px] rounded-full bg-white/90"} />
-            <span className={i === 0 ? "t-esqueleto mt-4 h-8 w-10 rounded-md bg-white/20" : "t-esqueleto mt-4 h-8 w-10 rounded-md bg-[var(--esqueleto)]"} />
+          <div key={i} className={i === 0 ? "acento flex h-[112px] flex-col rounded-[22px] p-4" : "tarjeta flex h-[112px] flex-col rounded-[22px] bg-bloque p-4"}>
+            <span className={i === 0 ? "t-esqueleto h-8 w-10 rounded-md bg-white/20" : "t-esqueleto h-8 w-10 rounded-md bg-[var(--esqueleto)]"} />
             <span className={i === 0 ? "t-esqueleto mt-3 h-3 w-28 rounded-md bg-white/15" : "t-esqueleto mt-3 h-3 w-28 rounded-md bg-[var(--esqueleto)]"} />
           </div>
         ))}

@@ -6,8 +6,8 @@ import { diaMadrid, horaMadrid, hoyMadrid, sumarDias } from "@/lib/agenda/fechas
 import { agendaEntre, documentosPorRevisar, misTareas } from "@/lib/datos/agenda";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { SelectorAlcance } from "@/components/selector-alcance";
-import { agruparPorDia, destacado, etiquetaDia, fechaHoy, primero, recuento, ritmo, semanaDe, textoDias, transcurrido, type DiaHoy, type ElementoHoy } from "@/lib/hoy/agrupar";
-import { ArrowUpRight, CalendarDays, CircleCheck, FileText, Gavel, Plus, Scale, type LucideIcon } from "lucide-react";
+import { agruparPorDia, destacado, etiquetaDia, fechaHoy, primero, recuento, semanaDe, textoDias, transcurrido, type DiaHoy, type ElementoHoy } from "@/lib/hoy/agrupar";
+import { Plus } from "lucide-react";
 import { alcanceDe, esMio, etiquetas, fraseAlcance } from "@/lib/hoy/alcance";
 import { cn } from "@/lib/utils";
 import { puedeEditar } from "@/lib/vocabulario";
@@ -85,7 +85,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         <div className="min-w-0">
           <h1 className="text-[30px] leading-tight font-bold tracking-[-0.03em] sm:text-[34px]">Hoy</h1>
           <p className="mt-0.5 text-[13.5px] text-muted-foreground first-letter:uppercase">
-            {fechaHoy(hoy)} · {saludo()}, {nombre}
+            {saludo()}, {nombre}. Hoy es {fechaHoy(hoy)}.
           </p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -99,21 +99,18 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        {/* La tarjeta naranja: cómo viene la semana, lo primero que vence y quién lleva lo próximo. */}
+        {/* La tarjeta naranja: lo primero que vence, cuánto hay en la semana y quién lleva lo próximo. */}
         <div className="acento t-entra relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 sm:p-6" style={{ "--i": 0 } as React.CSSProperties}>
-          <span className="w-fit rounded-full bg-black/20 px-2.5 py-1 text-[12px] font-medium text-white">
-            <span aria-hidden className="mr-1.5 inline-block size-1.5 rounded-full bg-white align-middle" />
-            {enSemana} {enSemana === 1 ? "cosa" : "cosas"} en 7 días · {mios ? "tuyo" : "despacho"}
-          </span>
-          <div className="mt-4 flex items-center gap-6">
+          <div className="flex items-center gap-6">
             <div className="min-w-0 flex-1">
-              <p className="text-[26px] leading-[1.1] font-semibold tracking-[-0.025em] sm:text-[32px]">
-                Una semana <span className="cursiva">{ritmo(enSemana)}</span> {mios ? "para ti" : "en el despacho"}
+              <p className="line-clamp-2 text-[26px] leading-[1.1] font-semibold tracking-[-0.025em] sm:text-[32px]">
+                {negro ? negro.elemento.titulo : "Nada vence en las dos próximas semanas"}
               </p>
               <p className="mt-2.5 max-w-[46ch] text-[13.5px] leading-snug text-white">
-                {negro
-                  ? <>Lo primero: {negro.elemento.titulo.charAt(0).toLowerCase() + negro.elemento.titulo.slice(1)}, {textoDias(negro.dias).toLowerCase()}.</>
-                  : "Ningún plazo pendiente en las dos próximas semanas."}
+                {negro && <>{textoDias(negro.dias)}. </>}
+                {enSemana === 0
+                  ? `No hay plazos ni señalamientos${mios ? " tuyos" : ""} en los próximos 7 días.`
+                  : `${enSemana === 1 ? "Hay 1 plazo o señalamiento" : `Hay ${enSemana} plazos y señalamientos`}${mios ? " tuyos" : " en el despacho"} en los próximos 7 días.`}
               </p>
             </div>
             {consumido !== null && <Anillo fraccion={consumido} personas={personas} />}
@@ -129,7 +126,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
                 href={negro.elemento.expediente ? `/expedientes/${negro.elemento.expediente.id}` : "/agenda"}
                 className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-tinta transition-transform duration-200 active:scale-[0.98]"
               >
-                Abrir el plazo <ArrowUpRight aria-hidden className="size-3.5" />
+                Abrir el plazo
               </Link>
             )}
             <Link href={`/agenda?ver=${alcance}`} className="inline-flex h-9 items-center rounded-full border border-white/45 px-4 text-[13px] font-medium text-white hover:bg-white/10">
@@ -146,7 +143,6 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
               <span className="block text-[15px] font-semibold first-letter:uppercase">{DIA_SEMANA.format(new Date(`${hoy}T12:00:00Z`))}</span>
               <span className="block text-[12.5px] text-muted-foreground">{MES.format(new Date(`${hoy}T12:00:00Z`))} · {r.senalamientosSemana} {r.senalamientosSemana === 1 ? "señalamiento" : "señalamientos"}</span>
             </span>
-            <span aria-hidden className="icono-circulo ml-auto"><CalendarDays className="size-4" /></span>
           </div>
           <ol aria-label="Esta semana" className="mt-4 grid grid-cols-7 gap-1 rounded-2xl bg-white/55 p-1.5 text-center">
             {semana.map((d) => {
@@ -188,16 +184,15 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
       {/* La frase completa, para lectores de pantalla; a la vista, las tarjetas. */}
       <div data-testid="recuento-hoy" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <p className="sr-only">{fraseAlcance(r, alcance)}</p>
-        <Clave orden={2} destacada icono={Scale} href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} marca={vencidos ? `${vencidos} vencido${vencidos === 1 ? "" : "s"}` : null} />
-        <Clave orden={3} icono={Gavel} href={`/agenda?ver=${alcance}`} etiqueta={etq.senalamientos} n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} marca={null} />
-        <Clave orden={4} icono={CircleCheck} href="/tareas" etiqueta={etq.tareas} n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} marca={altas ? "Alta" : null} />
+        <Clave orden={2} destacada href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} marca={vencidos ? `${vencidos} vencido${vencidos === 1 ? "" : "s"}` : null} />
+        <Clave orden={3} href={`/agenda?ver=${alcance}`} etiqueta={etq.senalamientos} n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} marca={null} />
+        <Clave orden={4} href="/tareas" etiqueta={etq.tareas} n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} marca={altas ? "Alta" : null} />
         <Clave
           orden={5}
-          icono={FileText}
           href={porRevisar[0] ? `/documentos/${porRevisar[0].id}` : "/expedientes"}
-          etiqueta={{ que: "Leídos por la IA", de: "por revisar", semana: false, completa: "documentos leídos por la IA por revisar", uno: "documento leído por la IA por revisar" }}
+          etiqueta={{ que: "Por revisar", de: "leídos por la IA", semana: false, completa: "documentos leídos por la IA por revisar", uno: "documento leído por la IA por revisar" }}
           n={porRevisar.length}
-          pie={porRevisar.length ? "Esperan a un abogado" : "Nada pendiente"}
+          pie={porRevisar.length ? "Falta que los revise un abogado" : "Nada pendiente"}
           marca={null}
         />
       </div>
@@ -206,7 +201,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         <div className="tarjeta t-entra min-w-0 rounded-[26px] bg-bloque px-4 pt-4 pb-2 sm:px-5" style={{ "--i": 6 } as React.CSSProperties}>
           <div className="mb-1 flex items-baseline">
             <h2 className="text-[16px] font-semibold">Próximas dos semanas</h2>
-            <Link href={`/agenda?ver=${alcance}`} className="ml-auto text-[13px] font-medium text-acento-hondo hover:underline">Ver la agenda ›</Link>
+            <Link href={`/agenda?ver=${alcance}`} className="ml-auto text-[13px] font-medium text-acento-hondo hover:underline">Ver la agenda</Link>
           </div>
           <div data-testid="hoy">
             {dias.length === 0 && sinFecha.length === 0 ? (
@@ -236,8 +231,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         <div className="flex min-w-0 flex-col gap-3">
           <div data-testid="por-revisar" className="tarjeta t-entra rounded-[26px] bg-bloque px-5 py-4" style={{ "--i": 6 } as React.CSSProperties}>
             {/* La becaria no revisa: para ella es lo que espera a un abogado (B14). */}
-            <div className="mb-1.5 flex items-center gap-3">
-              <span aria-hidden className="icono-circulo"><FileText className="size-4" /></span>
+            <div className="mb-1.5">
               <h2 className="text-[16px] font-semibold">{puedeEditar(usuario.rol) ? "Leídos por la IA" : "Pendientes de revisar por un abogado"}</h2>
             </div>
             {porRevisar.length === 0 ? (
@@ -314,9 +308,9 @@ function Anillo({ fraccion, personas }: { fraccion: number; personas: string[] }
   );
 }
 
-function Clave({ href, etiqueta, n, pie, icono: Icono, marca, destacada = false, orden }: {
+function Clave({ href, etiqueta, n, pie, marca, destacada = false, orden }: {
   href: string; etiqueta: { que: string; de: string; semana: boolean; completa: string; uno: string }; n: number; pie: string;
-  icono: LucideIcon; marca: string | null; destacada?: boolean; orden: number;
+  marca: string | null; destacada?: boolean; orden: number;
 }) {
   return (
     <Link
@@ -329,13 +323,12 @@ function Clave({ href, etiqueta, n, pie, icono: Icono, marca, destacada = false,
       )}
     >
       <span className="flex items-start justify-between gap-2">
-        <span aria-hidden className="icono-circulo"><Icono className="size-4" /></span>
+        <span className="cifra-grande text-[34px] sm:text-[38px]">{n}</span>
         {marca && (
           <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", destacada ? "bg-white text-acento-hondo" : "bg-rojo-suave text-rojo")}>{marca}</span>
         )}
       </span>
-      <span className="cifra-grande mt-4 text-[34px] sm:text-[38px]">{n}</span>
-      <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta.que} <span className={cn("font-normal", destacada ? "text-white" : "text-muted-foreground")}>{etiqueta.de}{etiqueta.semana && " · 7 días"}</span></span>
+      <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta.que} <span className={cn("font-normal", destacada ? "text-white" : "text-muted-foreground")}>{etiqueta.de}{etiqueta.semana && " en 7 días"}</span></span>
       <span className={cn("mt-0.5 truncate text-[12px]", destacada ? "text-white" : "text-muted-foreground")}>{pie}</span>
     </Link>
   );

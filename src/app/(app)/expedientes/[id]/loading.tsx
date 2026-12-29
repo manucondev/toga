@@ -16,9 +16,8 @@ export default function CargandoExpediente() {
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className={i === 0 ? "acento col-span-2 flex h-[150px] flex-col rounded-[22px] p-4 sm:col-span-1" : "tarjeta flex h-[150px] flex-col rounded-[22px] bg-bloque p-4"}>
-            <span className={i === 0 ? "size-[34px] rounded-full bg-white/15" : "size-[34px] rounded-full bg-white/90"} />
-            <span className={i === 0 ? "t-esqueleto mt-3 h-9 w-24 rounded-md bg-white/20" : "t-esqueleto mt-3 h-9 w-12 rounded-md bg-[var(--esqueleto)]"} />
+          <div key={i} className={i === 0 ? "acento col-span-2 flex h-[112px] flex-col rounded-[22px] p-4 sm:col-span-1" : "tarjeta flex h-[112px] flex-col rounded-[22px] bg-bloque p-4"}>
+            <span className={i === 0 ? "t-esqueleto h-9 w-24 rounded-md bg-white/20" : "t-esqueleto h-9 w-12 rounded-md bg-[var(--esqueleto)]"} />
             <span className={i === 0 ? "t-esqueleto mt-3 h-3 w-3/4 rounded-md bg-white/15" : "t-esqueleto mt-3 h-3 w-24 rounded-md bg-[var(--esqueleto)]"} />
           </div>
         ))}

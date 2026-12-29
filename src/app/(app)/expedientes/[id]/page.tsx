@@ -22,7 +22,6 @@ import { obtenerFichaExpediente } from "@/lib/datos/expedientes";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { TIPOS_ESCRITO } from "@/lib/escritos/plantillas";
 import { diasHasta, textoDias, transcurrido } from "@/lib/hoy/agrupar";
-import { CalendarDays, FileText, ListChecks, Scale, type LucideIcon } from "lucide-react";
 import { AnilloTranscurrido } from "@/components/plazos/transcurrido";
 import type { Jurisdiccion } from "@/lib/plazos/calcular";
 import { fechaLegible } from "@/lib/plazos/calcular";
@@ -101,18 +100,15 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. */}
-          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra col-span-2 flex min-w-0 flex-col rounded-[22px] p-4 sm:col-span-1", proximo ? "acento" : "tarjeta bg-bloque")}>
-            <span className="flex items-start justify-between gap-2">
-              <span aria-hidden className="icono-circulo"><Scale className="size-4" /></span>
-              {proximo && dias !== null && dias < 7 && (
-                <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-acento-hondo">{dias <= 0 ? textoDias(dias) : "Esta semana"}</span>
-              )}
-            </span>
+          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative col-span-2 flex min-w-0 flex-col rounded-[22px] p-4 sm:col-span-1", proximo ? "acento" : "tarjeta bg-bloque")}>
+            {proximo && dias !== null && dias < 7 && (
+              <span className="absolute top-4 right-4 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-acento-hondo">{dias <= 0 ? textoDias(dias) : "Esta semana"}</span>
+            )}
             {proximo && dias !== null ? (
-              <span className="mt-3 flex items-end justify-between gap-3">
+              <span className="flex flex-1 items-end justify-between gap-3">
                 <span className="min-w-0">
                   <span className="cifra-grande block text-[38px]">{dias > 0 ? <>{dias} <span className="text-[20px]">{dias === 1 ? "día" : "días"}</span></> : dias === 0 ? "Hoy" : `−${-dias} d`}</span>
-                  <span className="mt-1.5 block truncate text-[13px] font-semibold">Próximo plazo <span className="font-normal text-white">· {proximo.descripcion}</span></span>
+                  <span className="mt-1.5 block truncate text-[13px] font-semibold">Próximo plazo: <span className="font-normal text-white">{proximo.descripcion}</span></span>
                   <span className="mt-0.5 block truncate text-[12px] text-white first-letter:uppercase">{fechaLegible(proximo.vencimiento)}</span>
                 </span>
                 <AnilloTranscurrido fraccion={transcurrido(proximo.fecha_inicio, proximo.vencimiento, hoy)} className="text-white" />
@@ -124,9 +120,9 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
               </>
             )}
           </div>
-          <Cifra orden={1} icono={ListChecks} n={pendientes.length + tareasPendientes} etiqueta="Pendientes" pie={`${pendientes.length} ${pendientes.length === 1 ? "plazo" : "plazos"} · ${tareasPendientes} ${tareasPendientes === 1 ? "tarea" : "tareas"}`} />
-          <Cifra orden={2} icono={FileText} n={documentos.length} etiqueta="Documentos" pie={ultimoDocumento ? `El último, ${fechaCorta(ultimoDocumento)}` : "Ninguno todavía"} />
-          <Cifra orden={3} icono={CalendarDays} n={abierto} etiqueta="Días abierto" pie={`Desde el ${fechaCorta(e.created_at)}`} />
+          <Cifra orden={1} n={pendientes.length + tareasPendientes} etiqueta="Pendientes" pie={`${pendientes.length} ${pendientes.length === 1 ? "plazo" : "plazos"} · ${tareasPendientes} ${tareasPendientes === 1 ? "tarea" : "tareas"}`} />
+          <Cifra orden={2} n={documentos.length} etiqueta="Documentos" pie={ultimoDocumento ? `El último, ${fechaCorta(ultimoDocumento)}` : "Ninguno todavía"} />
+          <Cifra orden={3} n={abierto} etiqueta="Días abierto" pie={`Desde el ${fechaCorta(e.created_at)}`} />
         </div>
 
         <dl style={{ "--i": 4 } as React.CSSProperties} className="tarjeta t-entra grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[22px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
@@ -170,7 +166,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             titulo="Memoria"
             accion={
               editor && <Link href={`/asistente?expediente=${e.id}&pregunta=${encodeURIComponent(PIDE_MEMORIA)}`} className="text-[13px] font-medium text-acento-hondo hover:underline">
-                Actualizar con el asistente ›
+                Actualizar con el asistente
               </Link>
             }
           >
@@ -186,14 +182,14 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             titulo={`Conversaciones sobre este expediente${conversaciones.count ? ` (${conversaciones.count})` : ""}`}
             accion={
               (conversaciones.count ?? 0) > 0 && (
-                <Link href={`/asistente?expediente=${e.id}`} className="text-[13px] font-medium text-acento-hondo hover:underline">Ver todas ›</Link>
+                <Link href={`/asistente?expediente=${e.id}`} className="text-[13px] font-medium text-acento-hondo hover:underline">Ver todas</Link>
               )
             }
           >
             {(conversaciones.data ?? []).length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Sin conversaciones.{" "}
-                <Link href={`/asistente?expediente=${e.id}`} className="font-medium text-acento-hondo hover:underline">Preguntar ›</Link>
+                <Link href={`/asistente?expediente=${e.id}`} className="font-medium text-acento-hondo hover:underline">Preguntar</Link>
               </p>
             ) : (
               <ul className="flex flex-col divide-y text-sm" data-testid="conversaciones-expediente">
@@ -316,11 +312,10 @@ function Bloque({ titulo, accion, tarjeta = false, children }: { titulo: string;
   );
 }
 
-function Cifra({ icono: Icono, n, etiqueta, pie, orden }: { icono: LucideIcon; n: number; etiqueta: string; pie: string; orden: number }) {
+function Cifra({ n, etiqueta, pie, orden }: { n: number; etiqueta: string; pie: string; orden: number }) {
   return (
     <div style={{ "--i": orden } as React.CSSProperties} className="tarjeta t-entra flex min-w-0 flex-col rounded-[22px] bg-bloque p-4">
-      <span aria-hidden className="icono-circulo"><Icono className="size-4" /></span>
-      <span className="cifra-grande mt-3 text-[38px]">{n}</span>
+      <span className="cifra-grande text-[38px]">{n}</span>
       <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta}</span>
       <span className="mt-0.5 truncate text-[12px] text-muted-foreground">{pie}</span>
     </div>
