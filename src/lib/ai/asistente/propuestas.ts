@@ -67,7 +67,7 @@ async function crearLoPropuesto(supabase: SupabaseClient, usuarioId: string, p: 
       return error || !data?.length ? { ok: false, motivo: SIN_PERMISO } : { ok: true, mensaje: "Memoria actualizada." };
     }
     case "evento":
-      return crearOMoverEvento(supabase, datos);
+      return crearOMoverEvento(supabase, datos, p.expediente_id);
   }
 }
 
@@ -76,7 +76,7 @@ async function crearLoPropuesto(supabase: SupabaseClient, usuarioId: string, p: 
  * duración) solo si el evento sigue donde estaba al proponerlo: si alguien lo ha cambiado entretanto, no se pisa.
  * La RLS de eventos decide quién puede (socio y abogado; la becaria, no).
  */
-async function crearOMoverEvento(supabase: SupabaseClient, datos: Record<string, unknown>): Promise<Resultado> {
+async function crearOMoverEvento(supabase: SupabaseClient, datos: Record<string, unknown>, expedienteId: string | null): Promise<Resultado> {
   const inicio = instanteMadrid(datos.fecha as string, datos.hora as string);
   const cuando = fechaHoraLegible(datos.fecha as string, datos.hora as string);
   if (new Date(inicio).getTime() <= Date.now()) return { ok: false, motivo: "Esa fecha ya ha pasado: descarta la propuesta y vuelve a dictarla." };
@@ -91,10 +91,12 @@ async function crearOMoverEvento(supabase: SupabaseClient, datos: Record<string,
     });
     return error ? { ok: false, motivo: SIN_PERMISO } : { ok: true, mensaje: `${nombre} en la agenda: ${cuando}.` };
   }
-  const { data: e } = await supabase.from("eventos").select("id, inicio, fin").eq("id", datos.evento_id as string).is("deleted_at", null).maybeSingle();
-  const actual = e as { id: string; inicio: string; fin: string | null } | null;
+  const { data: e } = await supabase.from("eventos").select("id, expediente_id, inicio, fin").eq("id", datos.evento_id as string).is("deleted_at", null).maybeSingle();
+  const actual = e as { id: string; expediente_id: string | null; inicio: string; fin: string | null } | null;
   if (!actual) return { ok: false, motivo: "Ese evento ya no está en la agenda o no lo ves." };
-  if (new Date(actual.inicio).getTime() !== new Date(datos.inicio_anterior as string).getTime()) {
+  // Si entretanto lo han pasado a otro expediente, la propuesta (que se enseñó como de este) ya no vale.
+  const otroExpediente = (actual.expediente_id ?? null) !== (expedienteId ?? null);
+  if (otroExpediente || new Date(actual.inicio).getTime() !== new Date(datos.inicio_anterior as string).getTime()) {
     return { ok: false, motivo: "El evento ha cambiado desde que se propuso: revisa la agenda y descarta esta propuesta." };
   }
   const fin = actual.fin ? new Date(new Date(inicio).getTime() + (new Date(actual.fin).getTime() - new Date(actual.inicio).getTime())).toISOString() : null;

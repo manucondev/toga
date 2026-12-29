@@ -89,6 +89,15 @@ describe("confirmar un evento propuesto (CA-6.38, CA-6.39)", () => {
     expect(db.tablas.propuestas_ia[0].estado).toBe("pendiente");
   });
 
+  it("mover_no_toca_un_evento_que_ya_es_de_otro_expediente", async () => {
+    const OTRO = "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a";
+    const db = baseDeDatos(mover("2099-01-20T10:00:00+01:00"), [{ ...eventoActual(), expediente_id: OTRO }]);
+    const r = await resolverPropuesta(db.supabase, "u1", "p2", "confirmar");
+    expect(r).toMatchObject({ ok: false, motivo: "El evento ha cambiado desde que se propuso: revisa la agenda y descarta esta propuesta." });
+    expect(db.tablas.eventos[0].inicio).toBe("2099-01-20T09:00:00+00:00");
+    expect(db.tablas.propuestas_ia[0].estado).toBe("pendiente");
+  });
+
   it("una_propuesta_alterada_que_no_valida_no_se_confirma", async () => {
     const db = baseDeDatos({ ...crear, datos: { ...crear.datos, hora: "25:00" } });
     expect(await resolverPropuesta(db.supabase, "u1", "p1", "confirmar")).toMatchObject({ ok: false, motivo: "La propuesta no es válida." });
