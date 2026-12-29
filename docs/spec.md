@@ -471,6 +471,18 @@ propuestas que confirma una a una. No viene de Despachator.
   puede enviar el audio a Google o a Apple; los datos llegan a la IA cambiados por códigos, salvo las imágenes; la
   IA solo propone) ocupan una línea y el resto queda tras el icono de información (`Detalles`). En la portada, cada
   bloque dice lo suyo en una línea y el acceso a la demo sigue con sus tres usuarios y la contraseña.
+- **CA-6.43** Sin párrafos, lo que distingue la IA de Toga va en etiquetas cortas (2.ª auditoría):
+  - en el plazo detectado, «Duración · leída por la IA», «Vence el … · calculado por Toga» y, si la fecha la ha
+    leído la IA, «Fecha de notificación · revísala»;
+  - Importar enseña desde el principio «1 Subir · 2 Columnas (la IA propone) · 3 Informe · 4 Importar», con el
+    paso actual marcado, y su selector de archivo es el mismo, en español, que el de los documentos;
+  - un dato propuesto que ya está en la ficha sale como «Ya coincide», sin botones, y se cierra solo (como
+    descartado, sin escribir nada) cuando se resuelve lo demás; si es lo único que queda, «Marcar revisado»;
+  - los ejemplos de los campos empiezan por «Ej.:»; las fechas y horas llevan la pista «dd/mm/aaaa» o «24 h»
+    cuando el navegador no está en español;
+  - «Salgo del juzgado» se envía con Ctrl+Intro; revocar un token pide confirmación, y «Conecta tu IA» acaba con
+    una pregunta de prueba;
+  - al confirmar «mover» un evento, Toga comprueba que sigue en el expediente de la propuesta (N-3).
 
 ---
 
