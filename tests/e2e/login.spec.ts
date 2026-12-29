@@ -35,3 +35,9 @@ test("el_boton_de_la_portada_abre_el_acceso", async ({ page }) => {
   await expect(hoja).toBeVisible();
   await expect(hoja.getByLabel("Email")).toBeVisible();
 });
+
+test("la_portada_va_siempre_en_claro", async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: "toga-tema", value: "oscuro", url: baseURL! }]);
+  await page.goto("/login");
+  await expect(page.locator(".cristal")).not.toHaveClass(/oscuro/);
+});

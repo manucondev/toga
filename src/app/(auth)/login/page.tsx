@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Image, { type StaticImageData } from "next/image";
 import { LogoToga } from "@/components/logo-toga";
 import { Acceso } from "./acceso";
@@ -7,9 +6,6 @@ import capturaMovil from "./captura-movil.png";
 import fichaClaro from "./piezas/claro-ficha.png";
 import plazoClaro from "./piezas/claro-plazo.png";
 import semanaClaro from "./piezas/claro-semana.png";
-import fichaOscuro from "./piezas/oscuro-ficha.png";
-import plazoOscuro from "./piezas/oscuro-plazo.png";
-import semanaOscuro from "./piezas/oscuro-semana.png";
 
 export const metadata: Metadata = {
   title: "Toga, el CRM para despachos de abogados",
@@ -18,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Portada y acceso a la vez, en el modo de la app (.cristal). La primera pantalla: el titular centrado, cuatro hechos
+ * Portada y acceso a la vez, siempre en claro (.cristal sin .oscuro), elija quien entra el modo que elija dentro. La primera pantalla: el titular centrado, cuatro hechos
  * a los lados, el botón de cristal que abre el acceso y, sobre una luz naranja que sube desde abajo, tres piezas
  * reales de la app (capturas de CI con los datos de demostración) que corta el borde. Todo lo que se cuenta existe en
  * la app: plazos en días hábiles sin agosto, Navidad ni festivos (src/lib/plazos), propuestas de la IA que hay que
@@ -26,14 +22,10 @@ export const metadata: Metadata = {
  * eslóganes y sin muestras de interfaz dibujadas.
  */
 export default async function PaginaLogin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  // El mismo modo que eligió el usuario en la app; oscuro si no eligió ninguno.
-  const oscuro = (await cookies()).get("toga-tema")?.value !== "claro";
   const abierto = "acceso" in (await searchParams);
-  const piezas = oscuro
-    ? { semana: semanaOscuro, plazo: plazoOscuro, ficha: fichaOscuro }
-    : { semana: semanaClaro, plazo: plazoClaro, ficha: fichaClaro };
+  const piezas = { semana: semanaClaro, plazo: plazoClaro, ficha: fichaClaro };
   return (
-    <div className={`cristal min-h-dvh text-foreground${oscuro ? " oscuro" : ""}`}>
+    <div className="cristal min-h-dvh text-foreground">
       <header className="vidrio-fino fixed top-4 left-1/2 z-40 flex h-14 w-[min(1100px,calc(100%-2rem))] -translate-x-1/2 items-center gap-2 rounded-full pr-2 pl-5">
         <LogoToga className="size-6 text-tinta" />
         <span className="text-[19px] font-semibold tracking-[-0.02em]">Toga</span>
