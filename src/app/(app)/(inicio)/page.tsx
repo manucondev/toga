@@ -66,13 +66,10 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
   const senal1 = primero(elementos, "senalamiento", hoy);
   const altas = elementos.filter((e) => e.tipo === "tarea" && e.prioridad === "alta" && e.fecha <= sumarDias(hoy, 7)).length;
 
-  // Para la tarjeta naranja: cuánto del próximo plazo se ha consumido y quién lleva lo de las dos semanas.
+  // Para la tarjeta naranja: cuánto del próximo plazo se ha consumido y quién lo lleva (solo esa persona).
   const plazoNegro = negro ? plazos.find((p) => `plazo-${p.id}` === negro.elemento.id) : null;
   const consumido = plazoNegro ? transcurrido(plazoNegro.fecha_inicio, plazoNegro.vencimiento, hoy) : null;
-  const personas = [...new Set(elementos.map((e) => e.responsable).filter((x): x is string => !!x))].slice(0, 6);
-  const enSemana = r.plazosSemana + r.senalamientosSemana;
   const vencidos = r.plazosVencidos;
-  const paraHoy = elementos.filter((e) => e.fecha === hoy).length;
   // El calendario de la semana: qué días tienen algo y las próximas citas y señalamientos.
   const semana = semanaDe(hoy);
   const conAlgo = new Set(elementos.map((e) => e.fecha));
@@ -98,29 +95,31 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        {/* La tarjeta naranja: lo primero que vence, cuánto hay en la semana y quién lleva lo próximo. */}
-        <div className="acento t-entra relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 sm:p-6" style={{ "--i": 0 } as React.CSSProperties}>
+      {/* En el móvil las dos rejillas se deshacen (`contents`) y el orden lo da `order`: lo que vence, las cifras, la
+          lista y, al final, el calendario de la semana. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        {/* La tarjeta naranja: lo primero que vence, cuándo, y quién lo lleva. Las cifras de la semana van debajo. */}
+        <div className="acento t-entra relative flex min-w-0 flex-col overflow-hidden rounded-[26px] p-5 max-lg:order-1 sm:p-6" style={{ "--i": 0 } as React.CSSProperties}>
           <div className="flex items-center gap-6">
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-[26px] leading-[1.1] font-semibold tracking-[-0.025em] sm:text-[32px]">
                 {negro ? negro.elemento.titulo : "Nada vence en las dos próximas semanas"}
               </p>
               <p className="mt-2.5 max-w-[46ch] text-[13.5px] leading-snug text-white">
-                {negro && <>{textoDias(negro.dias)}. </>}
-                {enSemana === 0
-                  ? `Ni plazos ni señalamientos${mios ? " tuyos" : ""} en los próximos 7 días.`
-                  : `${cuantos(r.plazosSemana, "plazo")} y ${cuantos(r.senalamientosSemana, "señalamiento").toLowerCase()}${mios ? " tuyos" : ""} en los próximos 7 días.`}
+                {negro ? (
+                  <>
+                    {textoDias(negro.dias)}
+                    {negro.elemento.expediente && <>, expediente <span className="cifras">{negro.elemento.expediente.numero}</span></>}
+                    {negro.elemento.responsable && <>. Lo lleva {negro.elemento.responsable}</>}.
+                  </>
+                ) : (
+                  `Ni plazos ni señalamientos${mios ? " tuyos" : ""} a la vista.`
+                )}
               </p>
             </div>
-            {consumido !== null && <Anillo fraccion={consumido} personas={personas} />}
+            {consumido !== null && <Anillo fraccion={consumido} responsable={negro?.elemento.responsable ?? null} />}
           </div>
-          <dl className="mt-5 flex gap-5 text-white">
-            <Cifra etiqueta="Vencidos" n={vencidos} />
-            <Cifra etiqueta="Para hoy" n={paraHoy} />
-            <Cifra etiqueta={mios ? "Tareas tuyas" : "Tareas"} n={r.tareas} />
-          </dl>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-auto flex flex-wrap gap-2 pt-5">
             {negro && (
               <Link
                 href={negro.elemento.expediente ? `/expedientes/${negro.elemento.expediente.id}` : "/agenda"}
@@ -136,12 +135,12 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         </div>
 
         {/* La semana: hoy en naranja, un punto en los días con algo, y las próximas citas y señalamientos. */}
-        <div className="tarjeta t-entra flex min-w-0 flex-col rounded-[26px] bg-bloque p-5" style={{ "--i": 1 } as React.CSSProperties}>
+        <div className="tarjeta t-entra flex min-w-0 flex-col rounded-[26px] bg-bloque p-5 max-lg:order-4" style={{ "--i": 1 } as React.CSSProperties}>
           <div className="flex items-start gap-3">
             <span className="cifra-grande text-[44px] text-acento-hondo">{hoy.slice(8)}</span>
             <span className="min-w-0 pt-1 leading-tight">
               <span className="block text-[15px] font-semibold first-letter:uppercase">{DIA_SEMANA.format(new Date(`${hoy}T12:00:00Z`))}</span>
-              <span className="block text-[12.5px] text-muted-foreground">{MES.format(new Date(`${hoy}T12:00:00Z`))} · {r.senalamientosSemana} {r.senalamientosSemana === 1 ? "señalamiento" : "señalamientos"}</span>
+              <span className="block text-[12.5px] text-muted-foreground">{MES.format(new Date(`${hoy}T12:00:00Z`))}</span>
             </span>
           </div>
           <ol aria-label="Esta semana" className="mt-4 grid grid-cols-7 gap-1 rounded-2xl bg-white/[0.05] p-1.5 text-center">
@@ -182,9 +181,9 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
       </div>
 
       {/* La frase completa, para lectores de pantalla; a la vista, las tarjetas. */}
-      <div data-testid="recuento-hoy" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-testid="recuento-hoy" className="grid grid-cols-2 gap-3 max-lg:order-2 lg:grid-cols-4">
         <p className="sr-only">{fraseAlcance(r, alcance)}</p>
-        <Clave orden={2} destacada href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} marca={vencidos ? `${vencidos} vencido${vencidos === 1 ? "" : "s"}` : null} />
+        <Clave orden={2} href={`/agenda?ver=${alcance}`} etiqueta={etq.plazos} n={r.plazosSemana} pie={plazo1 ? `El primero, ${etiquetaDia(plazo1.fecha, hoy).toLowerCase()}` : "Ninguno en 7 días"} marca={vencidos ? `${vencidos} vencido${vencidos === 1 ? "" : "s"}` : null} />
         <Clave orden={3} href={`/agenda?ver=${alcance}`} etiqueta={etq.senalamientos} n={r.senalamientosSemana} pie={senal1 ? `${etiquetaDia(senal1.fecha, hoy)} ${senal1.hora ?? ""}`.trim() : "Ninguno en 7 días"} marca={null} />
         <Clave orden={4} href="/tareas" etiqueta={etq.tareas} n={r.tareas} pie={altas ? `${altas} de prioridad alta` : "Ninguna de prioridad alta"} marca={altas ? "Alta" : null} />
         <Clave
@@ -197,8 +196,8 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
         />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <div className="tarjeta t-entra min-w-0 rounded-[26px] bg-bloque px-4 pt-4 pb-2 sm:px-5" style={{ "--i": 6 } as React.CSSProperties}>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <div className="tarjeta t-entra min-w-0 rounded-[26px] bg-bloque px-4 pt-4 pb-2 max-lg:order-3 sm:px-5" style={{ "--i": 4 } as React.CSSProperties}>
           <div className="mb-1 flex items-baseline">
             <h2 className="text-[16px] font-semibold">Próximas dos semanas</h2>
             <Link href={`/agenda?ver=${alcance}`} className="ml-auto text-[13px] font-medium text-acento-hondo hover:underline">Ver la agenda</Link>
@@ -228,8 +227,8 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3">
-          <div data-testid="por-revisar" className="tarjeta t-entra rounded-[26px] bg-bloque px-5 py-4" style={{ "--i": 6 } as React.CSSProperties}>
+        <div className="flex min-w-0 flex-col gap-3 max-lg:order-5">
+          <div data-testid="por-revisar" className="tarjeta t-entra rounded-[26px] bg-bloque px-5 py-4" style={{ "--i": 4 } as React.CSSProperties}>
             {/* La becaria no revisa: para ella es lo que espera a un abogado (B14). */}
             <div className="mb-1.5">
               <h2 className="text-[16px] font-semibold">{puedeEditar(usuario.rol) ? "Leídos por la IA" : "Pendientes de revisar por un abogado"}</h2>
@@ -272,18 +271,8 @@ function saludo() {
   return h < 14 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches";
 }
 
-/** Una cifra de la tarjeta naranja, separada de la siguiente por una línea fina. */
-function Cifra({ etiqueta, n }: { etiqueta: string; n: number }) {
-  return (
-    <div className="flex flex-col-reverse border-l border-white/25 pl-3 first:border-l-0 first:pl-0">
-      <dt className="mt-1 text-[11.5px] text-white">{etiqueta}</dt>
-      <dd className="cifra-grande text-[26px]">{n}</dd>
-    </div>
-  );
-}
-
-/** El anillo: cuánto del próximo plazo se ha consumido, con las personas que llevan lo de estas semanas alrededor. */
-function Anillo({ fraccion, personas }: { fraccion: number; personas: string[] }) {
+/** El anillo: cuánto del próximo plazo se ha consumido y, arriba a la derecha, las iniciales de quien lo lleva. */
+function Anillo({ fraccion, responsable }: { fraccion: number; responsable: string | null }) {
   const r = 46;
   const vuelta = 2 * Math.PI * r;
   return (
@@ -296,45 +285,36 @@ function Anillo({ fraccion, personas }: { fraccion: number; personas: string[] }
         <span className="cifra-grande text-[30px]">{Math.round(fraccion * 100)}<span className="text-[16px]">%</span></span>
         <span className="mt-1 text-[10.5px] leading-tight text-white">del plazo<br />consumido</span>
       </div>
-      {personas.map((p, i) => {
-        const angulo = (-60 + i * (300 / Math.max(personas.length, 1))) * (Math.PI / 180);
-        return (
-          <span key={p} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + 50 * Math.cos(angulo)}%`, top: `${50 + 50 * Math.sin(angulo)}%` }}>
-            <Iniciales nombre={p} className="size-7 ring-2 ring-[#a8420a]" />
-          </span>
-        );
-      })}
+      {responsable && (
+        <span className="absolute top-[15%] left-[85%] -translate-x-1/2 -translate-y-1/2">
+          <Iniciales nombre={responsable} className="size-7 ring-2 ring-[#a8420a]" />
+        </span>
+      )}
     </div>
   );
 }
 
-/** «Ningún plazo», «1 plazo», «3 plazos». */
-function cuantos(n: number, que: string): string {
-  return n === 0 ? `Ningún ${que}` : `${n} ${que}${n === 1 ? "" : "s"}`;
-}
-
-function Clave({ href, etiqueta, n, pie, marca, destacada = false, orden }: {
+/** Una cifra de la semana. En gris todas: lo que vence ya está en la tarjeta naranja, y un cero no se destaca. */
+function Clave({ href, etiqueta, n, pie, marca, orden }: {
   href: string; etiqueta: { que: string; de: string; semana: boolean; completa: string; uno: string }; n: number; pie: string;
-  marca: string | null; destacada?: boolean; orden: number;
+  marca: string | null; orden: number;
 }) {
   return (
     <Link
       href={href}
       aria-label={`${n} ${n === 1 ? etiqueta.uno : etiqueta.completa}`}
       style={{ "--i": orden } as React.CSSProperties}
-      className={cn(
-        "t-entra flex min-w-0 flex-col rounded-[22px] p-4 transition-transform duration-200 active:scale-[0.99]",
-        destacada ? "acento" : "tarjeta bg-bloque hover:bg-bloque-hondo",
-      )}
+      className="tarjeta t-entra flex min-w-0 flex-col rounded-[22px] bg-bloque p-4 transition-transform duration-200 hover:bg-bloque-hondo active:scale-[0.99]"
     >
       <span className="flex items-start justify-between gap-2">
         <span className="cifra-grande text-[34px] sm:text-[38px]">{n}</span>
         {marca && (
-          <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", destacada ? "bg-white text-[#9a3c06]" : "bg-rojo-suave text-rojo")}>{marca}</span>
+          <span className="rounded-full bg-rojo-suave px-2 py-0.5 text-[11px] font-semibold text-rojo">{marca}</span>
         )}
       </span>
-      <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta.que} <span className={cn("font-normal", destacada ? "text-white" : "text-muted-foreground")}>{etiqueta.de}</span></span>
-      <span className={cn("mt-0.5 truncate text-[12px]", destacada ? "text-white" : "text-muted-foreground")}>{pie}</span>
+      {/* En el móvil, «del despacho» baja a su propia línea en vez de cortarse. */}
+      <span className="mt-1.5 text-[13px] leading-snug font-semibold">{etiqueta.que} <span className="font-normal text-muted-foreground max-sm:block">{etiqueta.de}</span></span>
+      <span className="mt-0.5 line-clamp-2 text-[12px] text-muted-foreground">{pie}</span>
     </Link>
   );
 }
@@ -384,13 +364,17 @@ function Asiento(p: {
     <li>
       <Link
         href={p.href}
-        className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto_28px] items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-200 hover:bg-bloque-hondo focus-visible:outline-2 focus-visible:outline-ring"
+        className="-mx-2 grid grid-cols-[minmax(0,1fr)_28px] items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-200 hover:bg-bloque-hondo focus-visible:outline-2 focus-visible:outline-ring sm:grid-cols-[minmax(0,1fr)_auto_28px]"
       >
+        {/* En el móvil el título usa todo el ancho (hasta dos líneas) y la hora y el número bajan a la línea de abajo. */}
         <span className="min-w-0">
-          <span className="block truncate font-semibold">{p.titulo}</span>
-          <span className={cn("block truncate text-[13px] text-muted-foreground", p.rojo && "text-rojo")}>{p.subtitulo}</span>
+          <span className="block font-semibold max-sm:line-clamp-2 sm:truncate">{p.titulo}</span>
+          <span className={cn("block truncate text-[13px] text-muted-foreground", p.rojo && "text-rojo")}>
+            <span className="cifras sm:hidden">{[p.hora, p.expediente?.numero].filter(Boolean).join(" · ")}{(p.hora || p.expediente) && " · "}</span>
+            {p.subtitulo}
+          </span>
         </span>
-        <span className="text-right whitespace-nowrap">
+        <span className="text-right whitespace-nowrap max-sm:hidden">
           {p.hora && <span className="cifras block font-semibold">{p.hora}</span>}
           {p.expediente && <NumeroExpediente numero={p.expediente.numero} className="text-[12px]" />}
         </span>

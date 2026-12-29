@@ -60,7 +60,7 @@ export function ZonaSoltar({ clienteId, expedienteId, numero, children }: { clie
         </div>
       )}
       {estado.tipo !== "inactivo" && (
-        <div role="status" className="t-aviso fixed right-4 bottom-4 z-40 flex max-w-sm items-start gap-3 rounded-2xl bg-tinta px-4 py-3 text-sm text-white shadow-[0_10px_30px_-12px_rgb(60_45_30/0.4)]">
+        <div role="status" className="t-aviso fixed right-4 bottom-4 z-40 flex max-w-sm items-start gap-3 rounded-2xl border border-separador bg-popover px-4 py-3 text-sm text-popover-foreground shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)]">
           <p className="min-w-0 flex-1">
             {estado.tipo === "subiendo" ? (
               <span className="t-shimmer" data-text={`Subiendo ${estado.nombre}…`}>Subiendo {estado.nombre}…</span>

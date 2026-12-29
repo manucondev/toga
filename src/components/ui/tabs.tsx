@@ -42,14 +42,52 @@ const tabsListVariants = cva(
   }
 )
 
+/**
+ * Cuando las pestañas no caben (el móvil), la activa se centra en la tira al cambiar y al cargar, y los extremos se
+ * difuminan solo por el lado en el que queda algo oculto (`data-izq` / `data-der`, máscara en globals.css) (N-15).
+ */
+function useTiraDesplazable(ref: React.RefObject<HTMLDivElement | null>) {
+  React.useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const bordes = () => {
+      el.toggleAttribute("data-izq", el.scrollLeft > 2)
+      el.toggleAttribute("data-der", el.scrollLeft + el.clientWidth < el.scrollWidth - 2)
+    }
+    const centrar = (suave: boolean) => {
+      const activa = el.querySelector<HTMLElement>('[data-state="active"]')
+      if (!activa || el.scrollWidth <= el.clientWidth) return bordes()
+      const a = activa.getBoundingClientRect()
+      const r = el.getBoundingClientRect()
+      const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      el.scrollTo({ left: el.scrollLeft + (a.left + a.width / 2) - (r.left + r.width / 2), behavior: suave && !quieto ? "smooth" : "auto" })
+    }
+    centrar(false)
+    bordes()
+    const cambio = new MutationObserver(() => centrar(true))
+    cambio.observe(el, { subtree: true, attributes: true, attributeFilter: ["data-state"] })
+    const tam = new ResizeObserver(bordes)
+    tam.observe(el)
+    el.addEventListener("scroll", bordes, { passive: true })
+    return () => {
+      cambio.disconnect()
+      tam.disconnect()
+      el.removeEventListener("scroll", bordes)
+    }
+  }, [ref])
+}
+
 function TabsList({
   className,
   variant = "line",
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
   VariantProps<typeof tabsListVariants>) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  useTiraDesplazable(ref)
   return (
     <TabsPrimitive.List
+      ref={ref}
       data-slot="tabs-list"
       data-variant={variant}
       className={cn(tabsListVariants({ variant }), className)}

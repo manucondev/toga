@@ -201,5 +201,20 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
     }
   }
   writeFileSync(`${DIR}/cristal-contraste.json`, JSON.stringify(informe, null, 2));
+
+  // Las capturas de la portada y del README (entrega-*), a 1280 y 375 como las que sustituyen, con el plazo de arriba
+  // y sin animaciones a medias (reducir movimiento está emulado). La portada, sin sesión, al final.
+  for (const [nombre, url, ancho] of [["hoy", "/", 1280], ["hoy", "/", 375], ["ficha", ficha, 1280], ["ficha", ficha, 375]] as const) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await ir(page, url);
+    const alto = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: ancho, height: alto });
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: `${DIR}/entrega-${nombre}-${ancho}.png` });
+  }
+  await page.context().clearCookies();
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await ir(page, "/login");
+  await page.screenshot({ path: `${DIR}/entrega-portada-1280.png` });
   console.log("Contraste medido:", JSON.stringify(Object.fromEntries(Object.entries(informe).map(([k, v]) => [k, { minimo: v.minimo, bajoAA: v.bajoAA.map((m) => `${m.texto} ${m.ratio}`) }]))));
 });

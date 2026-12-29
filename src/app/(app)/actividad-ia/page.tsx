@@ -1,12 +1,16 @@
 import { notFound } from "next/navigation";
+import { NumeroExpediente } from "@/components/numero-expediente";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { obtenerUsuarioActual } from "@/lib/datos/usuario";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 const FUNCIONES = { lectura: "Lectura de documento", asistente: "Asistente", importacion: "Importación", mcp: "MCP" } as const;
+/** Coste en dólares con coma decimal y hasta cuatro decimales: «0,0123 US$». */
+const COSTE = new Intl.NumberFormat("es-ES", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
+const FECHA = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", dateStyle: "short", timeStyle: "short" });
 
-/** «Actividad de la IA» (CA-4.10): cada llamada a un modelo del despacho, para el socio. */
+/** «Actividad de la IA» (CA-4.10): cada llamada a un modelo del despacho, para el socio. Misma tabla que Expedientes. */
 export default async function ActividadIa() {
   const usuario = await obtenerUsuarioActual();
   if (usuario.rol !== "socio") notFound();
@@ -23,38 +27,41 @@ export default async function ActividadIa() {
   }>;
   const total = filas.reduce((a, f) => a + Number(f.coste_estimado), 0);
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-5">
       <div>
         <h1 className="text-[30px] leading-[1.15]">Actividad de la IA</h1>
-        <p className="text-sm text-muted-foreground">Últimas {filas.length} llamadas a modelos de IA del despacho · coste estimado {total.toFixed(4)} $.</p>
+        <p className="text-sm text-muted-foreground">Últimas {filas.length} llamadas a modelos de IA del despacho · coste estimado {COSTE.format(total)}.</p>
       </div>
-      <Card>
-        <CardContent className="overflow-x-auto pt-6">
-          <table className="w-full text-sm" data-testid="actividad-ia">
-            <thead className="text-left text-muted-foreground">
-              <tr>
-                <th className="py-1 pr-3">Fecha</th><th className="pr-3">Persona</th><th className="pr-3">Función</th><th className="pr-3">Expediente</th>
-                <th className="pr-3">Modelo</th><th className="pr-3 text-right">Tokens</th><th className="pr-3 text-right">Coste</th><th className="pr-3">Datos</th><th>Resultado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filas.map((f) => (
-                <tr key={f.id} className="border-t align-top">
-                  <td className="py-1 pr-3 whitespace-nowrap">{new Date(f.created_at).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "short", timeStyle: "short" })}</td>
-                  <td className="pr-3">{f.perfiles?.nombre ?? "—"}</td>
-                  <td className="pr-3">{FUNCIONES[f.funcion]}</td>
-                  <td className="pr-3">{f.expedientes?.numero ?? "—"}</td>
-                  <td className="pr-3">{f.modelo}</td>
-                  <td className="pr-3 text-right tabular-nums">{f.tokens_entrada} / {f.tokens_salida}</td>
-                  <td className="pr-3 text-right tabular-nums">{Number(f.coste_estimado).toFixed(4)} $</td>
-                  <td className="pr-3">{f.seudonimizado ? "Seudonimizados" : <Badge variant="outline">Sin seudonimizar</Badge>}</td>
-                  <td title={f.detalle ?? undefined}>{f.resultado === "ok" ? "Bien" : f.resultado === "rechazado" ? "Rechazada" : "Error"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+      <Table data-testid="actividad-ia">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Fecha</TableHead>
+            <TableHead>Persona</TableHead>
+            <TableHead>Función</TableHead>
+            <TableHead>Expediente</TableHead>
+            <TableHead>Modelo</TableHead>
+            <TableHead className="text-right">Tokens</TableHead>
+            <TableHead className="text-right">Coste</TableHead>
+            <TableHead>Datos</TableHead>
+            <TableHead>Resultado</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {filas.map((f) => (
+            <TableRow key={f.id}>
+              <TableCell className="cifras">{FECHA.format(new Date(f.created_at))}</TableCell>
+              <TableCell>{f.perfiles?.nombre ?? "—"}</TableCell>
+              <TableCell>{FUNCIONES[f.funcion]}</TableCell>
+              <TableCell>{f.expedientes ? <NumeroExpediente numero={f.expedientes.numero} /> : "—"}</TableCell>
+              <TableCell>{f.modelo}</TableCell>
+              <TableCell className="text-right tabular-nums">{f.tokens_entrada} / {f.tokens_salida}</TableCell>
+              <TableCell className="text-right tabular-nums">{COSTE.format(Number(f.coste_estimado))}</TableCell>
+              <TableCell>{f.seudonimizado ? "Seudonimizados" : <Badge variant="outline">Sin seudonimizar</Badge>}</TableCell>
+              <TableCell title={f.detalle ?? undefined}>{f.resultado === "ok" ? "Bien" : f.resultado === "rechazado" ? "Rechazada" : "Error"}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </section>
   );
 }

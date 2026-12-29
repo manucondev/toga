@@ -1,3 +1,4 @@
+import { SquarePen } from "lucide-react";
 import Link from "next/link";
 import { Chat } from "@/components/asistente/chat";
 import { Detalles } from "@/components/detalles";
@@ -84,11 +85,14 @@ export default async function Asistente({ searchParams }: PageProps<"/asistente"
 
       <div className="flex min-h-0 flex-col">
         <div className="mx-auto flex w-full max-w-3xl flex-col pb-3">
-          <div className="flex items-baseline gap-3">
+          <div className="flex items-center gap-3">
             <h1 className="text-[22px]">Asistente</h1>
-            <span className="ml-auto flex items-center gap-4 md:hidden">
+            {/* En el móvil, dos iconos con nombre accesible: el historial y empezar otra (N-11). */}
+            <span className="ml-auto flex items-center gap-2 md:hidden">
               <HistorialMovil {...historialProps} />
-              <Link href={nueva} className="text-[13px] font-medium text-naranja hover:underline">Nueva conversación</Link>
+              <Link href={nueva} aria-label="Nueva conversación" title="Nueva conversación" className="flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-foreground transition-colors duration-200 hover:bg-white/[0.1]">
+                <SquarePen className="size-4" aria-hidden />
+              </Link>
             </span>
           </div>
           {expediente && (

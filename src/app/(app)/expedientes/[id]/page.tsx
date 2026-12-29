@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { ESTADOS_EXPEDIENTE, JURISDICCIONES, ROLES_PARTE, fechaCorta, puedeEditar } from "@/lib/vocabulario";
 import { FormularioParte } from "./formulario-parte";
 import { MenuEscritos } from "./menu-escritos";
+import { MenuMas } from "./menu-mas";
 import { PestanasFicha } from "./pestanas";
 import { PESTANAS } from "./pestanas-lista";
 
@@ -64,7 +65,8 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
   const contrarios = partes.filter((p) => p.rol === "contrario").map((p) => p.nombre);
   const estado = ESTADOS_EXPEDIENTE[e.estado as keyof typeof ESTADOS_EXPEDIENTE];
 
-  const abierto = diasHasta(hoy, e.created_at.slice(0, 10));
+  // «Próximo señalamiento» en lugar de los días que lleva abierto (B3): si no hay ninguno, la tarjeta no sale.
+  const senalamiento = eventos.find((x) => x.tipo === "senalamiento") ?? null;
   const tareasPendientes = tareas.filter((t) => t.estado !== "hecha").length;
   const ultimoDocumento = documentos.reduce<string | null>((m, d) => (!m || d.created_at > m ? d.created_at : m), null);
 
@@ -85,11 +87,19 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             </p>
           </div>
           <div className="ml-auto flex flex-wrap gap-2">
-            {editor && <MenuEscritos expedienteId={e.id} tipos={TIPOS_ESCRITO} />}
+            {/* En el móvil, «Generar escrito» y «Editar» van al «⋯» (B2); en escritorio, a la vista. */}
             {editor && (
-              <Button asChild variant="outline">
-                <Link href={`/expedientes/${e.id}/editar`}>Editar</Link>
-              </Button>
+              <div className="contents max-sm:hidden">
+                <MenuEscritos expedienteId={e.id} tipos={TIPOS_ESCRITO} />
+                <Button asChild variant="outline">
+                  <Link href={`/expedientes/${e.id}/editar`}>Editar</Link>
+                </Button>
+              </div>
+            )}
+            {editor && (
+              <div className="sm:hidden">
+                <MenuMas expedienteId={e.id} tipos={TIPOS_ESCRITO} />
+              </div>
             )}
             <SalgoDelJuzgado expedienteId={e.id} numero={e.numero} />
             <Button asChild>
@@ -99,8 +109,9 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. */}
-          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative col-span-2 flex min-w-0 flex-col rounded-[22px] p-4 sm:col-span-1", proximo ? "acento" : "tarjeta bg-bloque")}>
+          {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. Sin
+              señalamiento próximo hay tres tarjetas y esta ocupa dos columnas, con sitio para la descripción entera. */}
+          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative col-span-2 flex min-w-0 flex-col rounded-[22px] p-4", senalamiento ? "lg:col-span-1" : "lg:col-span-2", proximo ? "acento" : "tarjeta bg-bloque")}>
             {proximo && dias !== null && dias < 7 && (
               <span className="absolute top-4 right-4 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#9a3c06]">{dias <= 0 ? textoDias(dias) : "Esta semana"}</span>
             )}
@@ -108,8 +119,8 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
               <span className="flex flex-1 items-end justify-between gap-3">
                 <span className="min-w-0">
                   <span className="cifra-grande block text-[38px]">{dias > 0 ? <>{dias} <span className="text-[20px]">{dias === 1 ? "día" : "días"}</span></> : dias === 0 ? "Hoy" : `−${-dias} d`}</span>
-                  <span className="mt-1.5 block truncate text-[13px] font-semibold">Próximo plazo: <span className="font-normal text-white">{proximo.descripcion}</span></span>
-                  <span className="mt-0.5 block truncate text-[12px] text-white first-letter:uppercase">{fechaLegible(proximo.vencimiento)}</span>
+                  <span className="mt-1.5 line-clamp-2 text-[13px] leading-snug font-semibold">Próximo plazo: <span className="font-normal text-white">{proximo.descripcion}</span></span>
+                  <span className="mt-0.5 block text-[12px] text-white first-letter:uppercase" title={fechaLegible(proximo.vencimiento)}>{fechaBreve(proximo.vencimiento)}</span>
                 </span>
                 <AnilloTranscurrido fraccion={transcurrido(proximo.fecha_inicio, proximo.vencimiento, hoy)} className="text-white" />
               </span>
@@ -122,7 +133,15 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           </div>
           <Cifra orden={1} n={pendientes.length + tareasPendientes} etiqueta="Pendientes" pie={`${pendientes.length} ${pendientes.length === 1 ? "plazo" : "plazos"} · ${tareasPendientes} ${tareasPendientes === 1 ? "tarea" : "tareas"}`} />
           <Cifra orden={2} n={documentos.length} etiqueta="Documentos" pie={ultimoDocumento ? `El último, ${fechaCorta(ultimoDocumento)}` : "Ninguno todavía"} />
-          <Cifra orden={3} n={abierto} etiqueta="Días abierto" pie={`Desde el ${fechaCorta(e.created_at)}`} />
+          {senalamiento && (
+            <Cifra
+              orden={3}
+              n={<span className="cifras">{fechaBreve(diaMadrid(senalamiento.inicio)).replace(/^\S+ /, "")}</span>}
+              etiqueta="Próximo señalamiento"
+              pie={`${horaMadrid(senalamiento.inicio)} · ${senalamiento.titulo}`}
+              ancha
+            />
+          )}
         </div>
 
         <dl style={{ "--i": 4 } as React.CSSProperties} className="tarjeta t-entra grid grid-cols-[minmax(0,1fr)] gap-x-7 gap-y-4 rounded-[22px] bg-bloque px-5 py-[18px] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
@@ -203,7 +222,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             )}
           </Bloque>
 
-          <div className="max-w-3xl">
+          <div>
             <Bloque titulo="Partes">
               <div className="flex flex-col gap-4">
                 {partes.length === 0 ? (
@@ -312,9 +331,16 @@ function Bloque({ titulo, accion, tarjeta = false, children }: { titulo: string;
   );
 }
 
-function Cifra({ n, etiqueta, pie, orden }: { n: number; etiqueta: string; pie: string; orden: number }) {
+/** «vie 29 ene»: la fecha del plazo en la tarjeta, sin cortarse. */
+const BREVE = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+function fechaBreve(dia: string): string {
+  return BREVE.format(new Date(`${dia}T12:00:00Z`)).replace(/\./g, "").replace(",", "");
+}
+
+/** `ancha`: la tercera cifra, que en el móvil ocupa la fila entera para no quedarse sola en media fila. */
+function Cifra({ n, etiqueta, pie, orden, ancha = false }: { n: React.ReactNode; etiqueta: string; pie: string; orden: number; ancha?: boolean }) {
   return (
-    <div style={{ "--i": orden } as React.CSSProperties} className="tarjeta t-entra flex min-w-0 flex-col rounded-[22px] bg-bloque p-4">
+    <div style={{ "--i": orden } as React.CSSProperties} className={cn("tarjeta t-entra flex min-w-0 flex-col rounded-[22px] bg-bloque p-4", ancha && "max-lg:col-span-2")}>
       <span className="cifra-grande text-[38px]">{n}</span>
       <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta}</span>
       <span className="mt-0.5 truncate text-[12px] text-muted-foreground">{pie}</span>

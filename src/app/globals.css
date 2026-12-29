@@ -248,7 +248,7 @@
   /* La acción principal es una píldora clara; el naranja queda para lo que hay que ver. */
   --primary: #f2efeb;
   --primary-foreground: #1a1613;
-  --input: rgb(255 255 255 / 0.22);
+  --input: rgb(255 255 255 / 0.38); /* borde de campo a 3:1 sobre el panel oscuro (WCAG 1.4.11, N-6) */
   --ring: var(--acento-claro);
   --burdeos: var(--rojo);
   --destructive: var(--rojo);
@@ -266,21 +266,46 @@
   --linea-suave: var(--separador);
   --lapiz: var(--segunda);
 }
-.cristal {
-  /* Un resplandor naranja muy suave arriba a la derecha y otro abajo a la izquierda: lo que el cristal deja ver. */
+/* El fondo va en html y no en el body (N-13): así también pinta el hueco reservado de la barra de desplazamiento.
+   Los dos resplandores naranjas (arriba a la derecha y abajo a la izquierda, lo que el cristal deja ver) van en un
+   ::before fijo, que se compone una vez; `background-attachment: fixed` obligaba a repintar el fondo en cada scroll. */
+html:has(.cristal) {
+  background: var(--fondo-liso);
+}
+html:has(.cristal) body {
+  background: transparent;
+}
+html:has(.cristal)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(45% 40% at 92% 0%, rgb(200 82 14 / 0.3), rgb(200 82 14 / 0) 70%),
-    radial-gradient(40% 35% at 0% 100%, rgb(200 82 14 / 0.16), rgb(200 82 14 / 0) 70%),
-    var(--fondo-liso);
-  background-attachment: fixed;
+    radial-gradient(40% 35% at 0% 100%, rgb(200 82 14 / 0.16), rgb(200 82 14 / 0) 70%);
+}
+.cristal {
   color: var(--tinta);
 }
-/* Lo que en claro era una píldora negra con texto blanco (pestaña elegida, «Mios / Despacho», avisos): en oscuro,
-   cristal naranja, como la entrada del menú en la que estás. */
+/* Lo que en claro era una píldora negra con texto blanco (pestaña elegida, «Mios / Despacho», «Semana / Mes»): en
+   oscuro, cristal blanco al 12 % con texto blanco. El naranja queda para la entrada del menú en la que estás y para
+   lo que vence. */
 body:has(.cristal) .bg-tinta,
 body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"][data-state="active"] {
-  background: linear-gradient(180deg, rgb(230 110 30 / 0.55), rgb(196 80 10 / 0.42)) !important;
-  box-shadow: inset 0 1px 0 rgb(255 200 150 / 0.45), inset 0 0 0 1px rgb(255 160 90 / 0.22), 0 6px 18px -8px rgb(230 100 20 / 0.6);
+  background: rgb(255 255 255 / 0.12) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+/* Tira de pestañas que no cabe (N-15): se difumina el lado en el que queda algo oculto. */
+[data-slot="tabs-list"][data-izq] {
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+[data-slot="tabs-list"][data-der] {
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+[data-slot="tabs-list"][data-izq][data-der] {
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
 }
 /* El canto de luz de un vidrio, dibujado con una máscara para que solo pinte el borde de 1 px. */
 .vidrio::after,
@@ -436,8 +461,9 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
   animation-duration: var(--duration-pagina);
   animation-timing-function: var(--ease-smooth-out);
 }
-/* Propuesta «cristal» (2.º reel de Manuel, «Admin Dashboard V25»): el contenido viejo se va en 120 ms con un
-   desenfoque; el nuevo empieza a aparecer a la vez, sin esperar, y sus tarjetas entran escalonadas (.t-entra). */
+/* Propuesta «cristal» (2.º reel de Manuel, «Admin Dashboard V25»): el contenido viejo se va en 120 ms; el nuevo
+   empieza a aparecer a la vez, sin esperar, y sus tarjetas entran escalonadas (.t-entra). Sin desenfoque en la
+   salida: es caro y no se ve en 120 ms. Al volver atrás no hay entrada (ver html[data-atras]). */
 ::view-transition-old(.pagina-sale) {
   animation: 120ms var(--ease-smooth-out) both vt-desvanece;
 }
@@ -445,7 +471,7 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
   animation: 160ms var(--ease-smooth-out) both vt-aparece;
 }
 @keyframes vt-desvanece {
-  to { opacity: 0; filter: blur(6px); }
+  to { opacity: 0; }
 }
 @keyframes vt-aparece {
   from { opacity: 0; }
@@ -504,44 +530,50 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
 
 /*
  * Contenido de una pestaña al cambiar (receta «panel reveal»): Radix monta el panel nuevo, así que basta
- * @starting-style. Con la propuesta «cristal», del desenfoque y un pelo más pequeño a nítido, como en el reel.
+ * @starting-style. Solo un fundido corto y 4 px: cambiar de pestaña no es llegar a una pantalla nueva.
  */
 .t-pestana {
   transition:
     opacity var(--duration-quick) var(--ease-smooth-out),
-    transform var(--duration-fast) var(--ease-smooth-out),
-    filter var(--duration-fast) var(--ease-smooth-out);
+    transform var(--duration-quick) var(--ease-smooth-out);
 }
 @starting-style {
   .t-pestana {
     opacity: 0;
-    transform: translateY(4px) scale(0.985);
-    filter: blur(6px);
+    transform: translateY(4px);
   }
 }
 
 /*
- * Entrada de las tarjetas (2.º reel): de desenfocadas y al 96 % a nítidas, una detrás de otra. `style={{ "--i": n }}`
- * da el orden; el escalón es de 35 ms y se corta en la séptima, así que todo termina en menos de 600 ms. Con
- * `backwards` la animación no deja nada puesto al acabar: ni filtro (que haría de bloque contenedor de lo fijo) ni
- * transformación ni opacidad. En el móvil, sin desenfoque (es caro); con «reducir movimiento», nada.
+ * Entrada de las tarjetas (2.º reel, acortada tras la 2.ª auditoría): de un pelo desenfocadas y al 98 % a nítidas,
+ * una detrás de otra. `style={{ "--i": n }}` da el orden; el escalón es de 25 ms y se corta en la quinta, así que todo
+ * termina en 320 ms. Con `backwards` la animación no deja nada puesto al acabar: ni filtro (que haría de bloque
+ * contenedor de lo fijo) ni transformación ni opacidad. En el móvil, sin desenfoque; con «reducir movimiento», nada;
+ * al volver atrás, tampoco (la pantalla ya se había visto).
  */
 .t-entra {
-  animation: t-entra 380ms var(--ease-smooth-out) backwards;
-  animation-delay: calc(min(var(--i, 0), 6) * 35ms);
+  animation: t-entra 220ms var(--ease-smooth-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 4) * 25ms);
 }
 @keyframes t-entra {
   from {
     opacity: 0;
-    transform: scale(0.96);
-    filter: blur(10px);
+    transform: scale(0.98);
+    filter: blur(4px);
   }
 }
 @keyframes t-entra-ligera {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
+}
+html[data-atras] .t-entra {
+  animation: none;
+}
+html[data-atras]::view-transition-old(*),
+html[data-atras]::view-transition-new(*) {
+  animation: none;
 }
 /* Diálogos y menús se abren igual: desenfoque, opacidad y una escala leve (sustituye al zoom de tw-animate). */
 html body [data-slot="dialog-content"][data-state="open"] {
@@ -567,11 +599,6 @@ html body [data-radix-menu-content][data-state="open"] {
 @media (max-width: 767px) {
   .t-entra {
     animation-name: t-entra-ligera;
-  }
-  @starting-style {
-    .t-pestana {
-      filter: none;
-    }
   }
 }
 
@@ -828,6 +855,10 @@ select:not([data-slot]) {
   background-size: 1rem;
   cursor: pointer;
   transition: border-color 150ms, box-shadow 150ms;
+}
+/* En oscuro, la flecha con el gris de segunda (#bdb6ae): 3:1 o más sobre el campo (N-6). */
+:root:has(.cristal) select:not([data-slot]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bdb6ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 select:not([data-slot]):focus-visible,
 input[type="date"]:focus-visible,
