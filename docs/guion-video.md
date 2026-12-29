@@ -19,7 +19,7 @@ Unas 600 palabras de locución: a ritmo tranquilo salen unos 3:50.
 
 | Tiempo | Pantalla y qué se hace | Qué se dice |
 |---|---|---|
-| 0:00–0:10 | **Portada** (`/login`). Bajar despacio hasta «Hecho para el día a día de un despacho» y volver arriba. | «Esto es Toga, un CRM jurídico para despachos pequeños. Lo he hecho para esta prueba con Claude Code, tomando Despachator como referencia.» |
+| 0:00–0:10 | **Portada** (`/login`). Bajar despacio hasta «Lo que hace Toga» y volver arriba. | «Esto es Toga, un CRM jurídico para despachos pequeños. Lo he hecho para esta prueba con Claude Code, tomando Despachator como referencia.» |
 | 0:10–0:20 | Escribir el correo de **Javier Morales** y la contraseña → **Entrar**. | «Entro como Javier, abogado del despacho de demostración. Todos los datos son ficticios.» |
 | 0:20–0:40 | **Hoy.** Señalar con el ratón la tarjeta naranja, los recuentos y la lista por días; pulsar **Despacho** en «Míos / Despacho» y volver a **Míos**. | «En "Hoy", en naranja, el plazo que no me puedo saltar, y debajo una sola lista por días: plazos, señalamientos y tareas. Veo lo mío, o lo de todo el despacho con un clic. A la derecha, los documentos que la IA ha leído y tengo que revisar.» |
 | 0:40–1:05 | `Ctrl K` → escribir «jimenez» → abrir el cliente → abrir el expediente de despido → pasar por las cuatro pestañas. | «Llama un cliente. Con Ctrl K escribo su apellido, sin tilde. Su ficha me dice lo que necesito al teléfono: asuntos abiertos, próximo plazo y última actividad. Un clic y estoy en el expediente: el juzgado, los autos y cuántos días quedan. Menos de treinta segundos. Ese era el problema de la prueba.» |

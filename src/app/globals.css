@@ -288,6 +288,11 @@ html:has(.cristal)::before {
 .cristal {
   color: var(--tinta);
 }
+/* La portada va en el mismo oscuro, pero lisa: los resplandores naranjas, en una página de venta, eran el fondo de
+   cualquier web hecha con IA. */
+html:has(.portada)::before {
+  display: none;
+}
 /* Lo que en claro era una píldora negra con texto blanco (pestaña elegida, «Mios / Despacho», «Semana / Mes»): en
    oscuro, cristal blanco al 12 % con texto blanco. El naranja queda para la entrada del menú en la que estás y para
    lo que vence. */
