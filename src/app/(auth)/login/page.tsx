@@ -65,7 +65,7 @@ export default function PaginaLogin() {
           <div className="t-aparece relative order-last overflow-hidden rounded-2xl xl:aspect-[10/9] bg-background shadow-[0_30px_60px_-30px_rgb(60_45_30/0.4)] ring-1 ring-black/5 lg:col-span-2 xl:order-none xl:col-span-1 xl:self-start" style={{ "--i": 2 } as React.CSSProperties}>
             <Image
               src={capturaHoy}
-              alt="La pantalla Hoy de Toga: el próximo plazo en una tarjeta negra, los señalamientos y las tareas de la semana, y la lista de los próximos catorce días."
+              alt="La pantalla Hoy de Toga: el próximo plazo en una tarjeta naranja con la parte ya consumida, la semana con sus señalamientos, las cifras del despacho y la lista de los próximos catorce días."
               sizes="(min-width: 1280px) 1000px, 100vw"
               placeholder="blur"
               priority

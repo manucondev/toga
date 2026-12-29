@@ -29,7 +29,7 @@ La portada repite los usuarios en «¿Evalúas la demo?»: al pulsar uno se rell
 
 | Portada | «Hoy» | Ficha del expediente | En el móvil |
 |---|---|---|---|
-| ![Portada de Toga con el acceso](docs/capturas/portada.png) | ![«Hoy»: el plazo urgente en negro y la lista por días](docs/capturas/hoy.png) | ![Ficha del expediente con la cuenta atrás del próximo plazo](docs/capturas/ficha.png) | ![Ficha del expediente a 375 px](docs/capturas/movil.png) |
+| ![Portada de Toga con el acceso](docs/capturas/portada.png) | ![«Hoy»: el plazo urgente en naranja y la lista por días](docs/capturas/hoy.png) | ![Ficha del expediente con la cuenta atrás del próximo plazo](docs/capturas/ficha.png) | ![Ficha del expediente a 375 px](docs/capturas/movil.png) |
 
 ## Qué hace y por qué
 
