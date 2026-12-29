@@ -102,7 +102,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
           {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. */}
           <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative col-span-2 flex min-w-0 flex-col rounded-[22px] p-4 sm:col-span-1", proximo ? "acento" : "tarjeta bg-bloque")}>
             {proximo && dias !== null && dias < 7 && (
-              <span className="absolute top-4 right-4 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-acento-hondo">{dias <= 0 ? textoDias(dias) : "Esta semana"}</span>
+              <span className="absolute top-4 right-4 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#9a3c06]">{dias <= 0 ? textoDias(dias) : "Esta semana"}</span>
             )}
             {proximo && dias !== null ? (
               <span className="flex flex-1 items-end justify-between gap-3">

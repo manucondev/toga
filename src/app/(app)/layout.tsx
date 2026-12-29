@@ -29,7 +29,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
         <span className="block text-xs text-muted-foreground">{ROLES[usuario.rol]}</span>
       </span>
       <form action={cerrarSesion}>
-        <button type="submit" className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:bg-white/70 hover:text-foreground">
+        <button type="submit" className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:bg-white/[0.08] hover:text-foreground">
           <LogOut className="size-3.5" aria-hidden />
           <span className="group-data-[plegada]/lateral:sr-only">Salir</span>
         </button>

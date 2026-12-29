@@ -206,42 +206,52 @@
   --denso: var(--bloque);
   --esqueleto: #ece7e1;
 }
-.cristal {
-  --fondo-liso: #efedea;
-  /* Relleno con un reflejo diagonal muy suave, como la luz sobre un cristal curvo. */
-  --vidrio-reflejo: linear-gradient(115deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.42) 46%, rgb(255 255 255 / 0) 62%);
-  --vidrio-relleno: var(--vidrio-reflejo), linear-gradient(180deg, rgb(250 249 248 / 0.86), rgb(240 238 235 / 0.72));
+/*
+ * Propuesta «cristal», en oscuro: fondo carbón cálido, paneles de cristal ahumado con un canto de luz y el naranja
+ * como único color. Los tokens van en la raíz mientras la app está en pantalla (:has), para que diálogos, menús y
+ * avisos, que cuelgan del body, también los tomen; el login, que no lleva .cristal, sigue en claro.
+ */
+:root:has(.cristal) {
+  color-scheme: dark;
+  --fondo-liso: #171412;
+  --vidrio-reflejo: linear-gradient(115deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.05) 46%, rgb(255 255 255 / 0) 62%);
+  --vidrio-relleno: var(--vidrio-reflejo), linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.04));
   --vidrio-desenfoque: 24px;
-  /* El canto: claro arriba a la izquierda, gris muy suave en el centro, otra vez claro abajo a la derecha. */
-  --vidrio-canto: linear-gradient(145deg, #fff 0%, rgb(255 255 255 / 0.2) 30%, rgb(30 20 10 / 0.1) 55%, rgb(255 255 255 / 0.1) 80%, #fff 100%);
-  /* El grosor del cristal (como las carpetas del iPhone): un hilo gris por fuera, un anillo blanco por dentro, el
-     brillo del borde de arriba y una sombra interior abajo; fuera, una sombra amplia y suave. */
+  /* El canto: luz arriba a la izquierda, casi nada en el centro, un reflejo más suave abajo a la derecha. */
+  --vidrio-canto: linear-gradient(160deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.06) 40%, rgb(255 255 255 / 0.03) 70%, rgb(255 255 255 / 0.16));
   --vidrio-sombra:
-    0 0 0 1px rgb(30 20 10 / 0.08),
-    inset 0 0 0 1px rgb(255 255 255 / 0.9),
-    inset 0 3px 2px -2px #fff,
-    inset 0 -16px 24px -18px rgb(30 20 10 / 0.16),
-    0 1px 2px rgb(30 20 10 / 0.06),
-    0 20px 44px -20px rgb(30 20 10 / 0.25);
-  --bloque: rgb(250 249 248 / 0.72);
-  --bloque-hondo: rgb(255 255 255 / 0.9);
-  --denso: rgb(255 255 255 / 0.92);
-  --separador: rgb(40 30 20 / 0.08);
-  --background: rgb(255 255 255 / 0.86);
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 20px 40px -20px rgb(0 0 0 / 0.65);
+  --tinta: #f2efeb;
+  --segunda: #b0a9a1;
+  --tercera: #a39c94;
+  --bloque: rgb(255 255 255 / 0.06);
+  --bloque-hondo: rgb(255 255 255 / 0.11);
+  /* Formularios, tablas y la calculadora: cristal casi opaco, para leer sin lo que hay detrás. */
+  --denso: rgb(34 30 27 / 0.94);
+  --separador: rgb(255 255 255 / 0.09);
+  --panel: #211d1a;
+  --background: #211d1a;
+  --popover: #24201d;
   --marco: transparent;
   --sidebar: transparent;
-  --sidebar-accent: rgb(255 255 255 / 0.9);
-  --esqueleto: rgb(40 30 20 / 0.07);
-  --rojo: #c01d27;
-  /* El naranja como texto o fondo con texto blanco, en su tono hondo: 6:1 sobre el vidrio. */
+  --sidebar-accent: rgb(255 255 255 / 0.1);
+  --esqueleto: rgb(255 255 255 / 0.07);
+  --acento-hondo: #ff9a52;
+  --acento-suave: rgb(230 110 30 / 0.16);
+  --rojo: #ff7b72;
+  --rojo-suave: rgb(255 90 80 / 0.14);
+  --ambar: #f0b35a;
+  --ambar-suave: rgb(240 170 70 / 0.14);
   --naranja: var(--acento-hondo);
-  /* La acción principal es una píldora negra; el naranja queda para lo que hay que ver. */
-  --primary: var(--tinta);
+  /* La acción principal es una píldora clara; el naranja queda para lo que hay que ver. */
+  --primary: #f2efeb;
+  --primary-foreground: #1a1613;
+  --input: rgb(255 255 255 / 0.22);
+  --ring: var(--acento-claro);
   --burdeos: var(--rojo);
   --destructive: var(--rojo);
-  --segunda: #5c5853;
-  --tercera: #615d58;
-  /* Los derivados se resuelven donde se declaran (:root): se vuelven a declarar aquí para que tomen el vidrio. */
   --card: var(--bloque);
   --muted: var(--bloque);
   --secondary: var(--bloque);
@@ -255,10 +265,22 @@
   --linea: var(--separador);
   --linea-suave: var(--separador);
   --lapiz: var(--segunda);
+}
+.cristal {
+  /* Un resplandor naranja muy suave arriba a la derecha y otro abajo a la izquierda: lo que el cristal deja ver. */
   background:
-    radial-gradient(70% 60% at 85% 0%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 70%),
+    radial-gradient(45% 40% at 92% 0%, rgb(200 82 14 / 0.3), rgb(200 82 14 / 0) 70%),
+    radial-gradient(40% 35% at 0% 100%, rgb(200 82 14 / 0.16), rgb(200 82 14 / 0) 70%),
     var(--fondo-liso);
   background-attachment: fixed;
+  color: var(--tinta);
+}
+/* Lo que en claro era una píldora negra con texto blanco (pestaña elegida, «Mios / Despacho», avisos): en oscuro,
+   cristal naranja, como la entrada del menú en la que estás. */
+body:has(.cristal) .bg-tinta,
+body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"][data-state="active"] {
+  background: linear-gradient(180deg, rgb(230 110 30 / 0.55), rgb(196 80 10 / 0.42)) !important;
+  box-shadow: inset 0 1px 0 rgb(255 200 150 / 0.45), inset 0 0 0 1px rgb(255 160 90 / 0.22), 0 6px 18px -8px rgb(230 100 20 / 0.6);
 }
 /* El canto de luz de un vidrio, dibujado con una máscara para que solo pinte el borde de 1 px. */
 .vidrio::after,
@@ -292,7 +314,7 @@
 }
 .cristal .tarjeta {
   position: relative;
-  background-image: var(--vidrio-reflejo), linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(240 238 235 / 0.25));
+  background-image: var(--vidrio-reflejo), linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0));
   box-shadow: var(--vidrio-sombra);
 }
 /* La tarjeta naranja: el único color fuerte de cada pantalla. Texto blanco puro (5,2:1 en el tono más claro);
@@ -312,27 +334,23 @@
 /* La entrada del menú en la que estás: cristal teñido de naranja, con el mismo canto que los paneles. */
 .entrada-actual {
   position: relative;
-  color: var(--acento-hondo);
-  background:
-    var(--vidrio-reflejo, none),
-    linear-gradient(180deg, rgb(255 226 200 / 0.95), rgb(252 205 166 / 0.8));
+  border-radius: 9999px !important;
+  color: #fff !important;
+  background: linear-gradient(180deg, rgb(230 110 30 / 0.55), rgb(196 80 10 / 0.42));
   box-shadow:
-    0 0 0 1px rgb(214 100 30 / 0.18),
-    inset 0 1px 1px rgb(255 255 255 / 0.95),
-    inset 0 -6px 10px -8px rgb(196 80 10 / 0.35),
-    0 6px 16px -8px rgb(196 80 10 / 0.45);
+    inset 0 1px 0 rgb(255 200 150 / 0.5),
+    inset 0 0 0 1px rgb(255 160 90 / 0.25),
+    0 6px 18px -8px rgb(230 100 20 / 0.65);
 }
 .entrada-actual:hover {
-  background:
-    var(--vidrio-reflejo, none),
-    linear-gradient(180deg, rgb(255 226 200 / 1), rgb(252 205 166 / 0.9));
+  background: linear-gradient(180deg, rgb(235 118 36 / 0.62), rgb(200 84 12 / 0.5));
 }
 .entrada-actual svg {
-  color: var(--acento);
+  color: #ffd2ad;
 }
 @media (prefers-reduced-transparency: reduce) {
   .entrada-actual {
-    background: #fde0c6;
+    background: #9a4310;
   }
 }
 .cristal .acento::after {
@@ -348,12 +366,13 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .cristal ::selection {
-  background: color-mix(in oklch, var(--acento) 22%, transparent);
+  background: color-mix(in oklch, var(--acento) 45%, transparent);
 }
 
 @media (max-width: 767px) {
-  .cristal {
+  :root:has(.cristal) {
     --vidrio-desenfoque: 0px;
+    --bloque: rgb(40 36 33 / 0.96);
   }
   .vidrio::before {
     -webkit-backdrop-filter: none;
@@ -361,17 +380,18 @@
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .cristal {
-    --vidrio-relleno: rgb(255 255 255 / 0.94);
+  :root:has(.cristal) {
+    --vidrio-relleno: #24201d;
+    --bloque: #24201d;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .cristal {
-    --vidrio-relleno: #fbfaf9;
-    --bloque: #fbfaf9;
-    --bloque-hondo: #ffffff;
-    --denso: #fbfaf9;
-    --background: #ffffff;
+  :root:has(.cristal) {
+    --vidrio-relleno: #24201d;
+    --bloque: #24201d;
+    --bloque-hondo: #2e2925;
+    --denso: #24201d;
+    --background: #211d1a;
   }
   .vidrio::before {
     -webkit-backdrop-filter: none;
@@ -379,7 +399,7 @@
   }
   .vidrio::after,
   .cristal .tarjeta::after {
-    background: rgb(40 30 20 / 0.1);
+    background: rgb(255 255 255 / 0.14);
   }
 }
 

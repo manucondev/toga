@@ -78,7 +78,7 @@ export function HistorialMovil(p: Props) {
         </button>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-tinta/30 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/55 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
         <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[85vw] flex-col gap-1 overflow-y-auto bg-background px-3 py-4 text-[14px] duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left motion-reduce:animate-none">
           <div className="mb-1 flex items-center gap-2 px-1">
             <DialogPrimitive.Title className="flex-1 text-[17px] font-semibold">Conversaciones</DialogPrimitive.Title>

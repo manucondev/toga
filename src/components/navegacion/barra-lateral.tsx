@@ -59,7 +59,7 @@ const COOKIE = "toga-lateral";
 /** El sello de Toga en su cuadrado blanco (cajón del móvil). */
 function Sello() {
   return (
-    <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-white text-tinta shadow-[0_1px_2px_rgb(60_30_25/0.12)]">
+    <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-white text-[#1a1613] shadow-[0_1px_2px_rgb(60_30_25/0.12)]">
       <LogoToga className="size-[21px]" />
     </Link>
   );
@@ -81,7 +81,7 @@ export function BarraLateral({
     document.cookie = `${COOKIE}=${nueva ? "plegada" : "abierta"}; path=/; max-age=31536000; samesite=lax`;
   }
   const entrada =
-    "flex h-9 items-center gap-3 rounded-xl px-2.5 text-[13.5px] font-medium text-tinta/80 transition-colors duration-200 hover:bg-white/45 hover:text-tinta focus-visible:outline-2 focus-visible:outline-ring group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0";
+    "flex h-9 items-center gap-3 rounded-xl px-2.5 text-[13.5px] font-medium text-tinta/80 transition-colors duration-200 hover:bg-white/[0.07] hover:text-tinta focus-visible:outline-2 focus-visible:outline-ring group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0";
   const actual = "entrada-actual";
   return (
     <aside
@@ -89,7 +89,7 @@ export function BarraLateral({
       className="group/lateral vidrio vidrio-menu sticky top-3 z-40 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] w-[236px] shrink-0 flex-col rounded-[26px] px-3 pt-4 pb-3 data-[plegada]:w-[72px] md:flex"
     >
       <div className="flex items-center gap-2.5 px-1 pb-4 group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0">
-        <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-white text-tinta shadow-[0_1px_2px_rgb(60_30_25/0.12)]">
+        <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-white text-[#1a1613] shadow-[0_1px_2px_rgb(60_30_25/0.12)]">
           <LogoToga className="size-[21px]" />
         </Link>
         <span className="min-w-0 leading-tight group-data-[plegada]/lateral:hidden">
@@ -102,7 +102,7 @@ export function BarraLateral({
         onClick={alternar}
         aria-label={plegada ? "Desplegar el menú" : "Plegar el menú"}
         aria-expanded={!plegada}
-        className="absolute top-6 -right-3 z-10 grid size-6 place-items-center rounded-full bg-white text-tinta shadow-[0_1px_3px_rgb(60_30_25/0.25)] transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring"
+        className="absolute top-6 -right-3 z-10 grid size-6 place-items-center rounded-full bg-[#2c2724] text-tinta shadow-[0_1px_3px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.12)] transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring"
       >
         {plegada ? <ChevronRight className="size-3.5" aria-hidden /> : <ChevronLeft className="size-3.5" aria-hidden />}
       </button>
@@ -135,7 +135,7 @@ export function BarraLateral({
                   href={`/expedientes/${r.id}`}
                   aria-current={esta ? "page" : undefined}
                   title={`${r.numero} ${r.titulo}`}
-                  className={cn("flex h-8 items-center gap-2.5 rounded-xl px-2.5 text-[13px] text-tinta/75 transition-colors duration-200 hover:bg-white/45 hover:text-tinta", esta && actual)}
+                  className={cn("flex h-8 items-center gap-2.5 rounded-xl px-2.5 text-[13px] text-tinta/75 transition-colors duration-200 hover:bg-white/[0.07] hover:text-tinta", esta && actual)}
                 >
                   <span className="truncate">{r.titulo}</span>
                 </Link>
@@ -144,7 +144,7 @@ export function BarraLateral({
           </nav>
         )}
       </div>
-      <div className="mt-2 rounded-2xl bg-white/40 p-2 group-data-[plegada]/lateral:bg-transparent group-data-[plegada]/lateral:p-0">{pie}</div>
+      <div className="mt-2 rounded-2xl bg-white/[0.05] p-2 group-data-[plegada]/lateral:bg-transparent group-data-[plegada]/lateral:p-0">{pie}</div>
     </aside>
   );
 }
@@ -161,8 +161,8 @@ export function CajonMovil({ usuario, pie }: { usuario: UsuarioActual; pie: Reac
         </button>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-tinta/30 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
-        <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-5 overflow-y-auto rounded-r-[26px] bg-[#f3e9e5] px-3 py-4 duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left motion-reduce:animate-none">
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/55 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none" />
+        <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-5 overflow-y-auto rounded-r-[26px] bg-[#1d1916] px-3 py-4 duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left motion-reduce:animate-none">
           <DialogPrimitive.Title className="sr-only">Menú</DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">Secciones de Toga</DialogPrimitive.Description>
           <div className="flex items-center gap-3 px-1">
@@ -184,7 +184,7 @@ export function CajonMovil({ usuario, pie }: { usuario: UsuarioActual; pie: Reac
                       href={e.href}
                       onClick={() => setAbierto(false)}
                       aria-current={actual ? "page" : undefined}
-                      className={cn("flex h-10 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-tinta/80 hover:bg-white/50", actual && "entrada-actual")}
+                      className={cn("flex h-10 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-tinta/80 hover:bg-white/[0.07]", actual && "entrada-actual")}
                     >
                       <e.icono aria-hidden className="size-[18px] shrink-0" strokeWidth={1.6} />
                       {e.texto}

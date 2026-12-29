@@ -85,7 +85,7 @@ export function PaletaBusqueda() {
       <Button
         variant="outline"
         onClick={() => setAbierta(true)}
-        className="ml-auto h-9 w-auto max-w-md justify-start gap-2.5 border-white/70 bg-white/70 px-3.5 font-normal text-tercera shadow-[0_1px_2px_rgb(60_30_25/0.06)] hover:bg-white md:ml-0 md:flex-1"
+        className="ml-auto h-9 w-auto max-w-md justify-start gap-2.5 border-white/10 bg-white/[0.06] px-3.5 font-normal text-tercera shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-white/[0.1] md:ml-0 md:flex-1"
       >
         <Search className="size-4" aria-hidden />
         <span>Buscar<span className="hidden md:inline"> cliente, DNI, expediente o documento</span></span>

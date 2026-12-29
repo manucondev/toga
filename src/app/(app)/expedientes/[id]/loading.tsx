@@ -30,7 +30,7 @@ export default function CargandoExpediente() {
           </div>
         ))}
       </div>
-      <div className="flex w-fit gap-0.5 rounded-full border border-white/70 bg-white/70 p-1 text-sm font-medium text-foreground/75">
+      <div className="flex w-fit gap-0.5 rounded-full border border-white/10 bg-white/[0.06] p-1 text-sm font-medium text-foreground/75">
         {["Resumen", "Documentos", "Plazos y tareas", "Bitácora"].map((p, i) => (
           <span key={p} className={i === 0 ? "rounded-full bg-tinta px-3.5 py-1.5 text-white" : "px-3.5 py-1.5"}>{p}</span>
         ))}

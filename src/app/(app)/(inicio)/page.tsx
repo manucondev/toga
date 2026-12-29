@@ -124,7 +124,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
             {negro && (
               <Link
                 href={negro.elemento.expediente ? `/expedientes/${negro.elemento.expediente.id}` : "/agenda"}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-tinta transition-transform duration-200 active:scale-[0.98]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-[#1a1613] transition-transform duration-200 active:scale-[0.98]"
               >
                 Abrir el plazo
               </Link>
@@ -144,7 +144,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
               <span className="block text-[12.5px] text-muted-foreground">{MES.format(new Date(`${hoy}T12:00:00Z`))} · {r.senalamientosSemana} {r.senalamientosSemana === 1 ? "señalamiento" : "señalamientos"}</span>
             </span>
           </div>
-          <ol aria-label="Esta semana" className="mt-4 grid grid-cols-7 gap-1 rounded-2xl bg-white/55 p-1.5 text-center">
+          <ol aria-label="Esta semana" className="mt-4 grid grid-cols-7 gap-1 rounded-2xl bg-white/[0.05] p-1.5 text-center">
             {semana.map((d) => {
               const esHoy = d === hoy;
               return (
@@ -164,15 +164,15 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
                 <li key={e.id}>
                   <Link
                     href={e.expediente ? `/expedientes/${e.expediente.id}` : "/agenda"}
-                    className="flex items-center gap-3 rounded-2xl bg-white/60 px-3 py-2 transition-colors duration-200 hover:bg-white/90"
+                    className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-3 py-2 transition-colors duration-200 hover:bg-white/[0.09]"
                   >
                     <span className="cifras w-11 shrink-0 text-[12.5px] font-semibold text-muted-foreground">{e.hora ?? etiquetaDia(e.fecha, hoy)}</span>
-                    <span aria-hidden className={cn("h-8 w-[3px] shrink-0 rounded-full", e.tipo === "senalamiento" ? "bg-acento" : "bg-tinta/35")} />
+                    <span aria-hidden className={cn("h-8 w-[3px] shrink-0 rounded-full", e.tipo === "senalamiento" ? "bg-acento" : "bg-white/30")} />
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block truncate text-[13px] font-semibold">{e.titulo}</span>
                       <span className="block truncate text-[12px] text-muted-foreground">{etiquetaDia(e.fecha, hoy)}{e.detalle ? ` · ${e.detalle}` : ""}</span>
                     </span>
-                    {i === 0 && <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold shadow-[0_1px_2px_rgb(60_30_25/0.1)]">Próximo</span>}
+                    {i === 0 && <span className="shrink-0 rounded-full bg-white/[0.12] px-2 py-0.5 text-[11px] font-semibold">Próximo</span>}
                   </Link>
                 </li>
               ))
@@ -330,7 +330,7 @@ function Clave({ href, etiqueta, n, pie, marca, destacada = false, orden }: {
       <span className="flex items-start justify-between gap-2">
         <span className="cifra-grande text-[34px] sm:text-[38px]">{n}</span>
         {marca && (
-          <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", destacada ? "bg-white text-acento-hondo" : "bg-rojo-suave text-rojo")}>{marca}</span>
+          <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", destacada ? "bg-white text-[#9a3c06]" : "bg-rojo-suave text-rojo")}>{marca}</span>
         )}
       </span>
       <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta.que} <span className={cn("font-normal", destacada ? "text-white" : "text-muted-foreground")}>{etiqueta.de}</span></span>
