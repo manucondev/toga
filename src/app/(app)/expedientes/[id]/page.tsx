@@ -105,16 +105,16 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
             {/* En el móvil, «Preguntar» a secas para que las acciones quepan en una fila; el nombre accesible no cambia. */}
             <Button asChild>
               <Link href={`/asistente?expediente=${e.id}`} aria-label="Preguntar al asistente">
-                Preguntar<span className="max-sm:hidden">&nbsp;al asistente</span>
+                <span>Preguntar<span className="max-sm:hidden"> al asistente</span></span>
               </Link>
             </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. Sin
-              señalamiento próximo hay tres tarjetas y esta ocupa dos columnas, con sitio para la descripción entera. */}
-          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative col-span-2 flex min-w-0 flex-col rounded-[22px] p-4", senalamiento ? "lg:col-span-1" : "lg:col-span-2", proximo ? "acento" : "tarjeta bg-bloque")}>
+        <div className={cn("grid grid-cols-2 gap-3", senalamiento ? "lg:grid-cols-5" : "lg:grid-cols-4")}>
+          {/* La cuenta atrás: la única tarjeta naranja de la ficha. El anillo es la parte del plazo ya consumida. Ocupa
+              dos columnas, con sitio para la descripción entera; con señalamiento próximo, la rejilla es de cinco. */}
+          <div data-testid="proximo-plazo" style={{ "--i": 0 } as React.CSSProperties} className={cn("t-entra relative col-span-2 flex min-w-0 flex-col rounded-[22px] p-4", proximo ? "acento" : "tarjeta bg-bloque")}>
             {proximo && dias !== null && dias < 7 && (
               <span className="absolute top-4 right-4 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#9a3c06]">{dias <= 0 ? textoDias(dias) : "Esta semana"}</span>
             )}
