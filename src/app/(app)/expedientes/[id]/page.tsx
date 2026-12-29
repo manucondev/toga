@@ -86,8 +86,8 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
               {e.confidencial && <EtiquetaConfidencial className="ml-2 align-[1px]" />}
             </p>
           </div>
-          <div className="ml-auto flex flex-wrap gap-2">
-            {/* En el móvil, «Generar escrito» y «Editar» van al «⋯» (B2); en escritorio, a la vista. */}
+          <div className="ml-auto flex flex-wrap gap-2 max-sm:w-full max-sm:flex-nowrap">
+            {/* En el móvil, «Generar escrito» y «Editar» van al «⋯» (B2), y las tres acciones caben en una fila. */}
             {editor && (
               <div className="contents max-sm:hidden">
                 <MenuEscritos expedienteId={e.id} tipos={TIPOS_ESCRITO} />
