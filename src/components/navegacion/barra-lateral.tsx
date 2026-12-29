@@ -59,8 +59,8 @@ const COOKIE = "toga-lateral";
 /** El sello de Toga en su cuadrado blanco (cajón del móvil). */
 function Sello() {
   return (
-    <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-white text-[#1a1613] shadow-[0_1px_2px_rgb(60_30_25/0.12)]">
-      <LogoToga className="size-[21px]" />
+    <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] text-white">
+      <LogoToga className="size-[26px]" />
     </Link>
   );
 }
@@ -89,8 +89,8 @@ export function BarraLateral({
       className="group/lateral vidrio vidrio-menu sticky top-3 z-40 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] w-[236px] shrink-0 flex-col rounded-[26px] px-3 pt-4 pb-3 data-[plegada]:w-[72px] md:flex"
     >
       <div className="flex items-center gap-2.5 px-1 pb-4 group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0">
-        <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-white text-[#1a1613] shadow-[0_1px_2px_rgb(60_30_25/0.12)]">
-          <LogoToga className="size-[21px]" />
+        <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] text-white">
+          <LogoToga className="size-[26px]" />
         </Link>
         <span className="min-w-0 leading-tight group-data-[plegada]/lateral:hidden">
           <span className="block text-[14.5px] font-semibold tracking-[-0.01em]">Toga</span>
