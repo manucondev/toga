@@ -333,7 +333,7 @@ body:has(.cristal) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="t
 .cristal .acento {
   position: relative;
   color: #fff;
-  background: #bb4b0b;
+  background: #ad4509; /* el texto atenuado del anillo y del número de expediente, a 4,5:1 o más */
 }
 /* La entrada del menú en la que estás: cristal teñido de naranja, con el mismo canto que los paneles. */
 .entrada-actual {
