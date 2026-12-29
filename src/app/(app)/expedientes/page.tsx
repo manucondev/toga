@@ -44,28 +44,6 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
 
       {expedientes.length > 0 ? (
         <>
-          {/* En el móvil, una lista: cada expediente es un enlace con su número y asunto, y debajo el cliente y, si se sale
-            de lo normal, el estado. La tabla de cinco columnas no cabía y se desplazaba a lo ancho. */}
-          <ul className="tarjeta flex flex-col rounded-[22px] bg-bloque px-1 md:hidden" aria-label="Expedientes">
-            {expedientes.map((e) => {
-              const cliente = e.clientes as unknown as { id: string; nombre: string } | null;
-              const fueraDeLoNormal = e.estado !== "abierto" && e.estado !== "en_tramite";
-              return (
-                <li key={e.id} data-testid="fila-expediente-movil" className="border-b border-separador last:border-b-0">
-                  <Link href={`/expedientes/${e.id}`} className="flex flex-col gap-1 rounded-[16px] px-3 py-3.5 active:bg-velo/[0.06]">
-                    <span className="text-[15px] leading-snug font-semibold">
-                      <NumeroExpediente numero={e.numero} className="mr-1" /> · {e.titulo}
-                    </span>
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-segunda">
-                      {cliente ? cliente.nombre : "Sin cliente"}
-                      {e.confidencial && <EtiquetaConfidencial />}
-                      {fueraDeLoNormal && <EstadoExpediente estado={e.estado} />}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
           <div className="max-md:hidden">
             <Table>
               <TableHeader>
@@ -122,6 +100,28 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
               </TableBody>
             </Table>
           </div>
+          {/* En el móvil, una lista (después de la tabla, que en el escritorio es lo primero que se lee): cada expediente es un enlace con su número y asunto, y debajo el cliente y, si se sale
+            de lo normal, el estado. La tabla de cinco columnas no cabía y se desplazaba a lo ancho. */}
+          <ul className="tarjeta flex flex-col rounded-[22px] bg-bloque px-1 md:hidden" aria-label="Expedientes">
+            {expedientes.map((e) => {
+              const cliente = e.clientes as unknown as { id: string; nombre: string } | null;
+              const fueraDeLoNormal = e.estado !== "abierto" && e.estado !== "en_tramite";
+              return (
+                <li key={e.id} data-testid="fila-expediente-movil" className="border-b border-separador last:border-b-0">
+                  <Link href={`/expedientes/${e.id}`} className="flex flex-col gap-1 rounded-[16px] px-3 py-3.5 active:bg-velo/[0.06]">
+                    <span className="text-[15px] leading-snug font-semibold">
+                      <NumeroExpediente numero={e.numero} className="mr-1" /> · {e.titulo}
+                    </span>
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-segunda">
+                      {cliente ? cliente.nombre : "Sin cliente"}
+                      {e.confidencial && <EtiquetaConfidencial />}
+                      {fueraDeLoNormal && <EstadoExpediente estado={e.estado} />}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </>
       ) : (
         <p className="text-muted-foreground">{hayFiltros ? "Ningún expediente cumple esos filtros." : "Todavía no hay expedientes."}</p>
