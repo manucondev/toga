@@ -9,7 +9,7 @@ test("login_correcto_entra_al_panel", async ({ page }) => {
 
 test("login_incorrecto_muestra_error", async ({ page }) => {
   const mensaje = "El email o la contraseña no son correctos.";
-  await page.goto("/login");
+  await page.goto("/login?acceso");
   await page.getByLabel("Email").fill(usuarioDemo("socia").email);
   await page.getByLabel("Contraseña").fill("contraseña-equivocada");
   await page.getByRole("button", { name: "Entrar" }).click();
@@ -26,4 +26,12 @@ test("login_incorrecto_muestra_error", async ({ page }) => {
 test("ruta_privada_redirige_a_login", async ({ page }) => {
   await page.goto("/clientes");
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test("el_boton_de_la_portada_abre_el_acceso", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar en tu despacho" }).click();
+  const hoja = page.getByRole("dialog", { name: "Entra en tu despacho" });
+  await expect(hoja).toBeVisible();
+  await expect(hoja.getByLabel("Email")).toBeVisible();
 });

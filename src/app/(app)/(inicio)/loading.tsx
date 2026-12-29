@@ -9,7 +9,7 @@ export default function CargandoHoy() {
   return (
     <Cargando className="gap-5">
       <div>
-        <h1 className="text-[30px] leading-tight font-bold tracking-[-0.03em] sm:text-[34px]">Hoy</h1>
+        <h1 className="text-[30px] leading-tight font-medium sm:text-[34px]">Hoy</h1>
         <p className="mt-0.5 text-[13.5px] text-muted-foreground first-letter:uppercase">{fechaHoy(hoyMadrid())}</p>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:contents lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">

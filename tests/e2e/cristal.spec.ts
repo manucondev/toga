@@ -226,6 +226,10 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await ir(page, "/login");
   await page.screenshot({ path: `${DIR}/entrega-portada-1280.png` });
+  await ir(page, "/login?acceso");
+  await expect(page.getByRole("dialog", { name: "Entra en tu despacho" })).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${DIR}/entrega-portada-acceso-1280.png` });
   await page.context().addCookies([{ name: "toga-tema", value: "claro", url: base }]);
   await ir(page, "/login");
   const altoPortada = await page.evaluate(() => document.documentElement.scrollHeight);

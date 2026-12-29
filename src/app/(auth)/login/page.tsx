@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { LogoToga } from "@/components/logo-toga";
-import capturaHoy from "./captura-hoy.png";
+import { Acceso } from "./acceso";
 import capturaMovil from "./captura-movil.png";
-import { FormularioLogin } from "./formulario-login";
+import fichaClaro from "./piezas/claro-ficha.png";
+import plazoClaro from "./piezas/claro-plazo.png";
+import semanaClaro from "./piezas/claro-semana.png";
+import fichaOscuro from "./piezas/oscuro-ficha.png";
+import plazoOscuro from "./piezas/oscuro-plazo.png";
+import semanaOscuro from "./piezas/oscuro-semana.png";
 
 export const metadata: Metadata = {
   title: "Toga, el CRM para despachos de abogados",
@@ -13,64 +18,79 @@ export const metadata: Metadata = {
 };
 
 /**
- * Portada y acceso a la vez, en el oscuro de la app (.cristal).
- * Arriba, qué es Toga, la pantalla «Hoy» de verdad (captura de CI con los datos de demostración) y el acceso; debajo,
- * lo que hace. Todo lo que se cuenta existe en la app: plazos en días hábiles sin agosto, Navidad ni festivos
- * (src/lib/plazos), propuestas de la IA que hay que aceptar y seudonimización antes de llamar al modelo
- * (src/lib/ai/seudonimizar.ts). Revisada contra los tics de las páginas hechas con IA (29-12-2026): sin serifa
- * decorativa, sin eslóganes, sin muestras de interfaz falsas y sin cristal donde no hay nada detrás.
+ * Portada y acceso a la vez, en el modo de la app (.cristal). La primera pantalla: el titular centrado, cuatro hechos
+ * a los lados, el botón de cristal que abre el acceso y, sobre una luz naranja que sube desde abajo, tres piezas
+ * reales de la app (capturas de CI con los datos de demostración) que corta el borde. Todo lo que se cuenta existe en
+ * la app: plazos en días hábiles sin agosto, Navidad ni festivos (src/lib/plazos), propuestas de la IA que hay que
+ * aceptar y seudonimización antes de llamar al modelo (src/lib/ai/seudonimizar.ts). Sin serifa decorativa, sin
+ * eslóganes y sin muestras de interfaz dibujadas.
  */
-export default async function PaginaLogin() {
+export default async function PaginaLogin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   // El mismo modo que eligió el usuario en la app; oscuro si no eligió ninguno.
   const oscuro = (await cookies()).get("toga-tema")?.value !== "claro";
+  const abierto = "acceso" in (await searchParams);
+  const piezas = oscuro
+    ? { semana: semanaOscuro, plazo: plazoOscuro, ficha: fichaOscuro }
+    : { semana: semanaClaro, plazo: plazoClaro, ficha: fichaClaro };
   return (
     <div className={`cristal min-h-dvh text-foreground${oscuro ? " oscuro" : ""}`}>
-      <header className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-5 md:px-8">
+      <header className="vidrio-fino fixed top-4 left-1/2 z-40 flex h-14 w-[min(1100px,calc(100%-2rem))] -translate-x-1/2 items-center gap-2 rounded-full pr-2 pl-5">
         <LogoToga className="size-6 text-tinta" />
         <span className="text-[19px] font-semibold tracking-[-0.02em]">Toga</span>
+        <div className="ml-auto">
+          <Acceso variante="barra" abierto={abierto} />
+        </div>
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-7xl gap-10 px-5 pt-8 pb-20 md:px-8 lg:grid-cols-[1fr_22rem] lg:pt-14 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_21rem] xl:gap-10">
-          <div className="flex flex-col gap-5 xl:pt-4">
-            <h1 className="t-aparece text-[40px] leading-[1.05] font-semibold tracking-[-0.035em] sm:text-[52px] xl:text-[44px]">
-              El CRM para despachos de abogados
-            </h1>
-            <p className="t-aparece max-w-[26rem] text-[17px] leading-relaxed text-segunda" style={{ "--i": 1 } as React.CSSProperties}>
-              Expedientes, clientes y agenda en un sitio. Calcula los plazos en días hábiles y lee los escritos que subes.
-            </p>
-          </div>
-
-          <div
-            className="t-aparece relative order-last overflow-hidden rounded-2xl bg-background ring-1 ring-separador lg:col-span-2 xl:order-none xl:col-span-1 xl:aspect-[10/9] xl:self-start"
-            style={{ "--i": 2 } as React.CSSProperties}
-          >
-            <Image
-              src={capturaHoy}
-              alt="La pantalla Hoy de Toga: el próximo plazo en una tarjeta naranja con la parte ya consumida, la semana con sus señalamientos, las cifras del despacho y la lista de los próximos catorce días."
-              sizes="(min-width: 1280px) 1000px, 100vw"
-              placeholder="blur"
-              priority
-              className="w-full xl:absolute xl:top-0 xl:left-[-38%] xl:w-[175%] xl:max-w-none"
+        <section className="portada-luz relative isolate flex min-h-[min(100dvh,900px)] flex-col overflow-hidden">
+          <div className="mx-auto grid w-full max-w-[1360px] items-center gap-10 px-5 pt-[104px] md:px-8 lg:pt-32 xl:grid-cols-[1fr_minmax(0,760px)_1fr]">
+            <Hechos
+              lado="izquierda"
+              hechos={[
+                ["Plazos en días hábiles", "Sin agosto, Navidad ni festivos, con la cuenta a la vista."],
+                ["Lee los escritos que subes", "Propone partes, juzgado y plazo. Nada se guarda sin aceptarlo."],
+              ]}
+            />
+            <div className="flex flex-col items-center gap-5 text-center">
+              <h1 className="t-aparece max-w-[20ch] text-[46px] leading-[1.02] font-medium tracking-[-0.05em] text-balance sm:text-[60px] xl:text-[72px]">
+                El CRM para despachos de abogados
+              </h1>
+              <p
+                className="t-aparece max-w-[34rem] text-[16.5px] leading-normal text-segunda sm:text-[18px]"
+                style={{ "--i": 1 } as React.CSSProperties}
+              >
+                Expedientes, clientes y agenda en un sitio. Calcula los plazos en días hábiles y lee los escritos que subes.
+              </p>
+              <div className="t-aparece mt-2" style={{ "--i": 2 } as React.CSSProperties}>
+                <Acceso variante="principal" />
+              </div>
+            </div>
+            <Hechos
+              lado="derecha"
+              hechos={[
+                ["Seudonimiza antes de la IA", "Nombres, DNI y teléfonos van como códigos al modelo."],
+                ["En el móvil", "La agenda o un expediente, a la puerta del juzgado."],
+              ]}
             />
           </div>
 
-          <div
-            id="acceso"
-            className="t-aparece tarjeta self-start rounded-2xl bg-bloque p-7 sm:p-8"
-            style={{ "--i": 3 } as React.CSSProperties}
-          >
-            <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.02em]">Entra en tu despacho</h2>
-            <p className="mt-1.5 mb-6 text-sm text-muted-foreground">Con el email y la contraseña de tu despacho.</p>
-            <FormularioLogin />
+          <div aria-hidden className="relative mx-auto mt-auto h-[230px] w-full max-w-[1360px] xl:h-[300px]">
+            <Pieza src={piezas.semana} className="hidden xl:block left-[calc(50%-610px)] w-[350px] -bottom-20" />
+            <Pieza
+              src={piezas.plazo}
+              className="left-1/2 z-[1] w-[min(560px,calc(100%-2.5rem))] -translate-x-1/2 -bottom-[60px] xl:w-[520px] xl:-bottom-[30px]"
+              principal
+            />
+            <Pieza src={piezas.ficha} className="hidden xl:block left-[calc(50%+280px)] w-[340px] -bottom-[70px]" />
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-5 pb-24 md:px-8">
+        <section className="mx-auto max-w-[1360px] px-5 pt-24 pb-24 md:px-8">
           <h2 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] sm:text-[34px]">Lo que hace Toga</h2>
 
-          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-6">
-            <article className="t-revela flex flex-col justify-between gap-8 rounded-[20px] bg-bloque p-7 ring-1 ring-separador sm:p-9 lg:col-span-4">
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-6 lg:gap-14">
+            <article className="t-revela flex flex-col justify-between gap-8 border-t border-separador pt-6 lg:col-span-4">
               <div className="flex max-w-md flex-col gap-2">
                 <h3 className="text-[20px] font-semibold tracking-[-0.02em]">Plazos en días hábiles</h3>
                 <p className="text-[15px] leading-relaxed text-segunda">
@@ -92,12 +112,12 @@ export default async function PaginaLogin() {
               </div>
             </article>
 
-            <article className="t-revela flex flex-col overflow-hidden rounded-[20px] bg-bloque ring-1 ring-separador lg:col-span-2">
-              <div className="flex flex-col gap-2 p-7 pb-6">
+            <article className="t-revela flex flex-col overflow-hidden border-t border-separador pt-6 lg:col-span-2">
+              <div className="flex flex-col gap-2 pb-6">
                 <h3 className="text-[20px] font-semibold tracking-[-0.02em]">En el móvil</h3>
                 <p className="text-[15px] leading-relaxed text-segunda">La agenda o un expediente, a la puerta del juzgado.</p>
               </div>
-              <div className="relative mx-7 mt-auto h-56 overflow-hidden rounded-t-[18px] ring-1 ring-separador lg:h-64">
+              <div className="relative mt-auto h-56 overflow-hidden rounded-t-[18px] ring-1 ring-separador lg:h-64">
                 <Image src={capturaMovil} alt="La pantalla Hoy en un móvil." sizes="320px" className="w-full object-cover object-top" />
               </div>
             </article>
@@ -120,13 +140,35 @@ export default async function PaginaLogin() {
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-separador px-5 py-8 text-[13px] text-muted-foreground md:px-8">
+      <footer className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 border-t border-separador px-5 py-8 text-[13px] text-muted-foreground md:px-8">
         <span className="flex items-center gap-2">
           <LogoToga className="size-5 text-tinta" />
           Toga, el CRM para despachos de abogados.
         </span>
         <span>Esta demostración usa datos ficticios.</span>
       </footer>
+    </div>
+  );
+}
+
+/** Dos hechos a un lado del titular; en pantallas estrechas no salen (están en «Lo que hace Toga»). */
+function Hechos({ lado, hechos }: { lado: "izquierda" | "derecha"; hechos: [string, string][] }) {
+  return (
+    <ul className={`hidden flex-col gap-7 xl:flex ${lado === "derecha" ? "items-end text-right" : ""}`}>
+      {hechos.map(([titulo, texto]) => (
+        <li key={titulo} className="max-w-[15rem]">
+          <span className="block text-[15px] font-semibold tracking-[-0.01em]">{titulo}</span>
+          <span className="mt-0.5 block text-[13.5px] leading-snug text-segunda">{texto}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Pieza({ src, className, principal = false }: { src: StaticImageData; className: string; principal?: boolean }) {
+  return (
+    <div className={`pieza-portada absolute overflow-hidden rounded-[22px] ${principal ? "pieza-principal" : ""} ${className}`}>
+      <Image src={src} alt="" sizes="(min-width: 1280px) 520px, 100vw" priority={principal} className="block w-full" />
     </div>
   );
 }

@@ -168,9 +168,10 @@
     letter-spacing: -0.006em;
   }
   /* Títulos de la misma familia, con peso y tracking negativo (más cerrado cuanto más grande). */
+  /* El título de cada pantalla, en medio y más cerrado, como el de la portada. */
   h1 {
-    font-weight: 600;
-    letter-spacing: -0.024em;
+    font-weight: 500;
+    letter-spacing: -0.035em;
   }
   h2 {
     font-weight: 600;
@@ -987,4 +988,90 @@ input[type="file"]::file-selector-button {
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
+}
+
+/*
+ * Portada: la luz naranja que sube desde abajo, con rayas verticales que solo se ven donde hay luz, y las piezas de la
+ * app que asoman por abajo. .vidrio-fino: el cristal de la barra y del botón de la portada y de todas las hojas
+ * (acceso, búsqueda, «Salgo del juzgado»), que siempre tienen algo detrás.
+ */
+:root:has(.cristal.oscuro) {
+  --luz-0: #ffe2bf;
+  --luz-1: #ffa55a;
+  --luz-2: #f07a2a;
+  --luz-3: #b8480c;
+  --luz-4: #4a1c07;
+  --luz-raya: rgb(255 225 190 / 0.16);
+  --portada-vidrio: rgb(255 255 255 / 0.07);
+  --portada-vidrio-luz: rgb(255 255 255 / 0.22);
+  --portada-vidrio-canto: rgb(255 255 255 / 0.1);
+}
+:root:has(.cristal:not(.oscuro)) {
+  --luz-0: #fff3e6;
+  --luz-1: #ffb979;
+  --luz-2: #ff9a4f;
+  --luz-3: #e66e22;
+  --luz-4: color-mix(in srgb, var(--fondo-liso) 70%, #ffb979);
+  --luz-raya: rgb(173 69 9 / 0.1);
+  --portada-vidrio: rgb(255 255 255 / 0.5);
+  --portada-vidrio-luz: rgb(255 255 255 / 0.9);
+  --portada-vidrio-canto: rgb(255 255 255 / 0.6);
+}
+.portada-luz::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(34% 30% at 50% 102%, var(--luz-0) 0%, transparent 100%),
+    radial-gradient(74% 70% at 50% 106%, var(--luz-1) 0%, var(--luz-2) 26%, var(--luz-3) 50%, var(--luz-4) 76%, transparent 100%),
+    linear-gradient(to top, color-mix(in srgb, var(--luz-3) 70%, transparent) 0%, transparent 38%);
+}
+.portada-luz::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--luz-raya) 0 1.5px, transparent 1.5px 7px);
+  mask: radial-gradient(70% 80% at 50% 100%, #000 0%, rgb(0 0 0 / 0.7) 40%, transparent 82%);
+}
+:root:has(.cristal:not(.oscuro)) .portada-luz::after {
+  mix-blend-mode: multiply;
+}
+.vidrio-fino {
+  color: var(--tinta);
+  background: var(--portada-vidrio);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 var(--portada-vidrio-luz),
+    inset 0 0 0 1px var(--portada-vidrio-canto),
+    0 12px 36px -16px rgb(0 0 0 / 0.45);
+}
+/* Las hojas, algo más tupidas que la barra: encima hay un formulario o una lista que leer. */
+[data-slot="dialog-content"].vidrio-fino {
+  background: color-mix(in srgb, var(--fondo-liso) 72%, transparent);
+  backdrop-filter: blur(28px) saturate(160%);
+}
+.pieza-portada {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 30px 80px -20px rgb(40 12 0 / 0.7);
+}
+.pieza-portada.pieza-principal {
+  box-shadow:
+    0 0 0 1px rgb(255 230 200 / 0.35),
+    0 30px 80px -20px rgb(40 12 0 / 0.7);
+}
+:root:has(.cristal:not(.oscuro)) .pieza-portada {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.7),
+    0 30px 70px -24px rgb(120 45 0 / 0.45);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vidrio-fino,
+  [data-slot="dialog-content"].vidrio-fino {
+    background: var(--fondo-liso);
+    backdrop-filter: none;
+  }
 }

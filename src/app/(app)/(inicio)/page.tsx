@@ -80,7 +80,7 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-[30px] leading-tight font-bold tracking-[-0.03em] sm:text-[34px]">Hoy</h1>
+          <h1 className="text-[30px] leading-tight font-medium sm:text-[34px]">Hoy</h1>
           <p className="mt-0.5 text-[13.5px] text-muted-foreground first-letter:uppercase">
             {saludo()}, {nombre}. Hoy es {fechaHoy(hoy)}.
           </p>

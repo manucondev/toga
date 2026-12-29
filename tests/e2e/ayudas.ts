@@ -7,7 +7,7 @@ export function usuarioDemo(clave: ClaveUsuarioDemo) {
 
 export async function entrarComo(page: Page, clave: ClaveUsuarioDemo) {
   const u = usuarioDemo(clave);
-  await page.goto("/login");
+  await page.goto("/login?acceso");
   await page.getByLabel("Email").fill(u.email);
   await page.getByLabel("Contraseña").fill(PASSWORD_DEMO);
   await page.getByRole("button", { name: "Entrar" }).click();
