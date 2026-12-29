@@ -5,11 +5,13 @@ import { fechaLegible, type ResultadoPlazo } from "@/lib/plazos/calcular";
  * Vencimiento, avisos y explicación paso a paso de un plazo (CA-3.2, CA-3.3). Los avisos van dentro de «Cómo se
  * ha calculado» (M7) y el resumen dice cuántos hay; en el formulario, abierto, se ven antes de guardar.
  */
-export function ExplicacionPlazo({ resultado: r, abierta = false }: { resultado: ResultadoPlazo; abierta?: boolean }) {
+export function ExplicacionPlazo({ resultado: r, abierta = false, calculadoPorToga = false }: { resultado: ResultadoPlazo; abierta?: boolean; calculadoPorToga?: boolean }) {
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-denso p-3 text-sm" data-testid="calculo-plazo">
       <p className="font-medium">
         Vence el {fechaLegible(r.vencimiento)}
+        {/* Junto a lo que propone la IA, se distingue lo que calcula Toga (A3). */}
+        {calculadoPorToga && <span className="font-normal text-muted-foreground"> · calculado por Toga</span>}
         {r.estado === "en_revision" && <Badge variant="outline" className="ml-2">En revisión</Badge>}
       </p>
       <details open={abierta}>

@@ -28,17 +28,17 @@ export function FormularioEvento({ expedienteId }: { expedienteId?: string }) {
           </select>
         </Campo>
         <Campo id="evento-titulo" etiqueta="Título" error={err("titulo")}>
-          <Input id="evento-titulo" name="titulo" placeholder="Audiencia previa" />
+          <Input id="evento-titulo" name="titulo" placeholder="Ej.: Audiencia previa" />
         </Campo>
-        <Campo id="evento-dia" etiqueta="Día" error={err("dia")}>
+        <Campo id="evento-dia" etiqueta="Día" formato="fecha" error={err("dia")}>
           <Input id="evento-dia" name="dia" type="date" />
         </Campo>
-        <Campo id="evento-hora" etiqueta="Hora" error={err("hora")}>
+        <Campo id="evento-hora" etiqueta="Hora" formato="hora" error={err("hora")}>
           <Input id="evento-hora" name="hora" type="time" defaultValue="10:00" />
         </Campo>
       </div>
       <Campo id="evento-lugar" etiqueta="Lugar (opcional)" error={err("lugar")}>
-        <Input id="evento-lugar" name="lugar" placeholder="Juzgado de Primera Instancia n.º 5 de Sevilla" />
+        <Input id="evento-lugar" name="lugar" placeholder="Ej.: Juzgado de Primera Instancia n.º 5 de Sevilla" />
       </Campo>
       {err("general") && (
         <Alert variant="destructive">

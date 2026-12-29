@@ -38,7 +38,7 @@ export function FormularioTarea({
       {expedienteId && <input type="hidden" name="expediente_id" value={expedienteId} />}
       <div className="grid gap-3 *:min-w-0 @sm:grid-cols-2 @3xl:grid-cols-[minmax(12rem,1fr)_12rem_8rem_10rem]">
         <Campo id="tarea-titulo" etiqueta="Tarea" error={err("titulo")} className="@sm:col-span-2 @3xl:col-span-1">
-          <Input id="tarea-titulo" name="titulo" placeholder="Llamar al procurador" />
+          <Input id="tarea-titulo" name="titulo" placeholder="Ej.: Llamar al procurador" />
         </Campo>
         <Campo id="tarea-responsable" etiqueta="Responsable" error={err("responsable_id")}>
           <select id="tarea-responsable" name="responsable_id" defaultValue={usuarioId} className={SELECT}>
@@ -50,7 +50,7 @@ export function FormularioTarea({
             {Object.entries(PRIORIDADES).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </Campo>
-        <Campo id="tarea-fecha" etiqueta="Fecha límite" error={err("fecha_limite")} ayuda="Opcional">
+        <Campo id="tarea-fecha" etiqueta="Fecha límite" formato="fecha" error={err("fecha_limite")} ayuda="Opcional">
           <Input id="tarea-fecha" name="fecha_limite" type="date" />
         </Campo>
       </div>

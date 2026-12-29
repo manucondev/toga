@@ -59,18 +59,18 @@ export function FormularioPlazo({
       )}
       <div className="grid gap-3 *:min-w-0 @md:grid-cols-2">
         <Campo id="plazo-descripcion" etiqueta="Plazo" error={err("descripcion")}>
-          <Input id="plazo-descripcion" name="descripcion" placeholder="Contestar a la demanda" defaultValue={propuesta?.descripcion} />
+          <Input id="plazo-descripcion" name="descripcion" placeholder="Ej.: Contestar a la demanda" defaultValue={propuesta?.descripcion} />
         </Campo>
         <Campo id="plazo-jurisdiccion" etiqueta="Jurisdicción" error={err("jurisdiccion")}>
           <select id="plazo-jurisdiccion" name="jurisdiccion" className={SELECT} value={jurisdiccion} onChange={(e) => { setJurisdiccion(e.target.value as Jurisdiccion); setVariante(false); }}>
             {Object.entries(JURISDICCIONES).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </Campo>
-        <Campo id="plazo-inicio" etiqueta="Fecha de notificación" error={err("fecha_inicio")}>
+        <Campo id="plazo-inicio" etiqueta={propuesta?.fechaInicio ? "Fecha de notificación · revísala" : "Fecha de notificación"} formato="fecha" error={err("fecha_inicio")}>
           <Input id="plazo-inicio" name="fecha_inicio" type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} />
         </Campo>
         <div className="grid grid-cols-[minmax(4rem,1fr)_minmax(0,9rem)] gap-2 *:min-w-0">
-          <Campo id="plazo-duracion" etiqueta="Duración" error={err("duracion")}>
+          <Campo id="plazo-duracion" etiqueta={propuesta ? "Duración · leída por la IA" : "Duración"} error={err("duracion")}>
             <Input id="plazo-duracion" name="duracion" type="number" min={1} max={3650} value={duracion} onChange={(e) => setDuracion(e.target.value)} />
           </Campo>
           <Campo id="plazo-unidad" etiqueta="Unidad" error={err("unidad")}>
@@ -88,7 +88,7 @@ export function FormularioPlazo({
           {opcionVariante.etiqueta}
         </label>
       )}
-      {calculo && <ExplicacionPlazo resultado={calculo} abierta />}
+      {calculo && <ExplicacionPlazo resultado={calculo} abierta calculadoPorToga={!!propuesta} />}
       {err("general") && (
         <Alert variant="destructive">
           <AlertDescription>{err("general")}</AlertDescription>
