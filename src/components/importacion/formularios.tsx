@@ -2,9 +2,9 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { confirmarImportacion, descartarImportacion, revisarMapeo, subirImportacion } from "@/app/(app)/importar/acciones";
+import { ElegirArchivo } from "@/components/elegir-archivo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { CAMPOS_IMPORTACION, type Mapeo } from "@/lib/ai/importacion/mapeo";
 
 const SELECT = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm";
@@ -12,10 +12,20 @@ const SELECT = "h-9 w-full rounded-lg border border-input bg-background px-3 tex
 /** Paso 1 (CA-5.1): subir el CSV o el Excel. */
 export function FormularioSubida() {
   const [estado, accion, enviando] = useActionState(subirImportacion, {});
+  const [elegido, setElegido] = useState<string | null>(null);
   return (
     <form action={accion} className="flex flex-col gap-3 rounded-2xl bg-bloque p-4">
-      <label htmlFor="archivo-importacion" className="text-sm font-medium">Archivo exportado de otro programa (CSV o Excel .xlsx, hasta 900 KB)</label>
-      <Input id="archivo-importacion" name="archivo" type="file" accept=".csv,.xlsx" required />
+      <p className="text-sm font-medium">Archivo exportado de otro programa</p>
+      <ElegirArchivo
+        id="archivo-importacion"
+        name="archivo"
+        etiqueta="Archivo exportado de otro programa"
+        accept=".csv,.xlsx"
+        required
+        elegido={elegido}
+        onElegir={setElegido}
+      />
+      <p className="text-xs text-muted-foreground">CSV o Excel .xlsx · hasta 900 KB</p>
       {estado.error && (
         <Alert variant="destructive">
           <AlertDescription>{estado.error}</AlertDescription>

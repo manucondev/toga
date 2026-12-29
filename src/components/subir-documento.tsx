@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Paperclip } from "lucide-react";
 import { useRef, useState } from "react";
+import { ElegirArchivo } from "@/components/elegir-archivo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { subirArchivo } from "@/lib/documentos/subir-navegador";
@@ -32,37 +32,21 @@ export function SubirDocumento({ clienteId, expedienteId = null }: { clienteId: 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-input p-4">
       <p className="text-sm font-medium">Subir documento</p>
-      {/* El control nativo («Choose File») queda oculto; el botón del sistema de diseño es su etiqueta (V-5). */}
-      <input
+      <ElegirArchivo
         id="archivo"
-        ref={entrada}
-        type="file"
-        aria-label="Subir documento"
+        etiqueta="Subir documento"
         accept=".pdf,.docx,.jpg,.jpeg,.png,.heic,.heif"
-        className="peer sr-only"
-        onChange={(e) => {
-          setElegido(e.target.files?.[0]?.name ?? null);
+        entrada={entrada}
+        elegido={elegido}
+        onElegir={(nombre) => {
+          setElegido(nombre);
           setEstado({ tipo: "inactivo" });
         }}
-      />
-      <div className="flex flex-wrap items-center gap-3 rounded-lg peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50">
-        <Button asChild variant="outline">
-          <label htmlFor="archivo" className="cursor-pointer">
-            <Paperclip aria-hidden />
-            {elegido ? "Cambiar archivo" : "Elegir archivo"}
-          </label>
+      >
+        <Button type="button" onClick={subir} disabled={estado.tipo === "subiendo"}>
+          {estado.tipo === "subiendo" ? "Subiendo…" : "Subir"}
         </Button>
-        {elegido ? (
-          <>
-            <span className="min-w-0 truncate text-sm" title={elegido}>{elegido}</span>
-            <Button type="button" onClick={subir} disabled={estado.tipo === "subiendo"}>
-              {estado.tipo === "subiendo" ? "Subiendo…" : "Subir"}
-            </Button>
-          </>
-        ) : (
-          <span className="text-sm text-muted-foreground">Ningún archivo elegido</span>
-        )}
-      </div>
+      </ElegirArchivo>
       <p className="text-xs text-muted-foreground">PDF, Word, JPG, PNG o HEIC · hasta 20 MB</p>
       {estado.tipo === "error" && (
         <Alert variant="destructive">

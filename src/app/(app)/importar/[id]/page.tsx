@@ -4,6 +4,7 @@ import { BotonesImportacion, FormularioMapeo } from "@/components/importacion/fo
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { limiteDiario } from "@/lib/ai/asistente/conversar";
+import { PasosImportacion } from "@/components/importacion/pasos";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Mapeo } from "@/lib/ai/importacion/mapeo";
 import { textoInforme, type Analisis } from "@/lib/importacion/informe";
@@ -36,6 +37,7 @@ export default async function Importacion({ params, searchParams }: PageProps<"/
       <div>
         <Link href="/importar" className="text-sm text-muted-foreground underline">← Importaciones</Link>
         <h1 className="text-[30px] leading-[1.15]">{imp.nombre_archivo}</h1>
+        {imp.estado !== "descartada" && <PasosImportacion actual={imp.estado === "subida" ? 2 : imp.estado === "revisada" ? 3 : 4} />}
       </div>
 
       {imp.estado === "importada" && (
@@ -52,7 +54,7 @@ export default async function Importacion({ params, searchParams }: PageProps<"/
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">1. Mapeo de columnas</CardTitle>
+              <CardTitle className="text-base">2. Columnas</CardTitle>
               <p className="text-sm text-muted-foreground">Propuesto por la IA con las cabeceras y una muestra enmascarada.</p>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
@@ -81,7 +83,7 @@ export default async function Importacion({ params, searchParams }: PageProps<"/
           {analisis && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">2. Informe antes de importar</CardTitle>
+                <CardTitle className="text-base">3. Informe antes de importar</CardTitle>
                 <p className="text-sm font-medium" data-testid="informe">{textoInforme(analisis.resumen)}</p>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
