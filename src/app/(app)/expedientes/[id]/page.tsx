@@ -102,8 +102,11 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
               </div>
             )}
             <SalgoDelJuzgado expedienteId={e.id} numero={e.numero} />
+            {/* En el móvil, «Preguntar» a secas para que las acciones quepan en una fila; el nombre accesible no cambia. */}
             <Button asChild>
-              <Link href={`/asistente?expediente=${e.id}`}>Preguntar al asistente</Link>
+              <Link href={`/asistente?expediente=${e.id}`} aria-label="Preguntar al asistente">
+                Preguntar<span className="max-sm:hidden">&nbsp;al asistente</span>
+              </Link>
             </Button>
           </div>
         </div>

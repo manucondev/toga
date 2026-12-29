@@ -41,6 +41,8 @@ async function contraste(page: Page): Promise<Medida[]> {
       const cs = getComputedStyle(el);
       // Los controles desactivados quedan fuera de WCAG 1.4.3; lo que lee un lector de pantalla y no se ve, también.
       if (cs.visibility !== "visible" || el.closest(".sr-only,:disabled,[aria-disabled=true]")) continue;
+      // El contenido de un <details> cerrado no se pinta: su caja vacía cae sobre lo que haya al lado.
+      if (el.closest("details:not([open]) > :not(summary)")) continue;
       // La opacidad de los antepasados también aclara el texto.
       let opacidad = 1;
       for (let a: Element | null = el; a; a = a.parentElement) opacidad *= Number(getComputedStyle(a).opacity);
