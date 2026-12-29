@@ -22,13 +22,14 @@ compartidos entre evaluadores y no se restauran: si algo ha cambiado, puede que 
 
 1. Entra como Javier, pulsa `Ctrl K`, escribe «jimenez» (sin tilde) y abre su expediente de despido. «Hoy»
    enseña lo tuyo; con «Míos / Despacho» ves lo de todo el despacho.
-2. En **Documentos**, abre uno: la IA ya lo ha leído y propone datos que aceptas, corriges o descartas.
-3. En **Plazos y tareas**, calcula un plazo y despliega «Cómo se ha calculado».
+2. En la pestaña **Documentos** del expediente, abre uno: la IA ya lo ha leído y propone datos que aceptas,
+   corriges o descartas.
+3. En la pestaña **Plazos y tareas**, calcula un plazo y despliega «Cómo se ha calculado».
 4. Pregunta al **asistente** qué vence esta semana y pídele una tarea: solo se guarda si la confirmas.
 
 | Portada | «Hoy» | Ficha del expediente | En el móvil |
 |---|---|---|---|
-| ![Portada de Toga con el acceso](docs/capturas/portada.png) | ![«Hoy»: el plazo urgente en naranja y la lista por días](docs/capturas/hoy.png) | ![Ficha del expediente con la cuenta atrás del próximo plazo](docs/capturas/ficha.png) | ![Ficha del expediente a 375 px](docs/capturas/movil.png) |
+| ![Portada de Toga con el acceso](docs/capturas/portada.png) | ![«Hoy»: el plazo urgente en naranja y la lista por días](docs/capturas/hoy.png) | ![Ficha del expediente con la cuenta atrás del próximo plazo](docs/capturas/ficha.png) | ![Ficha del expediente en el móvil, en modo oscuro](docs/capturas/movil.png) |
 
 ## Qué hace y por qué
 
@@ -42,7 +43,7 @@ Se construyó por capas; cada una se desplegó funcionando antes de empezar la s
 | 3 · Plazos | Calculador con festivos de Sevilla y agosto inhábil, explicado paso a paso; agenda, tareas, «Hoy», `.ics` | Un plazo que se pasa es responsabilidad profesional · plazos calculados y llevados al calendario |
 | 4 · Asistente | Chat con 8 herramientas de lectura y 6 de propuesta, e historial por expediente; no puede borrar ni enviar | Reconstruir un asunto leyéndolo todo · memoria por expediente, borradores que no se envían |
 | 5 · Importar y MCP | CSV/Excel de otro programa con mapeo por IA, Python y duplicados en SQL; MCP para usar Toga desde Claude | Migrar es lo que frena el cambio de programa · importación con IA y conector para la IA del abogado |
-| 6 · Acabado | Hoja de encargo, personación y suspensión de vista en Word; diseño de marca; móvil a 375 px | Rellenar escritos a mano; consultar un asunto en el juzgado · plantillas y app móvil |
+| 6 · Acabado | Hoja de encargo, personación y suspensión de vista en Word; diseño de marca en claro y oscuro, menú que se recoge solo; móvil a 375 px | Rellenar escritos a mano; consultar un asunto en el juzgado · plantillas y app móvil |
 
 ### Lo que añade Toga: «Salgo del juzgado»
 
