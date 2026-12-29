@@ -109,8 +109,8 @@ export default async function Hoy({ searchParams }: PageProps<"/">) {
               <p className="mt-2.5 max-w-[46ch] text-[13.5px] leading-snug text-white">
                 {negro && <>{textoDias(negro.dias)}. </>}
                 {enSemana === 0
-                  ? `No hay plazos ni señalamientos${mios ? " tuyos" : ""} en los próximos 7 días.`
-                  : `${enSemana === 1 ? "Hay 1 plazo o señalamiento" : `Hay ${enSemana} plazos y señalamientos`}${mios ? " tuyos" : " en el despacho"} en los próximos 7 días.`}
+                  ? `Ni plazos ni señalamientos${mios ? " tuyos" : ""} en los próximos 7 días.`
+                  : `${cuantos(r.plazosSemana, "plazo")} y ${cuantos(r.senalamientosSemana, "señalamiento").toLowerCase()}${mios ? " tuyos" : ""} en los próximos 7 días.`}
               </p>
             </div>
             {consumido !== null && <Anillo fraccion={consumido} personas={personas} />}
@@ -308,6 +308,11 @@ function Anillo({ fraccion, personas }: { fraccion: number; personas: string[] }
   );
 }
 
+/** «Ningún plazo», «1 plazo», «3 plazos». */
+function cuantos(n: number, que: string): string {
+  return n === 0 ? `Ningún ${que}` : `${n} ${que}${n === 1 ? "" : "s"}`;
+}
+
 function Clave({ href, etiqueta, n, pie, marca, destacada = false, orden }: {
   href: string; etiqueta: { que: string; de: string; semana: boolean; completa: string; uno: string }; n: number; pie: string;
   marca: string | null; destacada?: boolean; orden: number;
@@ -328,7 +333,7 @@ function Clave({ href, etiqueta, n, pie, marca, destacada = false, orden }: {
           <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", destacada ? "bg-white text-acento-hondo" : "bg-rojo-suave text-rojo")}>{marca}</span>
         )}
       </span>
-      <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta.que} <span className={cn("font-normal", destacada ? "text-white" : "text-muted-foreground")}>{etiqueta.de}{etiqueta.semana && " en 7 días"}</span></span>
+      <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta.que} <span className={cn("font-normal", destacada ? "text-white" : "text-muted-foreground")}>{etiqueta.de}</span></span>
       <span className={cn("mt-0.5 truncate text-[12px]", destacada ? "text-white" : "text-muted-foreground")}>{pie}</span>
     </Link>
   );
