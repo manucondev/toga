@@ -72,12 +72,19 @@ test("tiempos y capturas de las pantallas principales", async ({ page }) => {
   await page.waitForTimeout(700);
   await page.screenshot({ path: `${DIR}/ana-carril.png` });
   await page.mouse.move(900, 400);
-  // Menú plegado a iconos (se guarda en una cookie) y vuelta a desplegarlo.
+  // El menú se esconde solo: carril de iconos y, al pasar el ratón, desplegado por encima. Fijarlo abierto y soltarlo.
   await ir(page, "/");
-  await page.getByRole("button", { name: "Plegar el menú" }).click();
-  await page.waitForTimeout(300); // que entren las etiquetas
+  await page.mouse.move(900, 400);
+  await page.waitForTimeout(300);
   await page.screenshot({ path: `${DIR}/ana-menu-plegado.png` });
-  await page.getByRole("button", { name: "Desplegar el menú" }).click();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Agenda" }).hover();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${DIR}/ana-menu-asomado.png` });
+  await page.getByRole("button", { name: "Fijar el menú abierto" }).click();
+  await page.mouse.move(900, 400);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${DIR}/ana-menu-fijado.png` });
+  await page.getByRole("button", { name: "Dejar que el menú se esconda" }).click();
 
   await page.setViewportSize({ width: 375, height: 812 });
   for (const [nombre, url] of Object.entries(rutas)) {

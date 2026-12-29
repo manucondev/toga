@@ -20,10 +20,11 @@ test("recorrido de transiciones en vídeo", async ({ page }) => {
   await page.getByRole("button", { name: "Generar escrito" }).click();
   await page.waitForTimeout(350);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Plegar el menú" }).click();
+  // El menú escondido se despliega al pasar el ratón y vuelve a esconderse al salir.
   await page.getByRole("link", { name: "Agenda", exact: true }).hover();
   await page.waitForTimeout(500);
-  await page.getByRole("button", { name: "Desplegar el menú" }).click();
+  await page.mouse.move(900, 400);
+  await page.waitForTimeout(300);
   await page.getByRole("link", { name: "Hoy", exact: true }).click();
   await expect(page.getByTestId("hoy")).toBeVisible();
   await page.waitForTimeout(400);

@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  BookOpenText, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, FolderOpen, Import, Menu, MessageSquareText,
-  PlugZap, ScrollText, Users, X, type LucideIcon,
+  BookOpenText, CalendarDays, CircleCheck, FolderOpen, Import, Menu, MessageSquareText,
+  Pin, PinOff, PlugZap, ScrollText, Users, X, type LucideIcon,
 } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LogoToga } from "@/components/logo-toga";
 import { cn } from "@/lib/utils";
 import type { UsuarioActual } from "@/lib/datos/usuario";
@@ -68,25 +68,46 @@ function Sello() {
 /**
  * Menú lateral de escritorio (propuesta «cristal», copiado del reel): un panel de vidrio con la marca, las secciones
  * con su nombre y título de grupo, la activa en una píldora de cristal naranja, los expedientes recientes y la
- * persona al pie. El botón redondo del borde lo pliega a iconos (el estado va en una cookie).
+ * persona al pie. Se esconde solo: queda un carril de iconos y, al pasar el ratón (o llegar con el teclado), se
+ * despliega por encima de la página, sin moverla. Espera 120 ms antes de abrirse para que cruzarlo de camino a otra
+ * cosa no lo despliegue. El botón del borde lo fija abierto (el estado va en una cookie).
  */
 export function BarraLateral({
   usuario, plegadaInicial, pie, recientes,
 }: { usuario: UsuarioActual; plegadaInicial: boolean; pie: React.ReactNode; recientes: Reciente[] }) {
-  const [plegada, setPlegada] = useState(plegadaInicial);
+  const [fijada, setFijada] = useState(!plegadaInicial);
+  const [asomada, setAsomada] = useState(false);
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ruta = usePathname();
+  const plegada = !fijada && !asomada;
   function alternar() {
-    const nueva = !plegada;
-    setPlegada(nueva);
-    document.cookie = `${COOKIE}=${nueva ? "plegada" : "abierta"}; path=/; max-age=31536000; samesite=lax`;
+    const nueva = !fijada;
+    setFijada(nueva);
+    setAsomada(false);
+    document.cookie = `${COOKIE}=${nueva ? "abierta" : "plegada"}; path=/; max-age=31536000; samesite=lax`;
+  }
+  function asomar() {
+    clearTimeout(espera.current);
+    espera.current = setTimeout(() => setAsomada(true), 120);
+  }
+  function esconder() {
+    clearTimeout(espera.current);
+    setAsomada(false);
   }
   const entrada =
     "flex h-9 items-center gap-3 rounded-xl px-2.5 text-[13.5px] font-medium text-tinta/80 transition-colors duration-200 hover:bg-velo/[0.07] hover:text-tinta focus-visible:outline-2 focus-visible:outline-ring group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0";
   const actual = "entrada-actual";
   return (
+    // El hueco que ocupa en la página: el carril (84 px) o, fijado, el menú entero. El menú se despliega por encima.
+    <div className={cn("sticky top-0 z-40 hidden h-dvh shrink-0 self-start transition-[width] duration-200 md:block", fijada ? "w-[248px]" : "w-[84px]")}>
     <aside
       data-plegada={plegada || undefined}
-      className="group/lateral vidrio vidrio-menu sticky top-3 z-40 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] w-[236px] shrink-0 flex-col rounded-[26px] px-3 pt-4 pb-3 data-[plegada]:w-[72px] md:flex"
+      data-asomada={(asomada && !fijada) || undefined}
+      onMouseEnter={asomar}
+      onMouseLeave={esconder}
+      onFocus={() => setAsomada(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) esconder(); }}
+      className="group/lateral vidrio vidrio-menu absolute top-3 bottom-3 left-3 flex w-[236px] flex-col rounded-[26px] px-3 pt-4 pb-3 transition-[width,box-shadow] duration-200 ease-out data-[asomada]:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)] data-[plegada]:w-[72px] motion-reduce:transition-none"
     >
       <div className="flex items-center gap-2.5 px-1 pb-4 group-data-[plegada]/lateral:justify-center group-data-[plegada]/lateral:px-0">
         <Link href="/" aria-label="Toga, ir a Hoy" className="grid size-9 shrink-0 place-items-center rounded-[11px] text-tinta">
@@ -100,11 +121,12 @@ export function BarraLateral({
       <button
         type="button"
         onClick={alternar}
-        aria-label={plegada ? "Desplegar el menú" : "Plegar el menú"}
-        aria-expanded={!plegada}
-        className="absolute top-6 -right-3 z-10 grid size-6 place-items-center rounded-full bg-popover text-tinta shadow-[0_1px_3px_rgb(0_0_0/0.25)] ring-1 ring-separador transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring"
+        aria-label={fijada ? "Dejar que el menú se esconda" : "Fijar el menú abierto"}
+        aria-pressed={fijada}
+        title={fijada ? "Dejar que el menú se esconda" : "Fijar el menú abierto"}
+        className="absolute top-6 -right-3 z-10 grid size-6 place-items-center rounded-full bg-popover text-tinta shadow-[0_1px_3px_rgb(0_0_0/0.25)] ring-1 ring-separador transition-[transform,opacity] duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring group-data-[plegada]/lateral:pointer-events-none group-data-[plegada]/lateral:opacity-0"
       >
-        {plegada ? <ChevronRight className="size-3.5" aria-hidden /> : <ChevronLeft className="size-3.5" aria-hidden />}
+        {fijada ? <PinOff className="size-3" aria-hidden /> : <Pin className="size-3" aria-hidden />}
       </button>
 
       <div className="-mr-2 flex min-h-0 flex-1 flex-col overflow-y-auto pr-2 [scrollbar-width:none]">
@@ -146,6 +168,7 @@ export function BarraLateral({
       </div>
       <div className="mt-2 rounded-2xl bg-velo/[0.05] p-2 group-data-[plegada]/lateral:bg-transparent group-data-[plegada]/lateral:p-0">{pie}</div>
     </aside>
+    </div>
   );
 }
 

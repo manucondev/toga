@@ -18,7 +18,8 @@ function iniciales(nombre: string) {
 
 export default async function LayoutApp({ children }: LayoutProps<"/">) {
   const [usuario, almacen, recientes] = await Promise.all([obtenerUsuarioActual(), cookies(), ultimosExpedientes()]);
-  const plegada = almacen.get("toga-lateral")?.value === "plegada";
+  // El menú se esconde solo salvo que la persona lo haya fijado abierto.
+  const plegada = almacen.get("toga-lateral")?.value !== "abierta";
   // Modo oscuro salvo que el usuario haya elegido el claro (botón al pie del menú).
   const oscuro = almacen.get("toga-tema")?.value !== "claro";
 

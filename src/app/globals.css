@@ -516,6 +516,22 @@ body:has(.cristal:not(.oscuro)) [data-slot="tabs-list"][data-variant="pildora"] 
 :root {
   view-transition-name: none;
 }
+/* Cambio de tema (cambiar-tema.tsx): durante ese momento la página entera es una sola captura, sin las de las
+   páginas; el color nuevo entra con un círculo que sale del botón (clip-path desde JS) sobre el viejo, quieto. */
+html[data-tema-cambia] {
+  view-transition-name: root;
+}
+html[data-tema-cambia] * {
+  view-transition-name: none !important;
+}
+html[data-tema-cambia]::view-transition-old(root),
+html[data-tema-cambia]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-tema-cambia]::view-transition-new(root) {
+  z-index: 1;
+}
 ::view-transition-old(.pagina-revela),
 ::view-transition-new(.pagina-revela) {
   animation-duration: var(--duration-pagina);

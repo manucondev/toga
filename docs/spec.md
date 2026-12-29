@@ -345,8 +345,8 @@ Apple como base, con la marca de Derecho Virtual, naranja de acento y el rojo so
 - **CA-6.11** Un carril de iconos sustituye al menú superior: Hoy, Expedientes, Clientes, Agenda, Mis tareas,
   Asistente y, abajo, Importar (socio y abogado), Conecta tu IA y Actividad de la IA (solo socio); al pasar el
   ratón (o llegar con el teclado) se despliega por encima del árbol con el nombre de cada sección. Al lado, el árbol de la sección: en Expedientes, sus vistas (todos, míos, por estado y por
-  jurisdicción); en todas, los expedientes tocados hace poco. «Plegar el menú» oculta el árbol y recuerda el
-  estado en una cookie; en el móvil, un cajón con el menú completo. La caja de búsqueda se ve en Hoy, Expedientes y
+  jurisdicción); en todas, los expedientes tocados hace poco. El menú se esconde solo (queda el carril de iconos) y se despliega por
+  encima de la página al pasar el ratón; «Fijar el menú abierto» lo deja abierto y lo recuerda en una cookie; en el móvil, un cajón con el menú completo. La caja de búsqueda se ve en Hoy, Expedientes y
   Clientes; `Ctrl K` la abre en cualquier pantalla. Al pie del árbol, el usuario, su rol y «Salir».
 - **CA-6.12** «Hoy» sustituye al panel. Arriba, el título corto con la fecha y cuatro tarjetas: en naranja el plazo
   que no se puede dejar pasar (el vencido más antiguo, o el de hoy, o el próximo) y en gris cuántos plazos y
