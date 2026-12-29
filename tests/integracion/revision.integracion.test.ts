@@ -112,6 +112,16 @@ describe("resolverDatoCon", () => {
     expect(await resolver("partes.0", "aceptar")).toMatchObject({ ok: false });
   });
 
+  it("lo_que_ya_coincide_se_cierra_solo_al_resolver_lo_demas", async () => {
+    const { documentoId } = await expedienteConDocumento(DATOS, "Procedimiento ordinario 812/2026");
+    const resolver = (clave: string, decision: "aceptar" | "descartar") =>
+      resolverDatoCon(ctx.usuario, ABOGADO(), { documentoId, clave, decision });
+    expect(await resolver("tipo_documental", "aceptar")).toEqual({ ok: true, estado: "leido" });
+    expect(await resolver("partes.0", "descartar")).toEqual({ ok: true, estado: "revisado" });
+    const doc = await fila("documentos", documentoId);
+    expect(doc.extraccion.revision).toEqual({ tipo_documental: "aceptado", numero_autos: "descartado", "partes.0": "descartado" });
+  });
+
   it("becario_no_aplica", async () => {
     const { expedienteId, documentoId } = await expedienteConDocumento();
     const r = await resolverDatoCon(becaria, { id: becariaId, nombre: "Becaria" }, { documentoId, clave: "numero_autos", decision: "aceptar" });

@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod/v4";
 import { validarExtraccion } from "@/lib/ai/extraccion/esquema";
 import type { PropuestaGuardada } from "@/lib/ai/extraccion/leer";
-import { validarResolucion, type ClaveDato, type ValorCliente, type ValorParte } from "@/lib/ai/extraccion/revision";
+import { datosQueCoinciden, validarResolucion, type ClaveDato, type ValorCliente, type ValorParte } from "@/lib/ai/extraccion/revision";
 import { textoDecision, type Coincidencia } from "@/lib/conflictos/mensajes";
 import { buscarCoincidencias } from "@/lib/conflictos/servidor";
 import { ROLES_PARTE, TIPOS_DOCUMENTALES } from "@/lib/vocabulario";
@@ -92,5 +92,44 @@ export async function resolverDatoCon(supabase: SupabaseClient, usuario: Usuario
   });
   if (error) return { ok: false, motivo: "No se ha podido aplicar el dato. Inténtalo de nuevo." };
   if (!estado) return { ok: false, motivo: "No tienes permiso para revisar este documento, o el dato ya estaba resuelto." };
+  if (estado === "leido") return { ok: true, estado: await cerrarCoincidentesCon(supabase, doc.id) };
   return { ok: true, estado: estado as "leido" | "revisado" };
+}
+
+/**
+ * Cierra los datos pendientes que ya coinciden con la ficha (M1): se marcan como descartados, que no escribe
+ * nada en las fichas ni en la bitácora, para que el documento pueda pasar a «revisado» sin pedir un clic por un
+ * dato que ya está. Devuelve el estado en que queda el documento.
+ */
+export async function cerrarCoincidentesCon(supabase: SupabaseClient, documentoId: string): Promise<"leido" | "revisado"> {
+  const { data: doc } = await supabase
+    .from("documentos")
+    .select("id, estado_lectura, extraccion, tipo_documental, expediente_id, expedientes(organo_judicial, numero_autos), clientes(nombre, documento_identidad, email, telefono, direccion)")
+    .eq("id", documentoId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (!doc || doc.estado_lectura !== "leido") return doc?.estado_lectura === "revisado" ? "revisado" : "leido";
+  const guardada = doc.extraccion as PropuestaGuardada | null;
+  const datos = validarExtraccion(guardada?.datos);
+  if (!guardada || !datos.ok) return "leido";
+  const expediente = doc.expedientes as unknown as { organo_judicial: string | null; numero_autos: string | null } | null;
+  const cliente = doc.clientes as unknown as { nombre: string | null; documento_identidad: string | null; email: string | null; telefono: string | null; direccion: string | null } | null;
+  const coinciden = datosQueCoinciden(datos.datos, doc.expediente_id !== null, {
+    tipo_documental: doc.tipo_documental,
+    organo: expediente?.organo_judicial ?? null,
+    numero_autos: expediente?.numero_autos ?? null,
+    cliente: {
+      nombre: cliente?.nombre ?? null,
+      documento: cliente?.documento_identidad ?? null,
+      email: cliente?.email ?? null,
+      telefono: cliente?.telefono ?? null,
+      direccion: cliente?.direccion ?? null,
+    },
+  }).filter((c) => !guardada.revision?.[c]);
+  let estado: "leido" | "revisado" = "leido";
+  for (const clave of coinciden) {
+    const { data } = await supabase.rpc("resolver_dato_ia", { p_documento: documentoId, p_clave: clave, p_decision: "descartado", p_valor: null, p_actuacion: null, p_conflicto: null });
+    if (data === "revisado") estado = "revisado";
+  }
+  return estado;
 }

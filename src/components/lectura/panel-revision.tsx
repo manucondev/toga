@@ -2,22 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { resolverDato } from "@/app/(app)/documentos/lectura-acciones";
+import { cerrarCoincidentes, resolverDato } from "@/app/(app)/documentos/lectura-acciones";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { Extraccion } from "@/lib/ai/extraccion/esquema";
-import { rolSugerido, type ClaveDato } from "@/lib/ai/extraccion/revision";
+import { iguales, rolSugerido, type ClaveDato, type ValoresActuales } from "@/lib/ai/extraccion/revision";
 import { describirCoincidencia, type Coincidencia } from "@/lib/conflictos/mensajes";
 import { fechaCorta, ROLES_PARTE, TIPOS_DOCUMENTALES } from "@/lib/vocabulario";
 
-export type ValoresActuales = {
-  tipo_documental: string | null;
-  organo: string | null;
-  numero_autos: string | null;
-  cliente: Record<"nombre" | "documento" | "email" | "telefono" | "direccion", string | null>;
-};
+export type { ValoresActuales };
 
 type Props = {
   documentoId: string;
@@ -25,6 +20,8 @@ type Props = {
   revision: Record<string, "aceptado" | "descartado">;
   pendientes: ClaveDato[];
   actuales: ValoresActuales;
+  /** Pendientes cuya propuesta ya está en la ficha: se enseñan como «Ya coincide», sin botones (M1). */
+  coinciden: ClaveDato[];
   puedeEditar: boolean;
 };
 
@@ -50,7 +47,10 @@ function titulo(clave: ClaveDato, datos: Extraccion): string {
  * Propuesta de la IA para revisar (CA-2.5, CA-2.8). Cada dato se acepta, se corrige o se descarta; hasta
  * entonces nada llega a las fichas. El resumen, las fechas y los importes solo se muestran.
  */
-export function PanelRevision({ documentoId, datos, revision, pendientes, actuales, puedeEditar }: Props) {
+export function PanelRevision({ documentoId, datos, revision, pendientes, actuales, coinciden, puedeEditar }: Props) {
+  // Si lo único que queda sin resolver ya coincide con la ficha, basta un clic para darlo por revisado.
+  const sinResolver = pendientes.filter((c) => !revision[c]);
+  const soloCoinciden = sinResolver.length > 0 && sinResolver.every((c) => coinciden.includes(c));
   return (
     <Card className="t-aparece">
       <CardHeader>
@@ -91,9 +91,11 @@ export function PanelRevision({ documentoId, datos, revision, pendientes, actual
               datos={datos}
               actuales={actuales}
               resuelto={revision[clave]}
+              coincide={coinciden.includes(clave)}
               puedeEditar={puedeEditar}
             />
           ))}
+          {puedeEditar && soloCoinciden && <MarcarRevisado documentoId={documentoId} />}
         </section>
       </CardContent>
     </Card>
@@ -106,6 +108,7 @@ function Dato({
   datos,
   actuales,
   resuelto,
+  coincide,
   puedeEditar,
 }: {
   clave: ClaveDato;
@@ -113,8 +116,11 @@ function Dato({
   datos: Extraccion;
   actuales: ValoresActuales;
   resuelto: "aceptado" | "descartado" | undefined;
+  coincide: boolean;
   puedeEditar: boolean;
 }) {
+  // Lo aceptado se queda como «Aceptado» (después de aceptarlo, claro que coincide).
+  const yaEstaba = coincide && resuelto !== "aceptado";
   const router = useRouter();
   const [enviando, iniciar] = useTransition();
   const [corrigiendo, setCorrigiendo] = useState(false);
@@ -148,9 +154,13 @@ function Dato({
     <div className="t-resuelta flex flex-col gap-2 rounded-2xl bg-bloque p-4" data-resuelta={resuelto || undefined} data-testid={`dato-${clave}`}>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="font-medium">{titulo(clave, datos)}</span>
-        {resuelto && <span role="status" className="t-aviso ml-auto text-muted-foreground">{resuelto === "aceptado" ? "Aceptado" : "Descartado"}</span>}
+        {yaEstaba ? (
+          <span className="ml-auto text-muted-foreground">Ya coincide</span>
+        ) : (
+          resuelto && <span role="status" className="t-aviso ml-auto text-muted-foreground">{resuelto === "aceptado" ? "Aceptado" : "Descartado"}</span>
+        )}
       </div>
-      <Comparacion clave={clave} datos={datos} actuales={actuales} />
+      {yaEstaba ? <Coincide clave={clave} datos={datos} /> : <Comparacion clave={clave} datos={datos} actuales={actuales} />}
       {esParte && parte && <p>Rol propuesto: {ROLES_PARTE[rolSugerido(parte.rol)]} (en el documento: {parte.rol})</p>}
 
       {corrigiendo && !resuelto && <Correccion clave={clave} valor={valor} setValor={setValor} />}
@@ -172,7 +182,7 @@ function Dato({
         </Alert>
       )}
 
-      {puedeEditar && !resuelto && !conflictos && (
+      {puedeEditar && !resuelto && !yaEstaba && !conflictos && (
         <div className="t-sale flex flex-wrap gap-2" data-saliendo={enviando || undefined}>
           <Button size="sm" onClick={() => enviar("aceptar")} disabled={enviando}>
             {corrigiendo ? "Guardar corrección" : "Aceptar"}
@@ -186,6 +196,37 @@ function Dato({
       {error && <p role="status" className="t-aviso text-destructive">{error}</p>}
     </div>
   );
+}
+function MarcarRevisado({ documentoId }: { documentoId: string }) {
+  const router = useRouter();
+  const [enviando, iniciar] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        size="sm"
+        disabled={enviando}
+        onClick={() =>
+          iniciar(async () => {
+            const r = await cerrarCoincidentes(documentoId);
+            if (r.ok) router.refresh();
+            else setError(r.motivo);
+          })
+        }
+      >
+        Marcar revisado
+      </Button>
+      {error && <p role="status" className="t-aviso text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+/** El valor que ya está en la ficha, en una línea. */
+function Coincide({ clave, datos }: { clave: ClaveDato; datos: Extraccion }) {
+  if (clave === "tipo_documental") return <p>{TIPOS_DOCUMENTALES[datos.tipo_documental as keyof typeof TIPOS_DOCUMENTALES] ?? datos.tipo_documental}</p>;
+  if (clave === "organo") return <p>{datos.organo}</p>;
+  if (clave === "numero_autos") return <p>{datos.numero_autos}</p>;
+  return <p>{CAMPOS_CLIENTE.map(([k]) => datos.cliente_detectado[k]).filter(Boolean).join(" · ")}</p>;
 }
 
 function Comparacion({ clave, datos, actuales }: { clave: ClaveDato; datos: Extraccion; actuales: ValoresActuales }) {
@@ -206,7 +247,7 @@ function Comparacion({ clave, datos, actuales }: { clave: ClaveDato; datos: Extr
   if (clave === "cliente_detectado") {
     return (
       <div>
-        {CAMPOS_CLIENTE.filter(([k]) => datos.cliente_detectado[k] !== null).map(([k, etiqueta]) =>
+        {CAMPOS_CLIENTE.filter(([k]) => datos.cliente_detectado[k] !== null && !iguales(datos.cliente_detectado[k], actuales.cliente[k])).map(([k, etiqueta]) =>
           fila(etiqueta, actuales.cliente[k], datos.cliente_detectado[k]),
         )}
       </div>

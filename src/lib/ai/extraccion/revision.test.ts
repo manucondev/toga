@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Extraccion } from "@/lib/ai/extraccion/esquema";
-import { datosPendientes, validarResolucion } from "@/lib/ai/extraccion/revision";
+import { datosPendientes, datosQueCoinciden, validarResolucion, type ValoresActuales } from "@/lib/ai/extraccion/revision";
 import type { PropuestaGuardada } from "@/lib/ai/extraccion/leer";
 
 // Datos ficticios.
@@ -28,6 +28,43 @@ describe("datosPendientes", () => {
   it("sin expediente, solo se revisa lo que va al documento y al cliente", () => {
     const vacio = { ...DATOS, organo: null, cliente_detectado: { nombre: null, documento: null, email: null, telefono: null, direccion: null } };
     expect(datosPendientes(vacio, false)).toEqual(["tipo_documental"]);
+  });
+});
+
+describe("datosQueCoinciden (M1)", () => {
+  const VACIOS: ValoresActuales = {
+    tipo_documental: null,
+    organo: null,
+    numero_autos: null,
+    cliente: { nombre: null, documento: null, email: null, telefono: null, direccion: null },
+  };
+
+  it("lo_que_ya_esta_en_la_ficha_no_se_pide_aceptar", () => {
+    const actuales: ValoresActuales = {
+      ...VACIOS,
+      tipo_documental: "sentencia",
+      organo: "juzgado de primera instancia  n.º 5 de Sevilla ",
+      cliente: { ...VACIOS.cliente, nombre: "Elena Popescu", telefono: "600 000 000" },
+    };
+    expect(datosQueCoinciden(DATOS, true, actuales)).toEqual(["tipo_documental", "organo", "cliente_detectado"]);
+  });
+
+  it("lo_que_difiere_o_falta_si_se_pide", () => {
+    const actuales: ValoresActuales = { ...VACIOS, numero_autos: "Procedimiento ordinario 813/2026", cliente: { ...VACIOS.cliente, nombre: "Otra Persona" } };
+    expect(datosQueCoinciden(DATOS, true, actuales)).toEqual([]);
+  });
+
+  it("el_cliente_coincide_solo_si_coinciden_todos_los_datos_propuestos", () => {
+    const conDni = { ...DATOS, cliente_detectado: { ...DATOS.cliente_detectado, documento: "12345678-z" } };
+    const soloNombre: ValoresActuales = { ...VACIOS, cliente: { ...VACIOS.cliente, nombre: "Elena Popescu" } };
+    expect(datosQueCoinciden(conDni, true, soloNombre)).toEqual([]);
+    const ambos: ValoresActuales = { ...VACIOS, cliente: { ...VACIOS.cliente, nombre: "Elena Popescu", documento: "12345678Z" } };
+    expect(datosQueCoinciden(conDni, true, ambos)).toEqual(["cliente_detectado"]);
+  });
+
+  it("las_partes_y_lo_que_no_esta_pendiente_no_cuentan", () => {
+    const actuales: ValoresActuales = { ...VACIOS, organo: DATOS.organo };
+    expect(datosQueCoinciden(DATOS, false, actuales)).toEqual([]);
   });
 });
 

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EstadoLectura } from "@/components/lectura/estado-lectura";
 import { PanelRevision } from "@/components/lectura/panel-revision";
 import { limiteColgada, type PropuestaGuardada } from "@/lib/ai/extraccion/leer";
-import { datosPendientes } from "@/lib/ai/extraccion/revision";
+import { datosPendientes, datosQueCoinciden, type ValoresActuales } from "@/lib/ai/extraccion/revision";
 import { FormularioPlazo } from "@/components/plazos/formulario-plazo";
 import { festivosDelDespacho } from "@/lib/datos/agenda";
 import { obtenerDocumento } from "@/lib/datos/documentos";
@@ -33,6 +33,18 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
   } | null;
   const expediente = d.expedientes as unknown as { id: string; numero: string; titulo: string; organo_judicial: string | null; numero_autos: string | null; jurisdiccion: Jurisdiccion } | null;
   const propuesta = d.extraccion as PropuestaGuardada | null;
+  const actuales: ValoresActuales = {
+    tipo_documental: d.tipo_documental,
+    organo: expediente?.organo_judicial ?? null,
+    numero_autos: expediente?.numero_autos ?? null,
+    cliente: {
+      nombre: cliente?.nombre ?? null,
+      documento: cliente?.documento_identidad ?? null,
+      email: cliente?.email ?? null,
+      telefono: cliente?.telefono ?? null,
+      direccion: cliente?.direccion ?? null,
+    },
+  };
   const editor = puedeEditar(usuario.rol);
   const plazoDetectado = propuesta?.datos.plazo ?? null;
   // Solo si la IA ha leído una fecha de notificación; si no, el abogado la escribe (nunca se supone la de subida).
@@ -80,18 +92,8 @@ export default async function VerDocumento({ params }: PageProps<"/documentos/[i
           revision={propuesta.revision ?? {}}
           pendientes={datosPendientes(propuesta.datos, expediente !== null)}
           puedeEditar={editor && d.estado_lectura === "leido"}
-          actuales={{
-            tipo_documental: d.tipo_documental,
-            organo: expediente?.organo_judicial ?? null,
-            numero_autos: expediente?.numero_autos ?? null,
-            cliente: {
-              nombre: cliente?.nombre ?? null,
-              documento: cliente?.documento_identidad ?? null,
-              email: cliente?.email ?? null,
-              telefono: cliente?.telefono ?? null,
-              direccion: cliente?.direccion ?? null,
-            },
-          }}
+          actuales={actuales}
+          coinciden={datosQueCoinciden(propuesta.datos, expediente !== null, actuales)}
         />
       )}
 

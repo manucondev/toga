@@ -22,6 +22,40 @@ export function datosPendientes(datos: Extraccion, conExpediente: boolean): Clav
   return claves;
 }
 
+/** Lo que hay ahora en las fichas, para comparar con lo propuesto. */
+export type ValoresActuales = {
+  tipo_documental: string | null;
+  organo: string | null;
+  numero_autos: string | null;
+  cliente: Record<"nombre" | "documento" | "email" | "telefono" | "direccion", string | null>;
+};
+
+const comparable = (v: string | null) => (v ?? "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+/** Mismo valor, sin contar mayúsculas ni espacios de más. */
+export const iguales = (a: string | null, b: string | null) => comparable(a) === comparable(b);
+
+/**
+ * Datos pendientes cuya propuesta ya es lo que hay en la ficha (M1): no hace falta aceptarlos. El cliente
+ * coincide si coinciden todos los campos que propone la IA. Las partes siempre se añaden, así que no cuentan.
+ */
+export function datosQueCoinciden(datos: Extraccion, conExpediente: boolean, actuales: ValoresActuales): ClaveDato[] {
+  return datosPendientes(datos, conExpediente).filter((clave) => {
+    if (clave === "tipo_documental") return datos.tipo_documental === actuales.tipo_documental;
+    if (clave === "organo") return iguales(datos.organo, actuales.organo);
+    if (clave === "numero_autos") return iguales(datos.numero_autos, actuales.numero_autos);
+    if (clave === "cliente_detectado") {
+      return (Object.entries(datos.cliente_detectado) as [keyof ValoresActuales["cliente"], string | null][])
+        .filter(([, v]) => v !== null)
+        .every(([k, v]) =>
+          k === "documento"
+            ? normalizarDocumentoIdentidad(v ?? "") === normalizarDocumentoIdentidad(actuales.cliente.documento ?? "")
+            : iguales(v, actuales.cliente[k]),
+        );
+    }
+    return false;
+  });
+}
+
 /** Rol de una parte del expediente, sugerido a partir del rol libre que da la IA. El abogado lo puede corregir. */
 export function rolSugerido(rolIa: string): keyof typeof ROLES_PARTE {
   const r = rolIa.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
