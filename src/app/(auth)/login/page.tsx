@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import Image, { type StaticImageData } from "next/image";
 import { LogoToga } from "@/components/logo-toga";
 import { RevelaAlEntrar } from "@/components/revela-al-entrar";
 import { Acceso } from "./acceso";
-import capturaMovil from "./captura-movil.png";
-import fichaClaro from "./piezas/claro-ficha.png";
-import plazoClaro from "./piezas/claro-plazo.png";
-import semanaClaro from "./piezas/claro-semana.png";
+import { Baraja } from "./demos/baraja";
+import { DemoMovil } from "./demos/demo-movil";
 
 export const metadata: Metadata = {
   title: "Toga, el CRM para despachos de abogados",
@@ -16,15 +13,14 @@ export const metadata: Metadata = {
 
 /**
  * Portada y acceso a la vez, siempre en claro (.cristal sin .oscuro), elija quien entra el modo que elija dentro. La primera pantalla: el titular centrado, cuatro hechos
- * a los lados, el botón de cristal que abre el acceso y, sobre una luz naranja que sube desde abajo, tres piezas
- * reales de la app (capturas de CI con los datos de demostración) que corta el borde. Todo lo que se cuenta existe en
+ * a los lados, el botón de cristal que abre el acceso y, sobre una luz naranja que sube desde abajo, tres demos que se
+ * mueven solas y se pueden tocar (./demos), con componentes y cálculos de la app y los datos de demostración. Todo lo que se cuenta existe en
  * la app: plazos en días hábiles sin agosto, Navidad ni festivos (src/lib/plazos), propuestas de la IA que hay que
  * aceptar y seudonimización antes de llamar al modelo (src/lib/ai/seudonimizar.ts). Sin serifa decorativa, sin
  * eslóganes y sin muestras de interfaz dibujadas.
  */
 export default async function PaginaLogin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const abierto = "acceso" in (await searchParams);
-  const piezas = { semana: semanaClaro, plazo: plazoClaro, ficha: fichaClaro };
   return (
     <div className="cristal min-h-svh text-foreground">
       <RevelaAlEntrar />
@@ -69,14 +65,9 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
             />
           </div>
 
-          <div aria-hidden className="relative mx-auto mt-auto h-[230px] w-full max-w-[1360px] xl:h-[300px]">
-            <Pieza src={piezas.semana} orden={1} className="hidden xl:block left-[calc(50%-610px)] w-[350px] -bottom-20" />
-            <Pieza
-              src={piezas.plazo}
-              className="left-1/2 z-[1] w-[min(560px,calc(100%-2.5rem))] -translate-x-1/2 -bottom-[60px] xl:w-[520px] xl:-bottom-[30px]"
-              principal
-            />
-            <Pieza src={piezas.ficha} orden={2} className="hidden xl:block left-[calc(50%+280px)] w-[340px] -bottom-[70px]" />
+          {/* Las tres demos, en una baraja que se abre en abanico al pasar el ratón (./demos/baraja.tsx). */}
+          <div className="t-pieza relative mx-auto mt-auto w-full max-w-[1360px] px-5 pt-12 pb-12 md:px-8 xl:pt-14">
+            <Baraja />
           </div>
         </section>
 
@@ -106,13 +97,16 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
               </div>
             </article>
 
-            <article className="t-revela flex flex-col overflow-hidden border-t border-separador pt-6 lg:col-span-2" style={{ "--i": 1 } as React.CSSProperties}>
+            <article
+              className="t-revela flex flex-col overflow-hidden border-t border-separador pt-6 lg:col-span-2"
+              style={{ "--i": 1 } as React.CSSProperties}
+            >
               <div className="flex flex-col gap-2 pb-6">
                 <h3 className="text-[20px] font-semibold tracking-[-0.02em]">En el móvil</h3>
                 <p className="text-[15px] leading-relaxed text-segunda">La agenda o un expediente, a la puerta del juzgado.</p>
               </div>
-              <div className="relative mt-auto h-56 overflow-hidden rounded-t-[18px] ring-1 ring-separador lg:h-64">
-                <Image src={capturaMovil} alt="La pantalla Hoy en un móvil." sizes="320px" className="w-full object-cover object-top" />
+              <div className="mt-auto -mb-px flex justify-center pt-2">
+                <DemoMovil />
               </div>
             </article>
           </div>
@@ -159,16 +153,5 @@ function Hechos({ lado, hechos }: { lado: "izquierda" | "derecha"; hechos: [stri
         </li>
       ))}
     </ul>
-  );
-}
-
-function Pieza({ src, className, principal = false, orden = 0 }: { src: StaticImageData; className: string; principal?: boolean; orden?: number }) {
-  return (
-    <div
-      className={`pieza-portada t-pieza absolute overflow-hidden rounded-[22px] ${principal ? "pieza-principal" : ""} ${className}`}
-      style={{ "--i": orden } as React.CSSProperties}
-    >
-      <Image src={src} alt="" sizes="(min-width: 1280px) 520px, 100vw" priority={principal} className="block w-full" />
-    </div>
   );
 }

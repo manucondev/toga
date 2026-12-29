@@ -958,6 +958,20 @@ button:hover > .carril-etiqueta {
     filter: blur(6px);
   }
 }
+/* Lo que cambia dentro de una demo (otro día, otra cita) entra subiendo un poco, escalonado con --i. */
+@media (prefers-reduced-motion: no-preference) {
+  .demo-cambia {
+    animation: demo-cambia 520ms var(--ease-smooth-out) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
+@keyframes demo-cambia {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+}
 @keyframes t-portada {
   from {
     opacity: 0;
@@ -1078,6 +1092,8 @@ input[type="file"]::file-selector-button {
     radial-gradient(34% 30% at 50% 102%, var(--luz-0) 0%, transparent 100%),
     radial-gradient(74% 70% at 50% 106%, var(--luz-1) 0%, var(--luz-2) 26%, var(--luz-3) 50%, var(--luz-4) 76%, transparent 100%),
     linear-gradient(to top, color-mix(in srgb, var(--luz-3) 70%, transparent) 0%, transparent 38%);
+  /* La luz se apaga en los últimos 120 px: sin ese borde recto contra la sección de abajo. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent);
 }
 .portada-luz::after {
   content: "";
@@ -1086,7 +1102,10 @@ input[type="file"]::file-selector-button {
   z-index: -1;
   pointer-events: none;
   background: repeating-linear-gradient(90deg, var(--luz-raya) 0 1.5px, transparent 1.5px 7px);
-  mask: radial-gradient(70% 80% at 50% 100%, #000 0%, rgb(0 0 0 / 0.7) 40%, transparent 82%);
+  mask:
+    radial-gradient(70% 80% at 50% 100%, #000 0%, rgb(0 0 0 / 0.7) 40%, transparent 82%),
+    linear-gradient(to bottom, #000 calc(100% - 120px), transparent);
+  mask-composite: intersect;
 }
 :root:has(.cristal:not(.oscuro)) .portada-luz::after {
   mix-blend-mode: multiply;
@@ -1099,6 +1118,23 @@ input[type="file"]::file-selector-button {
     inset 0 1px 0 var(--portada-vidrio-luz),
     inset 0 0 0 1px var(--portada-vidrio-canto),
     0 12px 36px -16px rgb(0 0 0 / 0.45);
+}
+/* Las cartas de la baraja de la portada: cristal de verdad, con lo de detrás (las rayas de luz, la carta de detrás)
+   desenfocado. Algo más tupido que la barra, porque encima se lee. */
+.vidrio-demo {
+  color: var(--tinta);
+  background: rgb(255 255 255 / 0.62);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 30px 70px -24px rgb(90 35 0 / 0.45);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vidrio-demo {
+    background: #fff;
+    backdrop-filter: none;
+  }
 }
 /* Las hojas, algo más tupidas que la barra: encima hay un formulario o una lista que leer. */
 [data-slot="dialog-content"].vidrio-fino {

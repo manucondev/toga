@@ -323,10 +323,11 @@ un test solo para el cambio de lógica).** La capa está hecha cuando:
 - **CA-6.21** La página de acceso es también la portada, siempre en claro, sea cual sea el modo elegido en la app:
   arriba, qué es Toga («El CRM para despachos de abogados») centrado, cuatro hechos a los lados, un botón de cristal
   que abre el acceso en una hoja de cristal (`/login?acceso` la abre directamente) y, sobre una luz naranja que
-  sube desde abajo, tres piezas reales de la app (capturas) que corta el borde; debajo, lo que hace: un plazo real
-  del cálculo, el móvil, y en texto la lectura de escritos y la seudonimización. Sin muestras de interfaz que no
-  sean capturas reales. Todo lo que cuenta existe en la app. A 375 px no desborda; con «reducir movimiento», nada
-  aparece animado al desplazarse.
+  sube desde abajo, tres demos que se mueven solas y se pueden tocar, con componentes y datos de demostración de la
+  app: la semana de Hoy, un plazo de lo social calculado con `calcularPlazo` (5, 10 o 15 días) y un escrito que se
+  lee y cuyos datos se aceptan uno a uno; debajo, lo que hace: un plazo real del cálculo, el móvil (Hoy abre el plazo
+  en la ficha), y en texto la lectura de escritos y la seudonimización. Todo lo que cuenta existe en la app. A 375 px
+  no desborda; con «reducir movimiento», las demos enseñan su estado final y nada aparece animado.
 - **CA-6.5** Con `prefers-reduced-motion: reduce` no se mueve nada (como mucho, un fundido instantáneo).
 - **CA-6.6** A 375 px de ancho ninguna de las pantallas tocadas desborda ni tapa controles (CA-6.2).
 - **CA-6.7** Lighthouse (accesibilidad y rendimiento) en el login, el panel y una ficha de expediente no baja
