@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { crearToken, revocarToken } from "@/app/(app)/conecta-tu-ia/acciones";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -36,11 +36,26 @@ export function FormularioToken() {
   );
 }
 
+/** Revocar pide confirmación (M8): el token deja de funcionar al momento y no se puede deshacer. */
 export function BotonRevocar({ id }: { id: string }) {
   const [enviando, iniciar] = useTransition();
+  const [confirmando, setConfirmando] = useState(false);
+  if (!confirmando) {
+    return (
+      <Button size="sm" variant="outline" onClick={() => setConfirmando(true)}>
+        Revocar
+      </Button>
+    );
+  }
   return (
-    <Button size="sm" variant="outline" disabled={enviando} onClick={() => iniciar(() => revocarToken(id))}>
-      Revocar
-    </Button>
+    <span role="group" aria-label="Confirmar revocación" className="flex flex-wrap items-center gap-2 text-sm">
+      <span>¿Revocar? No se puede deshacer.</span>
+      <Button size="sm" variant="destructive" disabled={enviando} onClick={() => iniciar(() => revocarToken(id))}>
+        Sí, revocar
+      </Button>
+      <Button size="sm" variant="ghost" disabled={enviando} onClick={() => setConfirmando(false)}>
+        Cancelar
+      </Button>
+    </span>
   );
 }

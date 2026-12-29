@@ -71,6 +71,8 @@ test("conecta_tu_ia_con_token_y_propuesta_confirmable (CA-5.7 a CA-5.9)", async 
   // Revocado, deja de funcionar al momento.
   await page.goto("/conecta-tu-ia");
   await page.getByRole("button", { name: "Revocar" }).first().click();
+  // Pide confirmación antes de revocar (M8).
+  await page.getByRole("button", { name: "Sí, revocar" }).click();
   await expect(page.getByText("Revocado").first()).toBeVisible();
   expect((await mcp(request, token, "tools/list")).status()).toBe(401);
 });

@@ -65,6 +65,7 @@ export default async function ConectaTuIa() {
             <li>Nombre: <strong>Toga</strong>. URL del servidor: <code className="rounded bg-muted px-1">{url}</code></li>
             <li>En <strong>Método de inicio de sesión</strong>, elige <strong>API key</strong>, pega el token y en <strong>Enviar como</strong> deja <strong>Authorization: Bearer</strong>.</li>
             <li>Pulsa <strong>Añadir</strong> y, en una conversación nueva, activa el conector Toga en el menú de herramientas.</li>
+            <li>Prueba: «¿Qué plazos vencen esta semana en Toga?»</li>
           </ol>
         </CardContent>
       </Card>
