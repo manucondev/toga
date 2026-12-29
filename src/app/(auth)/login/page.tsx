@@ -6,7 +6,7 @@ import { Baraja } from "./demos/baraja";
 import { DemoMovil } from "./demos/demo-movil";
 
 export const metadata: Metadata = {
-  title: "Toga, el CRM para despachos de abogados",
+  title: "Toga",
   description:
     "Expedientes, clientes y agenda de un despacho. Calcula los plazos en días hábiles y lee los escritos que subes; no guarda nada hasta que lo aceptas.",
 };
