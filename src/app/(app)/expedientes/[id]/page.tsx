@@ -345,8 +345,8 @@ function Cifra({ n, etiqueta, pie, orden, ancha = false }: { n: React.ReactNode;
   return (
     <div style={{ "--i": orden } as React.CSSProperties} className={cn("tarjeta t-entra flex min-w-0 flex-col rounded-[22px] bg-bloque p-4", ancha && "max-lg:col-span-2")}>
       <span className="cifra-grande text-[38px]">{n}</span>
-      <span className="mt-1.5 truncate text-[13px] font-semibold">{etiqueta}</span>
-      <span className="mt-0.5 truncate text-[12px] text-muted-foreground">{pie}</span>
+      <span className="mt-1.5 text-[13px] leading-snug font-semibold">{etiqueta}</span>
+      <span className="mt-0.5 truncate text-[12px] text-muted-foreground" title={pie}>{pie}</span>
     </div>
   );
 }
