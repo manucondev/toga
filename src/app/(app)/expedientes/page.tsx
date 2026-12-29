@@ -89,8 +89,8 @@ export default async function ListaExpedientes({ searchParams }: PageProps<"/exp
 }
 
 /**
- * Un filtro en una píldora con su nombre dentro («Estado  Todos ⌄»). El desplegable nativo ocupa toda la píldora, así
- * se abre al pulsar en cualquier punto y sigue siendo accesible por su etiqueta. Con un valor elegido, la píldora pasa
+ * Un filtro en una píldora con su nombre dentro («Estado  Todos ⌄»), tan ancha como el valor elegido (field-sizing),
+ * no como la opción más larga. Sigue siendo el desplegable nativo, accesible por su etiqueta. Con un valor elegido, la píldora pasa
  * a tinta para que se vea qué está filtrando.
  */
 function Filtro({ id, etiqueta, valor, opciones }: { id: string; etiqueta: string; valor?: string; opciones: [string, string][] }) {
@@ -109,7 +109,7 @@ function Filtro({ id, etiqueta, valor, opciones }: { id: string; etiqueta: strin
         name={id}
         data-slot="filtro"
         defaultValue={valor ?? ""}
-        className="max-w-[14rem] cursor-pointer appearance-none truncate bg-transparent pr-5 font-medium outline-none [&>option]:text-foreground focus-visible:underline"
+        className="max-w-[14rem] cursor-pointer appearance-none truncate bg-transparent pr-5 font-medium outline-none [field-sizing:content] [&>option]:text-foreground focus-visible:underline"
       >
         <option value="">Todos</option>
         {opciones.map(([v, t]) => (

@@ -290,10 +290,11 @@
   --bloque-hondo: rgb(31 34 38 / 0.045);
   --denso: rgb(255 255 255 / 0.8);
   /* Sobre el fondo casi blanco, los grises y el naranja de texto un punto más oscuros: 4,5:1 o más (medido). */
-  --segunda: #585c63;
-  --tercera: #5c6066;
+  /* Sobre la luz cálida del fondo (hasta #e5cdb8 arriba a la derecha), 4,5:1 o más. */
+  --segunda: #4e5258;
+  --tercera: #52565c;
   --naranja: #a8430a;
-  --rojo: #a51d27;
+  --rojo: #9b1b24;
   --destructive: var(--rojo);
   --burdeos: var(--rojo);
   --separador: rgb(31 34 38 / 0.09);
@@ -359,6 +360,15 @@ body:has(.cristal:not(.oscuro)) [data-testid="selector-alcance"] .bg-tinta {
 }
 body:has(.cristal:not(.oscuro)) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"]:is([data-state="active"], [data-active]) span {
   color: var(--segunda) !important;
+}
+body:has(.cristal.oscuro) [data-slot="tabs-list"][data-variant="pildora"] [data-slot="tabs-trigger"]:is([data-state="active"], [data-active]) span {
+  color: rgb(255 255 255 / 0.75) !important;
+}
+/* En claro, el carril de los controles segmentados es blanco translúcido: sobre la luz cálida del fondo, un gris
+   translúcido dejaba el texto por debajo de 4,5:1. */
+body:has(.cristal:not(.oscuro)) [data-slot="tabs-list"][data-variant="pildora"],
+body:has(.cristal:not(.oscuro)) [data-testid="selector-alcance"] {
+  background: rgb(255 255 255 / 0.55);
 }
 /* En claro, los paneles llevan además un brillo suave de arriba abajo, el mismo que el menú. */
 .cristal:not(.oscuro) .tarjeta {
