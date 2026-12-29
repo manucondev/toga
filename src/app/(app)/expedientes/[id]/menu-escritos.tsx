@@ -20,7 +20,7 @@ export function MenuEscritos({ expedienteId, tipos }: { expedienteId: string; ti
         <DropdownMenu.Content
           align="end"
           sideOffset={6}
-          className="z-50 min-w-64 rounded-xl bg-popover p-1 text-sm shadow-[0_10px_30px_-12px_rgb(60_45_30/0.3)] ring-1 ring-black/5 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 motion-reduce:animate-none"
+          className="z-50 min-w-64 rounded-xl bg-popover p-1 text-sm shadow-[0_10px_30px_-12px_rgb(60_45_30/0.3)] ring-1 ring-white/10 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 motion-reduce:animate-none"
         >
           <DropdownMenu.Label className="px-2 py-1.5 text-xs text-muted-foreground">Borrador en Word con los datos del expediente</DropdownMenu.Label>
           {Object.entries(tipos).map(([tipo, nombre]) => (

@@ -56,13 +56,13 @@ export default async function FichaCliente({ params }: PageProps<"/clientes/[id]
           >
             {proximoPlazo && dias !== null ? (
               <Link href={`/expedientes/${proximoPlazo.expediente_id}`} className="block">
-                <span className={cn("block text-[15px] font-semibold", dias <= 0 ? "text-[#ff8a80]" : dias < 7 && "text-[#ffb35c]")}>
+                <span className={cn("block text-[15px] font-semibold", "text-white")}>
                   {textoDias(dias)}
                 </span>
                 <span className="mt-1 block truncate">{proximoPlazo.descripcion}</span>
-                <span className="mt-1 flex justify-between gap-3 text-[12.5px] text-[#a9adb3]">
+                <span className="mt-1 flex justify-between gap-3 text-[12.5px] text-white">
                   <span className="first-letter:uppercase">{fechaLegible(proximoPlazo.vencimiento)}</span>
-                  {proximoPlazo.expedientes?.numero && <NumeroExpediente numero={proximoPlazo.expedientes.numero} className="text-[#a9adb3] [&>span]:text-white" />}
+                  {proximoPlazo.expedientes?.numero && <NumeroExpediente numero={proximoPlazo.expedientes.numero} className="text-white/90 [&>span]:text-white" />}
                 </span>
               </Link>
             ) : (
@@ -140,8 +140,8 @@ export default async function FichaCliente({ params }: PageProps<"/clientes/[id]
 
 function Resumen({ etiqueta, testid, negra, children }: { etiqueta: string; testid?: string; negra?: boolean; children: React.ReactNode }) {
   return (
-    <div data-testid={testid} className={cn("min-w-0 rounded-2xl bg-bloque px-4 py-3.5", negra && "bg-tinta text-white")}>
-      <dt className={cn("text-[12.5px] font-medium text-muted-foreground", negra && "text-[#a9adb3]")}>{etiqueta}</dt>
+    <div data-testid={testid} className={cn("min-w-0 rounded-2xl bg-bloque px-4 py-3.5", negra && "acento")}>
+      <dt className={cn("text-[12.5px] font-medium text-muted-foreground", negra && "text-white")}>{etiqueta}</dt>
       <dd className="mt-2">{children}</dd>
     </div>
   );

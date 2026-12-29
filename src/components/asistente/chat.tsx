@@ -117,7 +117,7 @@ export function Chat({
           aria-label="Enviar"
           disabled={enviando || !texto.trim()}
           className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-full bg-naranja text-white transition-[background-color,opacity,transform] duration-200 active:scale-95",
+            "grid size-9 shrink-0 place-items-center rounded-full bg-acento text-white transition-[background-color,opacity,transform] duration-200 active:scale-95",
             "disabled:bg-tercera/40 disabled:active:scale-100",
           )}
         >

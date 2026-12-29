@@ -43,7 +43,7 @@ export function Avisos() {
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-5 z-[60] flex flex-col items-center gap-2 px-4" data-testid="avisos">
       {lista.map((a) => (
         <p key={a.id} className="t-aviso flex max-w-md items-center gap-2 rounded-full bg-tinta px-4 py-2.5 text-sm text-white shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)]">
-          <Check className="size-4 shrink-0 text-[#ffb35c]" aria-hidden />
+          <Check className="size-4 shrink-0 text-white" aria-hidden />
           {a.texto}
         </p>
       ))}

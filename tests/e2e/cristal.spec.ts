@@ -118,7 +118,7 @@ async function contraste(page: Page): Promise<Medida[]> {
 }
 
 test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(900_000);
   mkdirSync(DIR, { recursive: true });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await entrarComo(page, "socia");
@@ -142,7 +142,32 @@ test("propuesta cristal: capturas y contraste medido", async ({ page }) => {
   }).toPass({ timeout: 20_000 });
   await page.getByRole("button", { name: "Guardar plazo" }).click();
   await expect(page.getByTestId("plazo").filter({ hasText: "Proponer prueba para el juicio" })).toBeVisible({ timeout: 15_000 });
-  const pantallas = { hoy: "/", "ficha-resumen": ficha, "ficha-plazos": `${ficha}?tab=plazos` };
+  // El resto de la app, para ver el oscuro en todas las pantallas: la ficha del cliente y un documento se toman de
+  // los enlaces de la propia ficha.
+  await page.goto(ficha);
+  const cliente = await page.getByRole("link", { name: "Rafael Jiménez Soto" }).first().getAttribute("href");
+  await page.goto(`${ficha}?tab=documentos`);
+  const documento = await page.locator('a[href^="/documentos/"]').first().getAttribute("href");
+  const pantallas: Record<string, string> = {
+    hoy: "/",
+    "ficha-resumen": ficha,
+    "ficha-plazos": `${ficha}?tab=plazos`,
+    "ficha-documentos": `${ficha}?tab=documentos`,
+    "ficha-bitacora": `${ficha}?tab=bitacora`,
+    expedientes: "/expedientes",
+    "expediente-nuevo": "/expedientes/nuevo",
+    agenda: "/agenda",
+    tareas: "/tareas",
+    clientes: "/clientes",
+    ...(cliente ? { cliente } : {}),
+    "cliente-nuevo": "/clientes/nuevo",
+    ...(documento ? { documento } : {}),
+    asistente: "/asistente",
+    importar: "/importar",
+    "conecta-tu-ia": "/conecta-tu-ia",
+    "actividad-ia": "/actividad-ia",
+    "no-encontrada": "/expedientes/00000000-0000-4000-8000-000000000000",
+  };
 
   const informe: Record<string, { minimo: number; mediana: number; textos: number; bajoAA: Medida[] }> = {};
   for (const [ancho, alto] of [[1440, 900], [375, 812]]) {

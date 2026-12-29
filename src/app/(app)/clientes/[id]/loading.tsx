@@ -15,8 +15,8 @@ export default function CargandoCliente() {
             <Esqueleto className="mt-3 h-8 w-8" />
             <Esqueleto className="mt-2.5 h-3 w-24" />
           </div>
-          <div className="flex flex-col rounded-2xl bg-tinta px-4 py-3.5">
-            <span className="text-[12.5px] font-medium text-[#a9adb3]">Próximo plazo</span>
+          <div className="flex flex-col acento rounded-2xl px-4 py-3.5">
+            <span className="text-[12.5px] font-medium text-white">Próximo plazo</span>
             <span className="t-esqueleto mt-3 h-4 w-32 rounded-md bg-white/20" />
             <span className="t-esqueleto mt-2 h-3.5 w-4/5 rounded-md bg-white/15" />
             <span className="t-esqueleto mt-2 h-3 w-1/2 rounded-md bg-white/15" />

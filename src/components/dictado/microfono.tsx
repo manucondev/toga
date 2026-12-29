@@ -18,7 +18,7 @@ export function BotonMicro({ grabando, onClick, disabled, className }: { graband
       data-testid="boton-micro"
       className={cn(
         "t-grabando grid size-9 shrink-0 place-items-center rounded-full transition-colors duration-200 active:scale-95 disabled:opacity-50",
-        grabando ? "bg-naranja text-white" : "bg-bloque-hondo text-foreground hover:bg-input",
+        grabando ? "bg-acento text-white" : "bg-bloque-hondo text-foreground hover:bg-input",
         className,
       )}
     >
