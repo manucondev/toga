@@ -14,7 +14,7 @@ test("importar_la_exportacion_de_ejemplo (CA-5.1 a CA-5.5)", async ({ page }) =>
   await entrarComo(page, "socia");
   await page.getByRole("link", { name: "Importar", exact: true }).click();
   await page.getByLabel(/Archivo exportado/).setInputFiles(join(process.cwd(), "public", "ejemplos", "exportacion-otro-programa.csv"));
-  await page.getByRole("button", { name: "Subir y proponer el mapeo" }).click();
+  await page.getByRole("button", { name: "Subir y ver las columnas" }).click();
   await expect(page).toHaveURL(/\/importar\/[0-9a-f-]{36}$/, { timeout: 30_000 });
 
   // El mapeo propuesto (simulado) ya viene puesto; se aplica tal cual.

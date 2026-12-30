@@ -151,7 +151,7 @@ function Dato({
     });
 
   return (
-    <div className="t-resuelta flex flex-col gap-2 rounded-2xl bg-bloque p-4" data-resuelta={resuelto || undefined} data-testid={`dato-${clave}`}>
+    <div className="t-resuelta flex flex-col gap-2 rounded-2xl bg-bloque-hondo p-4" data-resuelta={resuelto || undefined} data-testid={`dato-${clave}`}>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="font-medium">{titulo(clave, datos)}</span>
         {yaEstaba ? (

@@ -47,6 +47,14 @@ describe("agenda de demo (seed)", () => {
     }
   });
 
+  it("ningún plazo pendiente está en un expediente cerrado (lo primero que enseña Hoy)", () => {
+    for (const p of plazosDemo().filter((x) => !x.cumplido)) {
+      const exp = EXPEDIENTES.find((x) => x.clave === p.expediente);
+      expect(exp, p.clave).toBeDefined();
+      expect(exp!.estado, p.clave).not.toBe("cerrado");
+    }
+  });
+
   it("el juicio de despido de Jiménez: en su Juzgado de lo Social nº 1 y, con el seed del 27-12-2026, el lunes 4 de enero", () => {
     const juicio = eventosDemo(new Date(Date.UTC(2026, 11, 27, 12))).find((e) => e.clave === "V02")!;
     expect(juicio.lugar).toBe("Juzgado de lo Social nº 1 de Sevilla");

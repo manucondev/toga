@@ -15,10 +15,11 @@ export type Tema = "claro" | "oscuro";
  * con clip-path). Sin soporte de view transitions o con «reducir movimiento», cambia al momento.
  */
 export function CambiarTema({ inicial }: { inicial: Tema }) {
-  // El tema vivo es la clase del contenedor, no la prop: el layout no se vuelve a pintar al navegar, así que un botón
-  // que se monta más tarde (el del cajón del móvil, al reabrirlo) lo lee del DOM. Al hidratar coinciden.
+  // El tema vivo está en la cookie, no en la prop: el layout no se vuelve a pintar al navegar, así que un botón que se
+  // monta más tarde (el del cajón del móvil, al reabrirlo) lo lee de ahí, igual que el servidor (oscuro salvo «claro»).
+  // No del DOM: al entrar desde la portada, su .cristal (siempre en claro) sigue en la página mientras se monta este.
   const [tema, setTema] = useState<Tema>(() =>
-    typeof document === "undefined" ? inicial : document.querySelector(".cristal")?.classList.contains("oscuro") ? "oscuro" : "claro",
+    typeof document === "undefined" ? inicial : /(?:^|;\s*)toga-tema=claro(?:;|$)/.test(document.cookie) ? "claro" : "oscuro",
   );
   const otro: Tema = tema === "oscuro" ? "claro" : "oscuro";
   return (

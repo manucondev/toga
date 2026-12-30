@@ -40,11 +40,11 @@ export default async function ActividadIa() {
         <TableHeader>
           <TableRow>
             <TableHead>Hora</TableHead>
-            <TableHead>Persona</TableHead>
+            <TableHead className="max-sm:hidden">Persona</TableHead>
             <TableHead>Función</TableHead>
             <TableHead>Expediente</TableHead>
-            <TableHead>Modelo</TableHead>
-            <TableHead className="text-right">Tokens</TableHead>
+            <TableHead className="max-sm:hidden">Modelo</TableHead>
+            <TableHead className="text-right max-sm:hidden">Tokens</TableHead>
             <TableHead className="text-right">Coste</TableHead>
             <TableHead>Datos</TableHead>
             <TableHead>Resultado</TableHead>
@@ -59,13 +59,13 @@ export default async function ActividadIa() {
           {g.filas.map((f) => (
             <TableRow key={f.id}>
               <TableCell className="cifras">{horaMadrid(f.created_at)}</TableCell>
-              <TableCell>{f.perfiles?.nombre ?? "—"}</TableCell>
+              <TableCell className="max-sm:hidden">{f.perfiles?.nombre ?? "—"}</TableCell>
               <TableCell>{FUNCIONES[f.funcion]}</TableCell>
               <TableCell>{f.expedientes ? <NumeroExpediente numero={f.expedientes.numero} /> : "—"}</TableCell>
-              <TableCell>{f.modelo}</TableCell>
-              <TableCell className="text-right tabular-nums">{f.tokens_entrada} / {f.tokens_salida}</TableCell>
+              <TableCell className="max-sm:hidden">{f.modelo}</TableCell>
+              <TableCell className="text-right tabular-nums max-sm:hidden">{f.tokens_entrada} / {f.tokens_salida}</TableCell>
               <TableCell className="text-right tabular-nums">{COSTE.format(Number(f.coste_estimado))}</TableCell>
-              <TableCell>{f.seudonimizado ? "Seudonimizados" : <Badge variant="outline">Sin seudonimizar</Badge>}</TableCell>
+              <TableCell>{f.seudonimizado ? "Ocultos" : <Badge variant="outline">Sin ocultar</Badge>}</TableCell>
               <TableCell title={f.detalle ?? undefined}>{f.resultado === "ok" ? "Bien" : f.resultado === "rechazado" ? "Rechazada" : "Error"}</TableCell>
             </TableRow>
           ))}

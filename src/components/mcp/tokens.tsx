@@ -13,7 +13,7 @@ export function FormularioToken() {
     <form action={accion} className="flex flex-col gap-3">
       <div className="flex gap-2">
         <label htmlFor="nombre-token" className="sr-only">Nombre del token</label>
-        <Input id="nombre-token" name="nombre" placeholder="Claude del portátil" className="max-w-xs" />
+        <Input id="nombre-token" name="nombre" placeholder="Ej.: Claude del portátil" className="max-w-xs" />
         <Button type="submit" disabled={enviando}>Generar token</Button>
       </div>
       {estado.error && (

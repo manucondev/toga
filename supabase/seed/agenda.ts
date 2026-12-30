@@ -31,7 +31,7 @@ const PLAZOS: PlazoDemo[] = [
   { clave: "P02", expediente: "E05", descripcion: "Papeleta de conciliación (despido)", jurisdiccion: "social", variante: "agosto_habil", notificadoHaceDias: 16, duracion: 20, unidad: "dias", responsable: "abogado", cumplido: true },
   { clave: "P03", expediente: "E12", descripcion: "Recurso contencioso-administrativo contra la denegación", jurisdiccion: "contencioso", notificadoHaceDias: 40, duracion: 2, unidad: "meses", responsable: "abogado" },
   { clave: "P04", expediente: "E20", descripcion: "Oposición al desahucio: contestación del demandado", jurisdiccion: "civil", notificadoHaceDias: 3, duracion: 10, unidad: "dias", responsable: "abogado" },
-  { clave: "P05", expediente: "E03", descripcion: "Alegaciones a la propuesta de sanción", jurisdiccion: "administrativo", notificadoHaceDias: 6, duracion: 10, unidad: "dias", responsable: "abogado" },
+  { clave: "P05", expediente: "E17", descripcion: "Alegaciones a la propuesta de sanción", jurisdiccion: "administrativo", notificadoHaceDias: 6, duracion: 10, unidad: "dias", responsable: "abogado" },
   { clave: "P06", expediente: "E11", descripcion: "Escrito de acusación", jurisdiccion: "penal", notificadoHaceDias: 2, duracion: 10, unidad: "dias", responsable: "socia" },
 ];
 

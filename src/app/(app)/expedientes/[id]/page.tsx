@@ -306,7 +306,7 @@ export default async function FichaExpediente({ params, searchParams }: PageProp
 
         <TabsContent value="bitacora" className="flex flex-col gap-4 pt-4">
           <FormularioAnotacion expedienteId={e.id} />
-          <div className="tarjeta rounded-[22px] bg-denso px-5">
+          <div className="tarjeta rounded-[22px] bg-denso px-5 py-4">
             <LineaTiempo actuaciones={actuaciones} cambios={cambios} nombres={nombres} />
           </div>
         </TabsContent>

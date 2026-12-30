@@ -10,7 +10,7 @@ import { puedeEditar } from "@/lib/vocabulario";
 /** Una importación pide varias llamadas (Python y la IA): más margen que el de por defecto. */
 export const maxDuration = 60;
 
-const ESTADOS = { subida: "Por revisar el mapeo", revisada: "Lista para importar", importada: "Importada", descartada: "Descartada" } as const;
+const ESTADOS = { subida: "Columnas por revisar", revisada: "Lista para importar", importada: "Importada", descartada: "Descartada" } as const;
 
 /** Importación desde otro programa (CA-5.1 a CA-5.5). Socio y abogado. */
 export default async function Importar() {

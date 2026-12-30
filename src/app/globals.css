@@ -467,6 +467,13 @@ body:has(.cristal:not(.oscuro)) [data-testid="selector-alcance"] {
 .menu-lateral[data-plegada]::after {
   opacity: 0;
 }
+/* En oscuro, desplegado sobre la tarjeta naranja de Hoy, el vidrio general (relleno al 5 % y saturate 1.8) la
+   convertía en una mancha más viva que la propia tarjeta y dejaba las entradas a ~3,2:1. Más denso y casi sin saturar. */
+.cristal.oscuro .menu-lateral::before {
+  background: rgb(30 26 23 / 0.78);
+  -webkit-backdrop-filter: blur(var(--vidrio-desenfoque)) saturate(1.1);
+  backdrop-filter: blur(var(--vidrio-desenfoque)) saturate(1.1);
+}
 .cristal ::selection {
   background: color-mix(in oklch, var(--acento) 45%, transparent);
 }

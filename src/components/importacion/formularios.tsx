@@ -32,7 +32,7 @@ export function FormularioSubida() {
         </Alert>
       )}
       <div>
-        <Button type="submit" disabled={enviando}>{enviando ? "Leyendo y proponiendo el mapeo…" : "Subir y proponer el mapeo"}</Button>
+        <Button type="submit" disabled={enviando}>{enviando ? "Leyendo el archivo…" : "Subir y ver las columnas"}</Button>
       </div>
     </form>
   );
