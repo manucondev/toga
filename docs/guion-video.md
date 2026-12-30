@@ -1,4 +1,7 @@
-# Guion del vídeo (3:30 a 4:00)
+# Guion del vídeo (recorrido de 4:15)
+
+> El vídeo final se montó sin voz: capturas reales de la demo animadas, con frases en pantalla, música y
+> efectos. Este guion fue su base; la columna de locución hizo de guion para esas frases.
 
 La entrega lleva dos vídeos: primero una película corta que vende Toga, sin voz y hecha aparte, y después este
 recorrido, que enseña cómo funciona.
@@ -20,7 +23,7 @@ Unas 600 palabras de locución: a ritmo tranquilo salen unos 3:50.
 | Tiempo | Pantalla y qué se hace | Qué se dice |
 |---|---|---|
 | 0:00–0:10 | **Portada** (`/login`). Bajar despacio hasta «Lo que hace Toga» y volver arriba. | «Esto es Toga, un CRM jurídico para despachos pequeños. Lo he hecho para esta prueba con Claude Code, tomando Despachator como referencia.» |
-| 0:10–0:20 | Escribir el correo de **Javier Morales** y la contraseña → **Entrar**. | «Entro como Javier, abogado del despacho de demostración. Todos los datos son ficticios.» |
+| 0:10–0:20 | Pulsar **Entrar en tu despacho**, escribir el correo de **Javier Morales** y la contraseña → **Entrar**. | «Entro como Javier, abogado del despacho de demostración. Todos los datos son ficticios.» |
 | 0:20–0:40 | **Hoy.** Señalar con el ratón la tarjeta naranja, los recuentos y la lista por días; pulsar **Despacho** en «Míos / Despacho» y volver a **Míos**. | «En "Hoy", en naranja, el plazo que no me puedo saltar, y debajo una sola lista por días: plazos, señalamientos y tareas. Veo lo mío, o lo de todo el despacho con un clic. A la derecha, los documentos que la IA ha leído y tengo que revisar.» |
 | 0:40–1:05 | `Ctrl K` → escribir «jimenez» → abrir el cliente → abrir el expediente de despido → pasar por las cuatro pestañas. | «Llama un cliente. Con Ctrl K escribo su apellido, sin tilde. Su ficha me dice lo que necesito al teléfono: asuntos abiertos, próximo plazo y última actividad. Un clic y estoy en el expediente: el juzgado, los autos y cuántos días quedan. Menos de treinta segundos. Ese era el problema de la prueba.» |
 | 1:05–1:35 | Arrastrar el PDF sobre la ficha y soltarlo → aviso de documento subido → abrir el documento: «Leyendo…» y luego la propuesta → **Aceptar** en un dato. | «Subo una notificación. La IA la lee y propone el tipo, un resumen, las fechas, las partes y el plazo. Antes de enviarla al modelo, los nombres y los DNI que Toga conoce se cambian por fichas. Y nada llega a la ficha hasta que lo acepto o lo corrijo. Lo hice así porque pasar a mano cada notificación es donde se pierde tiempo y donde se cuelan los errores.» |

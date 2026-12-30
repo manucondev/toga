@@ -15,7 +15,11 @@ export type Tema = "claro" | "oscuro";
  * con clip-path). Sin soporte de view transitions o con «reducir movimiento», cambia al momento.
  */
 export function CambiarTema({ inicial }: { inicial: Tema }) {
-  const [tema, setTema] = useState<Tema>(inicial);
+  // El tema vivo es la clase del contenedor, no la prop: el layout no se vuelve a pintar al navegar, así que un botón
+  // que se monta más tarde (el del cajón del móvil, al reabrirlo) lo lee del DOM. Al hidratar coinciden.
+  const [tema, setTema] = useState<Tema>(() =>
+    typeof document === "undefined" ? inicial : document.querySelector(".cristal")?.classList.contains("oscuro") ? "oscuro" : "claro",
+  );
   const otro: Tema = tema === "oscuro" ? "claro" : "oscuro";
   return (
     <button
@@ -39,13 +43,16 @@ export function CambiarTema({ inicial }: { inicial: Tema }) {
         const raiz = document.documentElement;
         raiz.dataset.temaCambia = "";
         const transicion = document.startViewTransition(() => flushSync(aplicar));
-        transicion.ready.then(() => {
-          raiz.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radio}px at ${x}px ${y}px)`] },
-            { duration: 650, easing: "cubic-bezier(0.32, 0.72, 0, 1)", pseudoElement: "::view-transition-new(root)" },
-          );
-        });
-        transicion.finished.finally(() => delete raiz.dataset.temaCambia);
+        // Si se pulsa otra vez antes de que empiece, la transición se salta y `ready` se rechaza: el tema ya está puesto.
+        transicion.ready
+          .then(() => {
+            raiz.animate(
+              { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radio}px at ${x}px ${y}px)`] },
+              { duration: 650, easing: "cubic-bezier(0.32, 0.72, 0, 1)", pseudoElement: "::view-transition-new(root)" },
+            );
+          })
+          .catch(() => {});
+        transicion.finished.catch(() => {}).finally(() => delete raiz.dataset.temaCambia);
       }}
     >
       {tema === "oscuro" ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}

@@ -108,7 +108,8 @@ export function BarraLateral({
       onMouseEnter={asomar}
       onMouseLeave={esconder}
       // Al elegir una sección el menú se recoge: lo siguiente que se mira es la página, no el menú.
-      onClick={(e) => { if ((e.target as HTMLElement).closest("a")) esconder(); }}
+      // Con el teclado (detail 0) no: recogerlo desmontaría «Recientes» con el foco dentro y el foco caería al body.
+      onClick={(e) => { if (e.detail > 0 && (e.target as HTMLElement).closest("a")) esconder(); }}
       onFocus={() => setAsomada(true)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) esconder(); }}
       className="menu-lateral group/lateral vidrio vidrio-menu absolute top-4 bottom-4 left-4 flex w-[232px] flex-col rounded-[26px] px-2 pt-3 pb-2 transition-[width,box-shadow] duration-200 ease-out data-[asomada]:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)] data-[plegada]:w-16 motion-reduce:transition-none"

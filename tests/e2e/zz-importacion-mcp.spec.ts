@@ -8,6 +8,9 @@ import { entrarComo } from "./ayudas";
  */
 
 test("importar_la_exportacion_de_ejemplo (CA-5.1 a CA-5.5)", async ({ page }) => {
+  // Sus esperas suman más de los 30 s por defecto (subir, mapear, analizar e importar, cada una con revalidación):
+  // con Supabase lento se pasaba de tiempo sin fallar ninguna aserción.
+  test.setTimeout(120_000);
   await entrarComo(page, "socia");
   await page.getByRole("link", { name: "Importar", exact: true }).click();
   await page.getByLabel(/Archivo exportado/).setInputFiles(join(process.cwd(), "public", "ejemplos", "exportacion-otro-programa.csv"));

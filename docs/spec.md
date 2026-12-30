@@ -349,7 +349,8 @@ Apple como base, con la marca de Derecho Virtual, naranja de acento y el rojo so
   Asistente y, abajo, Importar (socio y abogado), Conecta tu IA y Actividad de la IA (solo socio); al pasar el
   ratón (o llegar con el teclado) se despliega por encima del árbol con el nombre de cada sección. Al lado, el árbol de la sección: en Expedientes, sus vistas (todos, míos, por estado y por
   jurisdicción); en todas, los expedientes tocados hace poco. El menú se esconde solo (queda el carril de iconos) y se despliega por
-  encima de la página al pasar el ratón; «Fijar el menú abierto» lo deja abierto y lo recuerda en una cookie; en el móvil, un cajón con el menú completo. La caja de búsqueda se ve en Hoy, Expedientes y
+  encima de la página al pasar el ratón; «Fijar el menú abierto» lo deja abierto y lo recuerda en una cookie (`toga-lateral`); quien entra por primera
+  vez lo ve plegado (test `menu.spec.ts`); en el móvil, un cajón con el menú completo. La caja de búsqueda se ve en Hoy, Expedientes y
   Clientes; `Ctrl K` la abre en cualquier pantalla. Al pie del árbol, el usuario, su rol y «Salir».
 - **CA-6.12** «Hoy» sustituye al panel. Arriba, el título corto con la fecha y cuatro tarjetas: en naranja el plazo
   que no se puede dejar pasar (el vencido más antiguo, o el de hoy, o el próximo) y en gris cuántos plazos y
@@ -400,9 +401,10 @@ entre paréntesis):
 - **CA-6.27** Los tokens del MCP caducan a los 90 días: un token caducado no identifica a nadie, nadie crea uno
   más largo y la caducidad no se alarga. «Conecta tu IA» muestra la fecha (y los días que quedan en las dos
   últimas semanas) y «Caducado» cuando pasa (M-4, migración 21). Test pgTAP: `un token caducado no sirve`.
-- **CA-6.28** La portada dice arriba qué hace la IA («La IA propone; tú decides») y, junto al acceso,
+- **CA-6.28** ~~La portada dice arriba qué hace la IA («La IA propone; tú decides») y, junto al acceso,
   cómo entrar en la demo: los tres usuarios ficticios con su rol y la contraseña; pulsar uno solo escribe su email
-  (B9).
+  (B9).~~ Retirado el 29-12-2026 con la portada nueva (CA-6.21): los usuarios y la contraseña van en el README y en
+  el correo de entrega; la portada es la de un producto, no la de una demo.
 - **CA-6.29** Historial del asistente: cada conversación muestra su título, el número del expediente (o «General»)
   y una fecha corta; las que tienen propuestas pendientes van primero, con un punto naranja. En el móvil, el botón
   «Conversaciones» abre la lista en un panel lateral. La ficha del expediente tiene «Conversaciones sobre este
@@ -474,7 +476,9 @@ propuestas que confirma una a una. No viene de Despachator.
   confirmación de lo que no tiene vuelta atrás. Los avisos que no pueden faltar (el navegador transcribe la voz y
   puede enviar el audio a Google o a Apple; los datos llegan a la IA cambiados por códigos, salvo las imágenes; la
   IA solo propone) ocupan una línea y el resto queda tras el icono de información (`Detalles`). En la portada, cada
-  bloque dice lo suyo en una línea y el acceso a la demo sigue con sus tres usuarios y la contraseña.
+  bloque dice lo suyo en una línea.
+- **CA-6.44** La app tiene modo oscuro (por defecto) y claro: el botón al pie del menú cambia de uno a otro con
+  una transición en círculo desde el botón y lo recuerda en la cookie `toga-tema`. La portada va siempre en claro.
 - **CA-6.43** Sin párrafos, lo que distingue la IA de Toga va en etiquetas cortas (2.ª auditoría):
   - en el plazo detectado, «Duración · leída por la IA», «Vence el … · calculado por Toga» y, si la fecha la ha
     leído la IA, «Fecha de notificación · revísala»;

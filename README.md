@@ -29,7 +29,7 @@ compartidos entre evaluadores y no se restauran: si algo ha cambiado, puede que 
 
 | Portada | «Hoy» | Ficha del expediente | En el móvil |
 |---|---|---|---|
-| ![Portada de Toga con el acceso](docs/capturas/portada.png) | ![«Hoy»: el plazo urgente en naranja y la lista por días](docs/capturas/hoy.png) | ![Ficha del expediente con la cuenta atrás del próximo plazo](docs/capturas/ficha.png) | ![Ficha del expediente en el móvil, en modo oscuro](docs/capturas/movil.png) |
+| ![Portada de Toga: qué hace y las demos de plazos, agenda y lectura](docs/capturas/portada.png) | ![«Hoy»: el plazo urgente en naranja y la lista por días](docs/capturas/hoy.png) | ![Ficha del expediente con la cuenta atrás del próximo plazo](docs/capturas/ficha.png) | ![Ficha del expediente en el móvil, en modo oscuro](docs/capturas/movil.png) |
 
 ## Qué hace y por qué
 
@@ -49,7 +49,7 @@ Se construyó por capas; cada una se desplegó funcionando antes de empezar la s
 
 Esta no sale de Despachator: es idea mía. Al salir de una vista, el abogado pulsa **Salgo del juzgado** en la ficha
 (o el micro del asistente) y lo cuenta en voz alta: *«Vista del 2026/0007: el juez la ha suspendido, nueva fecha
-el 15 de febrero a las diez; hay que pedir el informe pericial y avisar al cliente.»* Toga lo convierte en
+el 22 de febrero a las diez; hay que pedir el informe pericial y avisar al cliente.»* Toga lo convierte en
 propuestas, cada una con **Confirmar** o **Descartar**: la anotación en la bitácora, el señalamiento movido en la
 agenda, las tareas con su fecha y un correo en lenguaje llano para el cliente. No se guarda nada hasta que confirma.
 
@@ -87,7 +87,8 @@ Todo el proyecto, con un rigor que depende del riesgo:
 
 Varias sesiones en paralelo: una por capa, cuatro auditorías a la vez (visual, UX, seguridad y requisitos)
 y otra para los arreglos. Las skills de terceros (transitions.dev, *impeccable*) se leyeron enteras antes de
-instalarlas. Revisé yo las reglas de plazos contra el BOE, cada diff, cada paquete nuevo y cada migración a
+instalarlas. Los informes de esas auditorías, con fecha y commit, están en
+[`docs/auditorias/`](docs/auditorias/); sus hallazgos se cerraron con los criterios CA-6.22 a CA-6.35. Revisé yo las reglas de plazos contra el BOE, cada diff, cada paquete nuevo y cada migración a
 producción. La capa 6 (riesgo bajo) fue en modo rápido: lista de comprobación y tests solo para la lógica.
 
 **De fallo a arreglo.** La spec-review de la capa 0 vio que la RLS comprobaba el despacho de la fila, pero no el
@@ -111,7 +112,7 @@ foráneas compuestas `(id, despacho_id)` y el test en verde (`a92d03d`).
 
 RLS por despacho y por rol en todas las tablas (166 aserciones pgTAP); la app nunca usa la clave de servicio.
 La IA solo propone: su salida se valida con Zod, sus herramientas leen con la sesión del usuario y cada llamada
-queda en un registro que nadie edita. Antes de enviar texto al modelo, los nombres, DNI, correos y teléfonos se
+queda en un registro que no se puede modificar ni borrar. Antes de enviar texto al modelo, los nombres, DNI, correos y teléfonos se
 cambian por fichas como `[CLIENTE_1A2B]`. Límites diarios y por minuto de IA por usuario, también al leer
 documentos; los tokens del MCP caducan a los 90 días. Datos en la UE, `gitleaks` en CI, CSP.
 
@@ -121,6 +122,7 @@ documentos; los tokens del MCP caducan a los 90 días. Datos en la UE, `gitleaks
 | Supresión real de datos (RGPD art. 17) | Borrado lógico y auditoría inalterable | Purga por cliente (filas, registro de cambios, mapas, archivos) y política de conservación |
 | Fotos y PDF escaneados van al modelo sin seudonimizar | La ficha lo avisa y el registro de IA lo anota | OCR local antes de enviar, interruptor por despacho, acuerdo de tratamiento con Anthropic |
 | El dictado de «Salgo del juzgado» lo transcribe el navegador (Chrome envía el audio a Google; Safari, a Apple) | El texto se puede escribir o pegar en vez de dictarlo; lo transcrito se seudonimiza antes de ir a Claude | Transcripción en el propio dispositivo o en un proveedor de la UE con acuerdo de tratamiento |
+| Los límites de IA no son atómicos y un usuario puede añadir filas propias al registro de IA | Límites diarios y por minuto por usuario; el registro no admite cambios ni borrados | Reservar cada llamada en una función de Postgres con bloqueo y quitar el `insert` directo en el registro |
 | CSP con `'unsafe-inline'` en los scripts | Sin `dangerouslySetInnerHTML`; el asistente solo pinta enlaces internos | CSP con nonce en el proxy |
 
 Desviaciones de la spec, con su motivo, en los planes de cada capa ([`docs/`](docs/)): el límite de acceso es el
@@ -142,6 +144,7 @@ uv sync                            # Python de la importación
 npx supabase start                 # Postgres, Auth y Storage locales, con las migraciones
 cp .env.example .env.local         # rellénalo con las claves que imprime `supabase start`
 npm run seed                       # despacho, usuarios y datos de demostración
+npm run seed:leer                  # opcional: la IA lee los documentos del seed (necesita ANTHROPIC_API_KEY)
 npm run dev                        # http://localhost:3000
 ```
 
